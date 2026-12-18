@@ -665,6 +665,6 @@ Phase 13 → Future Research
 
 **ObsiCrypt**
 
-[GitHub Profile](https://github.com/ObsiCrypt) · [NetScope](https://github.com/ObsiCrypt/NetScope) · [MusicHub](https://github.com/ObsiCrypt/MusicHub)
+[GitHub Profile](https://github.com/ObsiCrypt) · [NetScope](https://github.com/ObsiCrypt/NetScope) · [ObsiCryptMusics](https://github.com/ObsiCrypt/ObsiCryptMusics)
 
 </div>
