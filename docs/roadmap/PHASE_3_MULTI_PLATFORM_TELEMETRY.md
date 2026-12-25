@@ -33,7 +33,7 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 - No command line, environment, executable path, working directory, user, or task/thread metadata is read or emitted.
 - No optional multithread feature.
 - Limits: 128 process events and 32 interface events per snapshot; truncation is explicit.
-- Serialized telemetry batch hard cap: 48 KiB, with further truncation if necessary to preserve Windows named-pipe transport reliability.
+- Serialized telemetry batch hard cap: 40 KiB, with further truncation if necessary to preserve Windows named-pipe transport reliability.
 - No command-line, environment, user, executable-path, working-directory, task/thread, IP-address, or MAC-address collection or refresh.
 - Rust tests use the shared fixture and verify event bounds and data minimization.
 
@@ -61,7 +61,7 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 
 - Report supported, unsupported, unavailable, permission-denied, and unhealthy states explicitly.
 - Expose collector health and platform capability metadata.
-- Bound collection time, memory, process count, event count, and serialized response size; current batch cap is 48 KiB.
+- Bound collection time, memory, process count, event count, and serialized response size; current batch cap is 40 KiB.
 - Add Windows/Linux integration tests and malformed/oversized event tests.
 - Validate graceful collector shutdown and restart behavior.
 
