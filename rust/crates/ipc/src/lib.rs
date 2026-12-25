@@ -1,5 +1,6 @@
 //! Versioned, bounded local IPC protocol primitives.
 
+use std::collections::{HashMap, VecDeque};
 use std::io::{self, Read, Write};
 use std::time::{Duration, Instant};
 
@@ -68,6 +69,8 @@ pub enum IpcError {
     InvalidMessageId,
     InvalidCorrelationId,
     PayloadMustBeObject,
+    IdempotencyConflict,
+    IdempotencyCacheDisabled,
 }
 
 impl std::fmt::Display for IpcError {
@@ -91,6 +94,8 @@ impl std::fmt::Display for IpcError {
                 write!(formatter, "correlation_id must be a canonical UUIDv4")
             }
             Self::PayloadMustBeObject => write!(formatter, "IPC payload must be a JSON object"),
+            Self::IdempotencyConflict => write!(formatter, "message_id was reused with a different request"),
+            Self::IdempotencyCacheDisabled => write!(formatter, "idempotency cache capacity must be greater than zero"),
         }
     }
 }
@@ -108,6 +113,113 @@ impl std::error::Error for IpcError {
 impl From<io::Error> for IpcError {
     fn from(error: io::Error) -> Self {
         Self::Io(error)
+    }
+}
+
+
+struct CacheEntry {
+    request_fingerprint: Vec<u8>,
+    response: IpcEnvelope,
+    inserted_at: Instant,
+}
+
+/// Bounded, process-local idempotency cache for request/response operations.
+pub struct IdempotencyCache {
+    capacity: usize,
+    ttl: Duration,
+    entries: HashMap<String, CacheEntry>,
+    insertion_order: VecDeque<String>,
+}
+
+impl IdempotencyCache {
+    pub fn new(capacity: usize, ttl: Duration) -> Self {
+        Self {
+            capacity,
+            ttl,
+            entries: HashMap::new(),
+            insertion_order: VecDeque::new(),
+        }
+    }
+
+    pub fn lookup(&mut self, request: &IpcEnvelope) -> Result<Option<IpcEnvelope>, IpcError> {
+        request.validate()?;
+        self.purge_expired();
+        let fingerprint = serde_json::to_vec(request).map_err(IpcError::InvalidJson)?;
+        match self.entries.get(&request.message_id) {
+            Some(entry) if entry.request_fingerprint == fingerprint => {
+                Ok(Some(entry.response.clone()))
+            }
+            Some(_) => Err(IpcError::IdempotencyConflict),
+            None => Ok(None),
+        }
+    }
+
+    pub fn store(
+        &mut self,
+        request: &IpcEnvelope,
+        response: &IpcEnvelope,
+    ) -> Result<(), IpcError> {
+        request.validate()?;
+        response.validate()?;
+        if self.capacity == 0 {
+            return Err(IpcError::IdempotencyCacheDisabled);
+        }
+        if request.message_id != response.message_id
+            || request.correlation_id != response.correlation_id
+        {
+            return Err(IpcError::IdempotencyConflict);
+        }
+
+        self.purge_expired();
+        let fingerprint = serde_json::to_vec(request).map_err(IpcError::InvalidJson)?;
+        if let Some(existing) = self.entries.get(&request.message_id) {
+            return if existing.request_fingerprint == fingerprint {
+                Ok(())
+            } else {
+                Err(IpcError::IdempotencyConflict)
+            };
+        }
+
+        while self.entries.len() >= self.capacity {
+            if let Some(oldest) = self.insertion_order.pop_front() {
+                self.entries.remove(&oldest);
+            } else {
+                break;
+            }
+        }
+
+        self.insertion_order.push_back(request.message_id.clone());
+        self.entries.insert(
+            request.message_id.clone(),
+            CacheEntry {
+                request_fingerprint: fingerprint,
+                response: response.clone(),
+                inserted_at: Instant::now(),
+            },
+        );
+        Ok(())
+    }
+
+    pub fn len(&mut self) -> usize {
+        self.purge_expired();
+        self.entries.len()
+    }
+
+    fn purge_expired(&mut self) {
+        let now = Instant::now();
+        while let Some(oldest) = self.insertion_order.front() {
+            let expired = self
+                .entries
+                .get(oldest)
+                .map(|entry| now.duration_since(entry.inserted_at) >= self.ttl)
+                .unwrap_or(true);
+            if !expired {
+                break;
+            }
+            if let Some(key) = self.insertion_order.pop_front() {
+                self.entries.remove(&key);
+            }
+        }
     }
 }
 
@@ -384,4 +496,78 @@ mod tests {
             IpcError::Io(ref error) if error.kind() == io::ErrorKind::TimedOut
         ));
     }
+
+    #[test]
+    fn idempotency_cache_returns_same_response_for_same_request() {
+        let request = fixture();
+        let response = IpcEnvelope {
+            schema: ENVELOPE_SCHEMA.to_owned(),
+            schema_version: SCHEMA_VERSION,
+            message_id: request.message_id.clone(),
+            correlation_id: request.correlation_id.clone(),
+            message_type: MessageType::HealthResponse,
+            payload: serde_json::json!({"status": "ok"}),
+        };
+        let mut cache = IdempotencyCache::new(2, Duration::from_secs(60));
+
+        assert!(cache.lookup(&request).unwrap().is_none());
+        cache.store(&request, &response).unwrap();
+        assert_eq!(cache.lookup(&request).unwrap(), Some(response));
+        assert_eq!(cache.len(), 1);
+    }
+
+    #[test]
+    fn idempotency_cache_rejects_reused_id_with_different_payload() {
+        let request = fixture();
+        let response = IpcEnvelope {
+            schema: ENVELOPE_SCHEMA.to_owned(),
+            schema_version: SCHEMA_VERSION,
+            message_id: request.message_id.clone(),
+            correlation_id: request.correlation_id.clone(),
+            message_type: MessageType::HealthResponse,
+            payload: serde_json::json!({"status": "ok"}),
+        };
+        let mut cache = IdempotencyCache::new(2, Duration::from_secs(60));
+        cache.store(&request, &response).unwrap();
+
+        let mut conflicting = request.clone();
+        conflicting.payload = serde_json::json!({"request": "different"});
+        assert!(matches!(
+            cache.lookup(&conflicting),
+            Err(IpcError::IdempotencyConflict)
+        ));
+    }
+
+    #[test]
+    fn idempotency_cache_is_bounded_and_expires_entries() {
+        let mut cache = IdempotencyCache::new(1, Duration::from_millis(10));
+        let first = fixture();
+        let first_response = IpcEnvelope {
+            schema: ENVELOPE_SCHEMA.to_owned(),
+            schema_version: SCHEMA_VERSION,
+            message_id: first.message_id.clone(),
+            correlation_id: first.correlation_id.clone(),
+            message_type: MessageType::HealthResponse,
+            payload: serde_json::json!({"status": "ok"}),
+        };
+        cache.store(&first, &first_response).unwrap();
+
+        let mut second = fixture();
+        second.message_id = "123e4567-e89b-42d3-a456-426614174099".to_owned();
+        let second_response = IpcEnvelope {
+            schema: ENVELOPE_SCHEMA.to_owned(),
+            schema_version: SCHEMA_VERSION,
+            message_id: second.message_id.clone(),
+            correlation_id: second.correlation_id.clone(),
+            message_type: MessageType::HealthResponse,
+            payload: serde_json::json!({"status": "ok"}),
+        };
+        cache.store(&second, &second_response).unwrap();
+        assert_eq!(cache.len(), 1);
+        assert!(cache.lookup(&first).unwrap().is_none());
+
+        std::thread::sleep(Duration::from_millis(15));
+        assert_eq!(cache.len(), 0);
+    }
+
 }
