@@ -244,3 +244,18 @@ def test_core_lifecycle_and_store_ownership():
 
     with pytest.raises(ValueError):
         DBSARECore(owns_store=True)
+
+def test_audit_event_rejects_invalid_timestamp_and_identifier():
+    from dbsare.audit import AuditEvent
+
+    with pytest.raises(ValueError):
+        AuditEvent("core", "event", "target", "ok", "not-a-timestamp")
+    with pytest.raises(ValueError):
+        AuditEvent(
+            "core",
+            "event",
+            "target",
+            "ok",
+            "2026-12-25T00:00:00+00:00",
+            "123e4567-e89b-12d3-a456-426614174000",
+        )

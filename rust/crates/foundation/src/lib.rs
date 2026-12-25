@@ -23,6 +23,19 @@ impl ErrorCode {
             Self::PolicyDenied => "policy_denied",
         }
     }
+
+    #[test]
+    fn audit_rejects_invalid_timestamp() {
+        assert!(AuditEvent::new(
+            "core",
+            "event",
+            "target",
+            "ok",
+            "not-a-timestamp",
+            None,
+        )
+        .is_err());
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -95,6 +108,9 @@ impl AuditEvent {
         validate_bounded_text(&target, 1024, "audit target")?;
         validate_bounded_text(&result, 256, "audit result")?;
         validate_bounded_text(&timestamp, 64, "audit timestamp")?;
+        if !is_rfc3339_timestamp(&timestamp) {
+            return Err("audit timestamp must be RFC3339");
+        }
         if correlation_id.as_deref().is_some_and(|id| !is_uuid_v4(id)) {
             return Err("correlation_id must be a canonical UUIDv4");
         }
@@ -182,6 +198,81 @@ fn escape_json_string(value: &str) -> String {
         }
     }
     escaped
+}
+
+pub fn is_rfc3339_timestamp(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    if bytes.len() < 20
+        || bytes[4] != b'-'
+        || bytes[7] != b'-'
+        || bytes[10] != b'T'
+        || bytes[13] != b':'
+        || bytes[16] != b':'
+    {
+        return false;
+    }
+    if !bytes[..4].iter().all(u8::is_ascii_digit)
+        || !bytes[5..7].iter().all(u8::is_ascii_digit)
+        || !bytes[8..10].iter().all(u8::is_ascii_digit)
+        || !bytes[11..13].iter().all(u8::is_ascii_digit)
+        || !bytes[14..16].iter().all(u8::is_ascii_digit)
+        || !bytes[17..19].iter().all(u8::is_ascii_digit)
+    {
+        return false;
+    }
+
+    let timezone_start = if bytes.last() == Some(&b'Z') {
+        bytes.len() - 1
+    } else if bytes.len() >= 25
+        && (bytes[bytes.len() - 6] == b'+' || bytes[bytes.len() - 6] == b'-')
+        && bytes[bytes.len() - 3] == b':'
+        && bytes[bytes.len() - 5..bytes.len() - 3]
+            .iter()
+            .all(u8::is_ascii_digit)
+        && bytes[bytes.len() - 2..]
+            .iter()
+            .all(u8::is_ascii_digit)
+    {
+        let offset_hour = two_digits(&bytes[bytes.len() - 5..bytes.len() - 3]);
+        let offset_minute = two_digits(&bytes[bytes.len() - 2..]);
+        matches!((offset_hour, offset_minute), (Some(hour), Some(minute)) if hour <= 23 && minute <= 59)
+            .then_some(bytes.len() - 6)
+            .unwrap_or(0)
+    } else {
+        return false;
+    };
+    if timezone_start == 0 {
+        return false;
+    }
+
+    let time_core = &bytes[..timezone_start];
+    let fraction_valid = if time_core.len() == 19 {
+        true
+    } else if time_core.len() > 20 && time_core[19] == b'.' {
+        let fraction = &time_core[20..];
+        (1..=9).contains(&fraction.len()) && fraction.iter().all(u8::is_ascii_digit)
+    } else {
+        false
+    };
+
+    let month = two_digits(&bytes[5..7]).unwrap_or(0);
+    let day = two_digits(&bytes[8..10]).unwrap_or(0);
+    let hour = two_digits(&bytes[11..13]).unwrap_or(99);
+    let minute = two_digits(&bytes[14..16]).unwrap_or(99);
+    let second = two_digits(&bytes[17..19]).unwrap_or(99);
+    fraction_valid
+        && (1..=12).contains(&month)
+        && (1..=31).contains(&day)
+        && hour <= 23
+        && minute <= 59
+        && second <= 60
+}
+
+fn two_digits(value: &[u8]) -> Option<u32> {
+    if value.len() != 2 || !value.iter().all(u8::is_ascii_digit) {
+        return None;
+    }
+    Some(u32::from(value[0] - b'0') * 10 + u32::from(value[1] - b'0'))
 }
 
 pub const SCHEMA_VERSION: u32 = 1;
