@@ -2,6 +2,14 @@
 
 **Authority:** GitHub repository ObsiCrypt/DBSARE is the sole source of truth for project state.
 
+## Architecture approval
+
+**Master architecture:** Approved by the Owner on 2026-12-25.  
+**Execution baseline:** `plan.md` is approved as the project execution plan.  
+**Decision register:** ADR-007 through ADR-012 are accepted. Open technical decisions remain open until supported by evidence and separately recorded.
+
+Approval applies to the documented architecture and plan. It does not imply that proposed components have been implemented or validated, nor does it authorize unrestricted or destructive implementation actions.
+
 ## Status policy
 
 - This document describes the repository state only.
