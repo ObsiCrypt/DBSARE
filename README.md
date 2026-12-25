@@ -11,7 +11,7 @@
 [![Owner](https://img.shields.io/badge/Owner-ObsiCrypt-111827)](https://github.com/ObsiCrypt)
 [![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux-2563eb)](#platforms-and-runtime)
 [![Architecture](https://img.shields.io/badge/Architecture-Rust%20%2B%20Python-7c3aed)](#rust--python-architecture)
-[![Status](https://img.shields.io/badge/Status-Phase%201%20Complete-16a34a)](docs/STATUS.md)
+[![Status](https://img.shields.io/badge/Status-Phase%202%20Complete-16a34a)](docs/STATUS.md)
 
 **English · العربية**
 
