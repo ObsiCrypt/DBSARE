@@ -25,6 +25,8 @@ pub enum MessageType {
     ShutdownResponse,
     TelemetrySnapshotRequest,
     TelemetrySnapshotResponse,
+    TelemetrySnapshotRequest,
+    TelemetrySnapshotResponse,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
