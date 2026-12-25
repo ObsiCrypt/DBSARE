@@ -19,6 +19,7 @@ jobs:
       - name: Pin transitive D-Bus crates to Rust 1.85-compatible releases
         working-directory: rust
         run: |
+          cargo generate-lockfile
           cargo update -p zbus --precise 5.12.0
           cargo update -p zbus_macros --precise 5.12.0
           cargo update -p zbus_names --precise 4.2.0
