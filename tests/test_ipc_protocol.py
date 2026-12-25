@@ -149,3 +149,9 @@ def test_python_ipc_envelope_factory_creates_supported_shutdown_request():
     assert envelope["schema_version"] == 1
     assert envelope["message_type"] == "shutdown_request"
     assert envelope["correlation_id"] is None
+
+
+def test_python_ipc_envelope_factory_supports_telemetry_snapshot():
+    envelope = create_envelope("telemetry_snapshot_request", {})
+    validate_envelope(envelope)
+    assert envelope["message_type"] == "telemetry_snapshot_request"
