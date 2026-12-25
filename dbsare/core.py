@@ -11,14 +11,17 @@ from .memory import Memory
 from .normalization import normalize
 from .policy import PolicyEngine
 from .reasoning import ReasoningEngine
+from .storage import SQLiteStore
+
 
 class DBSARECore:
-    def __init__(self, config: Config | None = None) -> None:
+    def __init__(self, config: Config | None = None, store: SQLiteStore | None = None) -> None:
         self.config = config or Config.from_env()
         self.brain = Brain()
         self.environment = EnvironmentModel(self.brain)
         self.evidence = EvidencePipeline()
-        self.memory = Memory()
+        self.store = store
+        self.memory = Memory(store)
         self.reasoning = ReasoningEngine()
         self.correlation = CorrelationEngine()
         self.investigation = InvestigationEngine()
@@ -28,6 +31,8 @@ class DBSARECore:
 
     def ingest_evidence(self, source: str, kind: str, payload: dict) -> Evidence:
         item = self.evidence.ingest(source, kind, payload)
+        if self.store is not None:
+            self.store.put_evidence(item)
         normalize(item, self.brain)
         self.record_audit("core", "evidence_ingested", item.id, "accepted")
         return item
@@ -40,6 +45,9 @@ class DBSARECore:
         return correlations
 
     def investigate(self, hypothesis: str, evidence_ids: list[str]):
+        for evidence_id in evidence_ids:
+            if self.evidence.get(evidence_id) is None:
+                raise ValueError(f"unknown evidence id: {evidence_id}")
         record = self.reasoning.analyze(evidence_ids, hypothesis)
         investigation = self.investigation.create(f"inv-{len(self.investigation.active) + 1}")
         investigation.hypotheses.append(hypothesis)

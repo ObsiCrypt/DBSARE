@@ -1,54 +1,70 @@
 # DBSARE Phase Execution Plan
 
-## Critical implementation-state correction
+**Authority:** GitHub repository ObsiCrypt/DBSARE.  
+**Execution source of truth:** ../../plan.md  
+**Architecture source of truth:** ../MASTER_ARCHITECTURE.md
 
-The GitHub repository describes the intended DBSARE architecture, but the authoritative WSL audit dated 2026-09-24 shows that the real implementation under /home/deepblackstone/DBSARE_AI_PFE/DBSARE is empty.
+This file is a phase-oriented companion to the master plan. It does not create a second implementation-status authority.
 
-Therefore the phase labels below are roadmap/coordination state, not proof that the corresponding WSL runtime exists.
+## Phase 0 — Architecture Consolidation
+**Status:** Complete — Owner-approved architecture and repository/documentation alignment closed on 2026-12-25.
 
-## Phase 0 — Architecture & Documentation
-**GitHub status: Completed.** Architecture, contracts, trust boundaries, research scope, lab model, documentation index, bilingual README and visuals exist in GitHub.
+**Target:** Complete the architecture package and reconcile legacy documents.
 
-## Phase 1 — Linux Foundation
-**WSL status: Not implemented.** No real DBSARE runtime or CLI exists in WSL.
+Deliverables:
+- Master Architecture and plan.
+- Rust/Python responsibility matrix.
+- Windows/Linux architecture.
+- Cross-language contracts.
+- Organization and Agent model.
+- Universal model integration and assignment design.
+- Security/governance model.
+- Dashboard requirements.
+- Decision register and testing strategy.
 
-## Phase 2 — LLM Abstraction
-**WSL status: Not implemented.** Qwen3 exists only in standalone research scripts; there is no DBSARE LLM abstraction or bridge.
+Exit: Owner-approved target architecture; canonical documents reconciled; repository alignment remediation recorded; Python foundation CI matrix passed on Ubuntu/Windows with Python 3.10–3.12. SVG browser-rendered visual QA remains a non-blocking follow-up.
 
-## Phase 3 — Cyber Evidence Layer
-**WSL status: Not implemented.** No collectors, schema, parser, normalizer or evidence store exists.
+## Phase 1 — Shared Foundation
+**Status:** Preparation approved; implementation not started.
 
-## Phase 4 — Environment Model
-**WSL status: Not implemented.** No environment model or entity representation exists.
+Create reproducible build/test conventions, structured configuration, logging, IDs/correlation, schema versioning, health and error models. First inventory and reuse the existing Python foundations in `config.py`, `audit.py`, `health.py`, `service.py`, and `core.py`; do not duplicate or replace them without a parity plan.
 
-## Phase 5 — Brain & Persistent Memory
-**WSL status: Not implemented.** No Brain graph or persistent memory exists.
+## Phase 2 — Rust/Python Boundary
+Define contracts and select IPC based on trust boundaries, topology, and streaming needs. Add authentication, timeouts, backpressure, idempotency, and contract tests.
 
-## Phase 6 — Reasoning & Correlation
-**WSL status: Not implemented.** Qwen statistical analysis is research, not DBSARE reasoning/correlation.
+## Phase 3 — Multi-Platform Telemetry
+Implement minimal read-only Windows and Linux host/process/service/network telemetry. Normalize into shared event contracts and report platform capabilities.
 
-## Phase 7 — Investigation Engine
-**WSL status: Not implemented.** No investigation state machine or planner exists.
+## Phase 4 — Evidence and Environment
+Strengthen raw evidence references, provenance, integrity, normalization, evidence storage interfaces, environment entities, and deterministic correlation.
 
-## Phase 8 — Permission & Action System
-**WSL status: Not implemented.** No DBSARE policy/action boundary exists.
+## Phase 5 — Security Authority and Execution
+Define permission semantics and approval receipts. Implement a deny-by-default Rust enforcement broker with bounded allowlisted operations, audit, and verification.
 
-## Phase 9 — GUI
-**WSL status: Not implemented.**
+## Phase 6 — Universal Model Integration
+Implement provider/model/runtime registry, adapter contracts, capability profiles, and selected local/cloud adapters. Validate actual compatibility.
 
-## Phase 10 — Voice
-**WSL status: Not implemented.**
+## Phase 7 — Organization and Agents
+Implement Owner, CEO, employee definitions, task lifecycle, direct communication, delegation, scoped context, audit identity, and approval workflow.
 
-## Phase 11 — Controlled Cyber Lab
-**WSL status: Not implemented.**
+## Phase 8 — Model Workforce
+Implement model groups, assignment precedence, routing, fallback, shared models, usage/budgets, and resource-aware scheduling. Validate Single-Model, Multi-Model, and Hybrid modes.
 
-## Phase 12 — Integrated PFE Demonstration
-**WSL status: Not implemented.**
+## Phase 9 — Brain, Memory and Reasoning
+Implement validated entity/relationship behavior, memory lifecycle, evidence-grounded reasoning, confidence semantics, and outcome retention.
 
-## Phase 13 — Future Research
-**Research status: Active.** Qwen3 mechanistic-interpretability experiments exist independently under qwen3_analysis/.
+## Phase 10 — Investigation and Cyber Intelligence
+Implement reproducible investigation lifecycle and defensive analysis workflows behind explicit policy boundaries.
 
-## Engineering rule
-A DBSARE phase is implemented for the real project only after its implementation exists in WSL and is validated there. GitHub documentation or a separate foundation implementation must not overstate WSL maturity.
+## Phase 11 — Dashboard and Interfaces
+Implement management dashboard, agent workspace, CLI and optional voice adapters over shared authorized APIs.
 
-See docs/WSL_IMPLEMENTATION_AUDIT.md.
+## Phase 12 — Controlled Cyber Lab
+Build isolated attacker/victim/defender scenarios, telemetry, reset procedures, and repeatable evaluations.
+
+## Phase 13 — PFE Demonstration and Hardening
+Record performance baselines, security evaluation, failure recovery, reproducible setup, and limitations.
+
+## Implementation status rule
+
+A phase is complete only when its acceptance criteria are met by code and reproducible tests in this GitHub repository. Documentation alone does not establish implementation.

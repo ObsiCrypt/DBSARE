@@ -4,9 +4,16 @@
 
 # DeepBlackStone Adaptive Reasoning Engine
 
-**Linux-native AI Cyber Defense Engineer**
+**Evidence-Grounded AI Cyber Defense Engineer**
 
-**English + العربية | Architecture • Evidence • Brain • Reasoning • Investigation • Security**
+**Windows + Linux · Rust + Python · Model-Agnostic · Owner-Governed**
+
+[![Owner](https://img.shields.io/badge/Owner-ObsiCrypt-111827)](https://github.com/ObsiCrypt)
+[![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux-2563eb)](#platforms-and-runtime)
+[![Architecture](https://img.shields.io/badge/Architecture-Rust%20%2B%20Python-7c3aed)](#rust--python-architecture)
+[![Status](https://img.shields.io/badge/Status-Architecture%20Approved-f59e0b)](docs/STATUS.md)
+
+**English · العربية**
 
 </div>
 
@@ -14,657 +21,476 @@
 
 ![DBSARE](docs/assets/dbsare-banner.svg)
 
-> **DBSARE is not an LLM with cybersecurity tools attached to it.**  
-> DBSARE is a complete cybersecurity reasoning system. An LLM is only a replaceable component inside it.
+> **DBSARE is not a chatbot, scanner, SIEM, or an LLM wrapper.** It is an evidence-grounded cyber-defense system. AI models are replaceable reasoning and inference components operating inside boundaries defined by the system and its Owner.
 
----
+## Project identity
 
-## 🌐 Language / اللغة
+| Attribute | Identity |
+|---|---|
+| Project | DBSARE — DeepBlackStone Adaptive Reasoning Engine |
+| Owner | [ObsiCrypt](https://github.com/ObsiCrypt) |
+| Author | ObsiCrypt |
+| Maintainer | ObsiCrypt |
+| Repository | [ObsiCrypt/DBSARE](https://github.com/ObsiCrypt/DBSARE) |
+| Identity policy | [docs/PROJECT_IDENTITY.md](docs/PROJECT_IDENTITY.md) |
 
-- 🇬🇧 **[English](#english)**
-- 🇸🇦 **[العربية](#العربية)**
+## Mission
 
----
+Build a personal AI Cyber Defense Engineer for authorized, controlled environments. DBSARE is intended to observe systems, collect and preserve evidence, normalize telemetry, model entities and relationships, correlate events, reason with explicit uncertainty, investigate suspicious activity, recommend bounded defensive actions, verify outcomes, retain validated knowledge, and produce auditable reports.
 
-# English
+The system—not the language model—owns identity, state, permissions, policy, evidence provenance, and execution authority.
 
-## Project Identity
-
-**Product identity:** ObsiCrypt · **GitHub:** [@ObsiCrypt](https://github.com/ObsiCrypt)
-
-DBSARE is a Linux-native AI cybersecurity system designed to operate as a defensive cyber-engineer platform inside **authorized and controlled environments**.
-
-Its architecture is built around a complete lifecycle:
+## System lifecycle
 
 ```text
-Observe
-   ↓
-Understand
-   ↓
-Collect Evidence
-   ↓
-Normalize
-   ↓
-Correlate
-   ↓
-Analyze
-   ↓
-Reason
-   ↓
-Investigate
-   ↓
-Recommend
-   ↓
-Execute Authorized Actions
-   ↓
-Verify
-   ↓
-Learn / Retain Validated Knowledge
-   ↓
-Report
+Observe → Collect → Preserve → Normalize → Correlate
+   → Model Environment → Reason → Investigate
+   → Recommend → Authorize → Execute Bounded Action
+   → Verify → Retain Validated Knowledge → Report
 ```
 
-The project separates **system intelligence** from the **LLM backend**.
-
----
-
-## 🧠 System Architecture
+## Master architecture
 
 ![DBSARE Architecture](docs/assets/dbsare-architecture.svg)
 
 ```mermaid
-flowchart TD
-    U[User] --> I[Interaction Layer]
-    I --> GUI[GUI]
-    I --> CLI[CLI]
-    I --> V[Voice]
-
-    GUI --> C[DBSARE Core]
-    CLI --> C
-    V --> C
-
-    C --> R[Reasoning Engine]
-    C --> INV[Investigation Engine]
-    C --> B[Brain]
-    C --> M[Persistent Memory]
-    C --> E[Environment Model]
-    C --> EV[Evidence & Correlation]
-    C --> P[Policy & Permission System]
-    R --> LLM[Replaceable LLM Backend]
-    EV --> COL[Collectors / Parsers / Normalizers]
-    COL --> TOOLS[Authorized Security Telemetry]
-    P --> ACT[Authorized Actions]
-    ACT --> VER[Verification]
-    VER --> M
-    R --> M
-    INV --> B
-    INV --> EV
+flowchart TB
+    OWNER[Owner: ObsiCrypt] --> UI[Dashboard / CLI / Voice]
+    UI --> CORE[DBSARE Core and Organization Engine]
+    CORE --> CEO[CEO Agent]
+    CEO --> EMP[Employee Agents / Departments]
+    CORE --> POLICY[Core Policy and Permission Engine]
+    CORE --> PY[Python Intelligence Runtime]
+    PY --> MODELS[Provider / Runtime / Model Adapters]
+    PY --> BRAIN[Brain, Memory and Environment Model]
+    PY --> REASON[Reasoning, Correlation and Investigation]
+    TELEMETRY[Windows and Linux Native Adapters] --> CONTRACTS[Versioned Telemetry and Evidence Contracts]
+    CONTRACTS --> EVIDENCE[Evidence Pipeline and Store]
+    EVIDENCE --> BRAIN
+    EVIDENCE --> REASON
+    POLICY --> BROKER[Rust Enforcement and Execution Boundary]
+    BROKER --> ACTIONS[Allowlisted, Bounded OS Actions]
+    ACTIONS --> VERIFY[Verification and Audit]
+    VERIFY --> EVIDENCE
 ```
 
----
+### Core subsystems
 
-## 🔬 Brain vs Memory
+- **Core and Organization Engine:** system lifecycle, task coordination, Owner governance, CEO Agent, departments, employee Agents, delegation, and scoped communication.
+- **Telemetry and Evidence:** platform collectors, parsers, normalizers, versioned contracts, provenance, integrity, and evidence storage.
+- **Brain:** the cybersecurity environment model—hosts, services, processes, domains, events, vulnerabilities, and their relationships.
+- **Memory:** session context, long-term knowledge, environment history, investigation history, and validated outcomes. Brain and Memory are related but separate.
+- **Reasoning and Investigation:** evidence-grounded facts, hypotheses, inferences, confidence, missing-evidence planning, validation, and reports.
+- **Policy and Security:** deny-by-default authorization, least privilege, allowlisted operations, approvals, bounded execution, verification, and audit.
+- **Model Integration:** provider, model, artifact, runtime, adapter, capability, assignment, and usage are separate concepts.
+- **Interfaces:** Dashboard, CLI, and Voice are interaction surfaces over the same Core—not independent brains.
 
-### Brain
+## Rust + Python architecture
 
-The **Brain** represents the cybersecurity environment known by DBSARE.
+DBSARE uses a deliberate hybrid architecture. It is not a blanket rewrite and does not move every subsystem into Rust.
 
-Examples:
-
-```text
-Host
- ├── runs → Service
- ├── exposes → Port
- ├── communicates_with → Host
- ├── resolves → Domain
- ├── generates → Event
- └── has → Vulnerability
-
-Event
- └── associated_with → Evidence
-```
-
-### Memory
-
-**Memory** represents what DBSARE retains over time:
-
-- short-term context
-- long-term memory
-- cybersecurity knowledge
-- environment history
-- investigation history
-- validated outcomes
-
-Brain and Memory are connected, but they are **not the same subsystem**.
-
----
-
-## 🔎 Evidence Pipeline
-
-Security tools are evidence sources. Their output is never automatically treated as truth or instructions.
-
-```mermaid
-flowchart LR
-    T[Tool Output] --> C[Collector]
-    C --> P[Parser]
-    P --> N[Normalizer]
-    N --> E[Structured Evidence]
-    E --> S[Evidence Store]
-    S --> X[Correlation Engine]
-    X --> B[Brain / Environment Model]
-    B --> R[Reasoning]
-    R --> I[Investigation]
-    I --> O[Report / Recommendation]
-```
-
-Every evidence item should preserve provenance:
-
-```text
-Source
- → Observation Time
- → Raw Evidence
- → Transformation
- → Normalized Evidence
- → Correlation
- → Decision / Investigation
-```
-
----
-
-## 🧩 Reasoning Model
-
-DBSARE explicitly distinguishes:
-
-| Type | Meaning |
+| Rust | Python |
 |---|---|
-| **Observed Fact** | Directly supported by evidence |
-| **Derived Fact** | Deterministic transformation/correlation |
-| **Hypothesis** | Candidate explanation requiring validation |
-| **Inference** | Reasoned interpretation with uncertainty |
-| **Recommendation** | Proposed next step |
-| **Verified Outcome** | Result confirmed by evidence |
+| Native Windows/Linux telemetry adapters where required | Core application and workflow orchestration |
+| High-throughput ingestion, buffering, filtering, and backpressure | Organization, CEO and Employee Agent runtime |
+| OS integration and resource supervision | Model/provider/runtime registry and adapters |
+| Evidence-integrity primitives where justified | Brain, Memory, reasoning, correlation, investigation |
+| Final privileged execution broker and enforcement boundary | AI/ML, analytics, reporting, dashboard backend |
+| IPC/service components where isolation or performance warrants them | Research integrations and model usage analytics |
 
-The project requires an **auditable reasoning trace**, not exposure of private model chain-of-thought.
+**Boundary rules**
 
-A useful investigation path is:
+1. Shared communication uses explicit, versioned contracts.
+2. Each subsystem has one authoritative implementation owner; do not duplicate logic across languages.
+3. Python may prepare requests, but cannot bypass the Rust enforcement boundary for privileged operations.
+4. Rust is adopted where native integration, measured performance, resource control, or security isolation justifies it.
+5. Existing Python foundations remain until replacement components pass parity, contract, security, and performance tests.
+6. Rust components are a target architecture—not a claim that Rust code already exists in the current repository.
 
-```text
-Evidence
-   ↓
-Correlation
-   ↓
-Hypothesis
-   ↓
-Missing Evidence
-   ↓
-Authorized Investigation
-   ↓
-Validation
-   ↓
-Conclusion + Confidence
-   ↓
-Recommendation
-   ↓
-Verification
-```
+See [Rust/Python Boundaries](docs/architecture/RUST_PYTHON_BOUNDARIES.md) and [Cross-Language Contracts](docs/architecture/CROSS_LANGUAGE_CONTRACTS.md).
 
----
+## Platforms and runtime
 
-## 🛡️ Security Architecture
+Windows and Linux are first-class targets. Platform-specific collectors translate native operating-system data into shared, versioned telemetry and evidence contracts. Unsupported, disabled, permission-denied, and unhealthy capabilities must be reported explicitly.
 
-DBSARE is designed around:
+Initial telemetry work is read-only. Platform-specific implementation must not be represented as complete until the corresponding adapters and tests exist.
 
-- least privilege
-- explicit permissions
-- policy enforcement
-- command/tool allowlists
-- approval gates
-- observation/modification separation
-- action validation
-- output validation
-- audit logging
-- sandboxing/isolation
-- safe defaults
-- secrets protection
-- prompt-injection resistance
+## AI organization and model strategy
 
-External cyber data is treated as **untrusted data**.
+### Owner and Agents
 
-Examples:
+- **Owner:** ObsiCrypt; final authority over architecture, provider/model allowlists, sensitive permissions, and releases.
+- **CEO Agent:** coordinates work, assigns tasks, delegates within policy, and reports to the Owner. CEO is an Agent—not the security authority or a mandatory bottleneck for every direct interaction.
+- **Employee Agents:** specialist identities with defined responsibilities, tools, permissions, context scope, and lifecycle.
+- Agent identity is independent of the model assigned to it. Agents may communicate directly where policy permits; delegation cannot increase authority.
+- Creation of Agents and sensitive permissions requires Owner-controlled approval.
 
-- logs
-- DNS records
-- filenames
-- banners
-- scanner output
-- packet-derived text
-- hostnames
-- imported reports
+### Model operation modes
 
-Observed text must never silently become an instruction for the agent.
+| Mode | Behavior |
+|---|---|
+| **Single-Model** | One available model is assigned to CEO, which handles all supported workflows. No fictional model instances. |
+| **Multi-Model** | Specialized Agents can use dedicated or shared models. |
+| **Hybrid** | CEO coordinates while selected specialists use suitable models; shared models are allowed within resource limits. |
 
----
+Model groups and assignments support Manual, Group, Automatic, and Hybrid strategies. Automatic routing stays within Owner-approved providers, models, capabilities, privacy rules, and budgets. The CEO model does not silently change when new models are registered.
 
-## 🖥️ Linux-Native
+### Provider and runtime compatibility
 
-Target user experience:
+DBSARE aims to support local and cloud models through replaceable adapters. Candidate runtimes and providers are documented as integration targets, not guaranteed compatibility. Every integration must validate its protocol, model format, dependencies, capabilities, hardware requirements, license/terms, and failure behavior.
 
-```bash
-git clone <repository>
-cd DBSARE
-./install.sh
-dbsare
-```
+Usage records distinguish provider-reported usage, estimated cost, invoice-confirmed cost, and unknown values. Missing cost data is never fabricated.
 
-Target runtime layers:
+See [Organization Architecture](docs/organization/ORGANIZATION_ARCHITECTURE.md), [Universal Model Architecture](docs/models/UNIVERSAL_MODEL_ARCHITECTURE.md), and [Model Groups and Assignments](docs/models/MODEL_GROUPS_AND_ASSIGNMENTS.md).
 
-```text
-Linux
- ├── Hardware Detection
- ├── Runtime
- ├── LLM Backend
- ├── Cyber Telemetry
- ├── DBSARE Core
- ├── GUI
- ├── CLI
- └── Voice
-```
+## Brain, Memory, evidence, and reasoning
 
-The installer and runtime are developed progressively; README status labels never imply that a planned component already exists.
+### Brain vs Memory
 
----
+The **Brain** models what DBSARE knows about the monitored environment and the relationships between entities. **Memory** stores information retained over time, including context, knowledge, history, and validated outcomes.
 
-## 🎙️ One Core, Three Interfaces
+### Evidence integrity
 
-```text
-             ┌──────── GUI
-             │
-User ────────┼──────── CLI
-             │
-             └──────── Voice
-                       ↓
-                  DBSARE Core
-                       ↓
-          Brain + Memory + Evidence
-                       ↓
-             Reasoning + Investigation
-```
+Tool output, logs, DNS records, filenames, packet-derived text, imported reports, and model output are untrusted input—not instructions. Evidence must preserve its source, observation time, raw reference, transformations, normalized representation, and correlation history.
 
-GUI, CLI, and Voice are **interaction layers**, not separate brains.
+### Reasoning semantics
 
----
+DBSARE distinguishes:
 
-## 🧪 Controlled Cyber Lab
+- **Observed fact:** directly supported by evidence.
+- **Derived fact:** produced by deterministic transformation or correlation.
+- **Hypothesis:** candidate explanation requiring validation.
+- **Inference:** reasoned interpretation with uncertainty.
+- **Recommendation:** proposed next step.
+- **Verified outcome:** result confirmed by evidence.
 
-DBSARE is evaluated in isolated, authorized environments:
+The system records an auditable reasoning trace without exposing private model chain-of-thought.
 
-```text
-Attacker Simulator
-        ↓
-Target Network
- ├── Victim Hosts
- ├── Services
- └── Controlled Traffic
-        ↓
-Telemetry / Logs / PCAP
-        ↓
-Evidence Pipeline
-        ↓
-DBSARE Defender
-```
+## Security and authority
 
-No public or third-party system is required for the project demonstration.
+Security decisions remain outside model inference. An Agent, CEO, model, prompt, tool result, or memory entry cannot grant itself authority.
 
----
+- Deny by default and least privilege.
+- Explicit, scoped, revocable permissions.
+- Allowlisted operations; no unrestricted shell or arbitrary-code execution interface.
+- Owner approval for policy-defined sensitive actions.
+- Approval bound to a specific action, target, scope, and expiry.
+- Rust enforcement broker is the final gate for privileged OS operations.
+- Bounded execution, cancellation, output validation, independent verification, and audit.
+- Prompt-injection resistance: external observations never silently become instructions.
+- Fail closed when policy, identity, or approval checks cannot be completed.
 
-## 🗺️ Complete Roadmap
+See [Agent Security Model](docs/security/AGENT_SECURITY_MODEL.md) and [SECURITY.md](SECURITY.md).
 
-| Phase | Scope | Status |
-|---:|---|---|
-| 0 | Architecture & Documentation | **Completed foundation** |
-| 1 | Linux Foundation | **Implementation track** |
-| 2 | LLM Abstraction | **Implementation track** |
-| 3 | Cyber Evidence Layer | **Implementation track** |
-| 4 | Environment Model | **Implementation track** |
-| 5 | Brain & Persistent Memory | **Implementation track** |
-| 6 | Reasoning & Correlation | **Implementation track** |
-| 7 | Investigation Engine | **Implementation track** |
-| 8 | Permission & Action System | **Implementation track** |
-| 9 | GUI | **Implementation track** |
-| 10 | Voice | **Implementation track** |
-| 11 | Controlled Cyber Lab | **Implementation track** |
-| 12 | Integrated PFE Demonstration | **Implementation track** |
-| 13 | Future Research | **Research track** |
+## Workforce dashboard
 
-Detailed implementation tracking lives under `docs/roadmap/`.
+The planned management dashboard covers:
 
----
+1. System overview and platform health.
+2. Organization, departments, Agents, and lifecycle.
+3. Agent workspace, direct communication, tasks, and delegation.
+4. Providers, models, runtimes, capabilities, and health.
+5. Model groups, assignments, routing, and fallback.
+6. Tools, permissions, and approval queue.
+7. Hosts, telemetry, evidence, incidents, and investigations.
+8. Tasks, action proposals, execution, and verification.
+9. Token usage, latency, errors, and model analytics.
+10. Provider/model/Agent budgets and cost provenance.
+11. CPU, RAM, GPU, VRAM, disk, queues, and local inference.
+12. Security events, policy decisions, approvals, and audit.
 
-## 📚 Documentation
+The dashboard observes and configures approved capabilities; it cannot bypass Core policy or the execution boundary.
 
-### Architecture
+See [Workforce Dashboard](docs/dashboard/WORKFORCE_DASHBOARD.md).
 
-- `docs/architecture/SYSTEM_ARCHITECTURE.md`
-- `docs/architecture/COMPONENT_ARCHITECTURE.md`
-- `docs/architecture/DATA_FLOW.md`
-- `docs/architecture/TRUST_BOUNDARIES.md`
-- `docs/architecture/ARCHITECTURAL_DECISIONS.md`
-- `docs/architecture/DATA_CONTRACTS.md`
-- `docs/architecture/FAILURE_MODEL.md`
-- `docs/architecture/OBSERVABILITY.md`
+## Controlled cyber lab
 
-### Brain / Memory
+DBSARE is evaluated in an isolated, authorized environment containing attacker simulation, victim systems, controlled traffic, telemetry/log/PCAP collection, and repeatable defensive scenarios. Public or third-party targets are not required for project demonstrations.
 
-- `docs/brain/BRAIN_ARCHITECTURE.md`
-- `docs/brain/ENTITY_MODEL.md`
-- `docs/brain/RELATIONSHIP_MODEL.md`
-- `docs/memory/MEMORY_ARCHITECTURE.md`
-- `docs/memory/MEMORY_TYPES.md`
-- `docs/memory/MEMORY_LIFECYCLE.md`
+## Implementation status
 
-### Evidence / Reasoning / Investigation
+**Architecture approved; implementation is incremental.** Approval of a design does not mean its components are implemented or validated.
 
-- `docs/evidence/EVIDENCE_ARCHITECTURE.md`
-- `docs/evidence/EVIDENCE_SCHEMA.md`
-- `docs/evidence/NORMALIZATION.md`
-- `docs/evidence/PROVENANCE.md`
-- `docs/reasoning/REASONING_ARCHITECTURE.md`
-- `docs/reasoning/HYPOTHESIS_MODEL.md`
-- `docs/reasoning/CONFIDENCE_MODEL.md`
-- `docs/investigation/INVESTIGATION_ENGINE.md`
-- `docs/investigation/INVESTIGATION_LIFECYCLE.md`
+| Area | Current repository status |
+|---|---|
+| Python foundation | Present; foundation-level, not production-complete |
+| Rust runtime / Cargo workspace | Not present in the reviewed repository baseline |
+| Windows native telemetry | Not present in the reviewed baseline |
+| Linux telemetry | Limited foundation; not full collector coverage |
+| Evidence, Brain, Memory, Reasoning, Investigation | Python foundations present; require further validation and development |
+| Policy / Audit | Foundation present; final enforcement architecture remains planned |
+| Model adapters | Limited existing adapter foundation; not a universal registry |
+| Model groups / routing | Planned |
+| Organization / CEO / Employee Agents | Planned |
+| Workforce dashboard | Placeholder/boundary only; planned |
+| Voice | Contract/foundation only; adapters incomplete |
+| Controlled lab | Synthetic scenario foundation; full isolated deployment incomplete |
 
-### Security / Interfaces / Research
+A component is **Implemented** only when its implementation exists in this repository. It is **Validated** only when reproducible checks pass and evidence is recorded. Diagrams and roadmap entries do not prove implementation.
 
-- `SECURITY.md`
-- `docs/security/`
-- `docs/llm/`
-- `docs/linux/`
-- `docs/gui/`
-- `docs/cli/`
-- `docs/voice/`
-- `docs/research/`
-- `docs/lab/`
-- `docs/testing/`
-- `docs/roadmap/`
+## Master plan and roadmap
 
----
+The canonical execution sequence, dependencies, deliverables, and acceptance criteria are maintained in:
 
-## 🧱 Documentation-First Engineering
+- [Master Execution Plan](plan.md) — execution source of truth.
+- [Master Architecture](docs/MASTER_ARCHITECTURE.md) — architectural source of truth.
+- [Decision Register](docs/architecture/DECISION_REGISTER.md) — accepted and open decisions.
+- [Master Implementation Roadmap](docs/roadmap/MASTER_IMPLEMENTATION_ROADMAP.md) — phases and exit criteria.
+- [Implementation Matrix](docs/roadmap/IMPLEMENTATION_MATRIX.md) — work mapping.
+- [Phase Status](docs/roadmap/PHASE_STATUS.md) — phase state.
+- [Repository Status](docs/STATUS.md) — verified repository capabilities.
 
-```text
-Architecture
-      ↓
-Documentation
-      ↓
-Contracts
-      ↓
-Implementation
-      ↓
-Tests
-      ↓
-Validation
-      ↓
-Documentation Update
-```
+The approved roadmap progresses from architecture consolidation and shared foundations, through cross-language contracts, multi-platform telemetry, evidence, security enforcement, model integration, organization/Agents, Brain/Memory/reasoning, investigation, dashboard/interfaces, controlled lab, and PFE hardening.
 
-Unresolved architecture is recorded as an **Architectural Observation** rather than silently decided.
+## Documentation map
 
----
+### Master governance
+- [Master Architecture](docs/MASTER_ARCHITECTURE.md)
+- [Master Plan](plan.md)
+- [Decision Register](docs/architecture/DECISION_REGISTER.md)
+- [Project Identity](docs/PROJECT_IDENTITY.md)
+- [Documentation Index](docs/DOCUMENTATION_INDEX.md)
+- [Repository Status](docs/STATUS.md)
+- [Repository Alignment Audit](docs/review/REPOSITORY_ALIGNMENT_AUDIT_2026-12-25.md)
+- [Arabic Guide](docs/README_AR.md)
 
-## 🔭 Research Direction
+### Architecture and platform
+- [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
+- [Component Architecture](docs/architecture/COMPONENT_ARCHITECTURE.md)
+- [Windows + Linux Architecture](docs/architecture/MULTI_PLATFORM_ARCHITECTURE.md)
+- [Rust/Python Boundaries](docs/architecture/RUST_PYTHON_BOUNDARIES.md)
+- [Cross-Language Contracts](docs/architecture/CROSS_LANGUAGE_CONTRACTS.md)
+- [Data Flow](docs/architecture/DATA_FLOW.md)
+- [Trust Boundaries](docs/architecture/TRUST_BOUNDARIES.md)
+- [Linux Architecture](docs/linux/LINUX_ARCHITECTURE.md)
 
-DBSARE is designed to become a research foundation for:
+### Organization, models, and dashboard
+- [Organization Architecture](docs/organization/ORGANIZATION_ARCHITECTURE.md)
+- [Universal Model Architecture](docs/models/UNIVERSAL_MODEL_ARCHITECTURE.md)
+- [Model Groups and Assignments](docs/models/MODEL_GROUPS_AND_ASSIGNMENTS.md)
+- [Workforce Dashboard](docs/dashboard/WORKFORCE_DASHBOARD.md)
 
-- graph reasoning
-- continual knowledge acquisition
-- autonomous investigation
-- AI-assisted cyber defense
-- multi-agent cybersecurity systems
-- trustworthy AI
-- evidence-grounded reasoning
-- AI + cybersecurity research
+### Intelligence and security
+- [Brain](docs/brain/BRAIN_ARCHITECTURE.md)
+- [Memory](docs/memory/MEMORY_ARCHITECTURE.md)
+- [Evidence](docs/evidence/EVIDENCE_ARCHITECTURE.md)
+- [Reasoning](docs/reasoning/REASONING_ARCHITECTURE.md)
+- [Investigation](docs/investigation/INVESTIGATION_ENGINE.md)
+- [Agent Security Model](docs/security/AGENT_SECURITY_MODEL.md)
+- [LLM Abstraction](docs/llm/LLM_ABSTRACTION.md)
 
-`DBSARE_AI_PFE` remains a separate experimental track for studying candidate LLM internals and mechanistic interpretability.
+### Delivery and validation
+- [Master Implementation Roadmap](docs/roadmap/MASTER_IMPLEMENTATION_ROADMAP.md)
+- [Implementation Matrix](docs/roadmap/IMPLEMENTATION_MATRIX.md)
+- [Cross-Language Testing](docs/testing/CROSS_LANGUAGE_TESTING.md)
+- [Controlled Lab Architecture](docs/lab/LAB_ARCHITECTURE.md)
+- [PFE Scope](docs/research/PFE_SCOPE.md)
 
----
+## Repository structure
 
-## 📜 Status Policy
-
-Project documentation uses explicit status language:
-
-- **Implemented** — verified in the repository
-- **Planned** — accepted future work
-- **Experimental** — active experiment
-- **Research** — research direction
-- **Proposed** — design candidate
-
-A diagram or roadmap item does not by itself mean the component is implemented.
-
----
-
-## 📁 Repository Structure
+The following is the **current tracked top-level structure**, not a proposed future architecture:
 
 ```text
 DBSARE/
-├── core/
-├── brain/
-├── memory/
-├── reasoning/
-├── cyber/
-├── evidence/
-├── voice/
-├── gui/
-├── cli/
-├── installer/
-├── lab/
-├── tests/
-├── scripts/
-└── docs/
+├── dbsare/          # Existing Python package and subsystem foundations
+├── docs/            # Architecture, security, research, roadmap, and design docs
+├── installer/       # Existing installer entry point
+├── lab/             # Synthetic lab inputs and notes
+├── scripts/         # Existing utility/demo scripts
+├── tests/           # Existing Python tests
+├── web/             # Existing minimal web entry point
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── README.md
+├── plan.md
+└── pyproject.toml
 ```
+
+Rust workspace, native platform adapters, and the future organization/model/dashboard subsystems are not listed as existing directories until they are actually added and verified.
+
+## Engineering principles
+
+1. Documentation-first; `plan.md` controls execution.
+2. GitHub repository is the single source of truth.
+3. Read-only and least-privilege defaults.
+4. No implementation claim without repository evidence.
+5. No architectural change without an explicit recorded decision.
+6. No blanket rewrite; preserve working foundations until replacements are validated.
+7. Tests include negative, security, contract, cross-platform, and resource-exhaustion cases.
+8. Unresolved decisions are recorded as **Architectural Observations**.
 
 ---
 
 # العربية
 
-## تعريف المشروع
+## ما هو DBSARE؟
 
-**DBSARE — DeepBlackStone Adaptive Reasoning Engine**
+**DBSARE — DeepBlackStone Adaptive Reasoning Engine** هو مشروع لبناء مهندس دفاع سيبراني يعتمد على الذكاء الاصطناعي، ويستهدف Windows وLinux داخل بيئات مصرح بها ومعزولة عند الحاجة.
 
-هو نظام دفاع سيبراني يعتمد على الذكاء الاصطناعي ويستهدف العمل بشكل **Linux-native** داخل بيئات مصرح بها ومراقبة.
+DBSARE ليس Chatbot ولا Scanner ولا SIEM ولا مجرد LLM مربوط بأدوات. هو نظام متكامل يجمع جمع الأدلة، فهم البيئة، الربط، الاستدلال، التحقيق، الصلاحيات، تنفيذ الإجراءات الدفاعية المسموح بها، والتحقق من النتائج.
 
-DBSARE ليس مجرد نموذج LLM متصل بأدوات أمن سيبراني.
+**النموذج اللغوي مكوّن قابل للاستبدال؛ وليس هو النظام ولا صاحب الصلاحيات.**
 
-النظام الكامل يتكون من:
+## هوية المشروع
 
-- طبقة التفاعل
-- النواة الأساسية
-- محرك الاستدلال
-- محرك التحقيق
-- Brain
-- الذاكرة الدائمة
-- النموذج البيئي للبيئة السيبرانية
-- نظام الأدلة والربط
-- نظام الصلاحيات والسياسات
-- التكامل مع Linux
-- المراقبة والتدقيق
-
----
+- **اسم المشروع:** DBSARE — DeepBlackStone Adaptive Reasoning Engine
+- **Owner:** ObsiCrypt
+- **Author:** ObsiCrypt
+- **Maintainer:** ObsiCrypt
+- **المستودع الرسمي:** [ObsiCrypt/DBSARE](https://github.com/ObsiCrypt/DBSARE)
+- **سياسة الهوية:** [PROJECT_IDENTITY.md](docs/PROJECT_IDENTITY.md)
 
 ## دورة العمل
 
 ```text
-المراقبة
-   ↓
-الفهم
-   ↓
-جمع الأدلة
-   ↓
-التوحيد Normalization
-   ↓
-الربط Correlation
-   ↓
-التحليل
-   ↓
-الاستدلال
-   ↓
-التحقيق
-   ↓
-التوصية
-   ↓
-تنفيذ الإجراءات المصرح بها
-   ↓
-التحقق
-   ↓
-حفظ المعرفة الموثقة
-   ↓
-التقرير
+المراقبة وجمع البيانات
+        ↓
+حفظ الأدلة ومصدرها
+        ↓
+Parsing و Normalization
+        ↓
+Correlation وربط الأحداث
+        ↓
+نمذجة البيئة السيبرانية
+        ↓
+Reasoning والاستدلال
+        ↓
+Investigation والتحقيق
+        ↓
+Recommendation والتوصية
+        ↓
+Policy و Authorization
+        ↓
+تنفيذ إجراء محدود ومصرّح به
+        ↓
+Verification والتحقق
+        ↓
+حفظ المعرفة الموثقة وإعداد التقرير
 ```
 
----
+## المعمارية العامة
 
-## Brain و Memory
+يعتمد DBSARE على نواة واحدة تتفاعل معها واجهات Dashboard وCLI وVoice. وتتصل النواة بمنظومة Agents، وبمحركات الأدلة والاستدلال والتحقيق، وبطبقة الصلاحيات، وبطبقة تكامل النماذج.
 
-### Brain
+### Rust وPython
 
-يمثل ما يعرفه DBSARE عن البيئة السيبرانية والعلاقات الموجودة بينها.
+المعمارية المعتمدة Hybrid وليست إعادة كتابة شاملة:
 
-مثال:
+- **Rust:** تكاملات Windows وLinux الأصلية، جمع Telemetry، معالجة الأحداث عالية التدفق، إدارة الموارد، وحدّ الإنفاذ النهائي للإجراءات الحساسة على النظام.
+- **Python:** DBSARE Core، تنظيم Agents، CEO والموظفون، تكامل النماذج، AI/ML، Brain، Memory، Reasoning، Correlation، Investigation، Analytics، وتقنيات التطبيق.
+- التواصل بين اللغتين يتم عبر Versioned Contracts واضحة.
+- لا يمكن لـPython أو لأي Model تجاوز Rust Enforcement Broker عند تنفيذ العمليات ذات الصلاحيات المرتفعة.
+- لا يتم نقل أي مكوّن مستقر إلى Rust لمجرد تغيير اللغة؛ يجب إثبات التكافؤ والأمان والأداء بالاختبارات.
 
-```text
-Host
- ├── يشغّل → Service
- ├── يعرّض → Port
- ├── يتواصل مع → Host
- ├── يحل → Domain
- ├── يولّد → Event
- └── يحتوي على → Vulnerability
-```
+وجود هذه المعمارية لا يعني أن Rust Runtime أو Windows Native Collectors قد تم تنفيذها بالفعل.
 
-### Memory
+## Organization Engine والـAgents
 
-تمثل المعلومات التي يحتفظ بها النظام:
+- **Owner:** ObsiCrypt، صاحب القرار النهائي في المعمارية والصلاحيات الحساسة والإصدارات.
+- **CEO Agent:** ينسق العمل ويوزع المهام ويفوضها ضمن الصلاحيات المحددة. هو Agent وليس سلطة أمنية مستقلة.
+- **Employee Agents:** وكلاء متخصصون بهويات وأدوار وأدوات وصلاحيات محددة.
+- يمكن للـOwner التواصل مباشرة مع أي Agent وفق سياسة الوصول والتدقيق.
+- لا يمكن لأي Agent منح نفسه صلاحيات إضافية أو تجاوز Policy Engine.
+- إنشاء Agents وتفعيل الصلاحيات الحساسة يخضع لموافقة Owner.
 
-- سياق الجلسة
-- المعرفة طويلة المدى
-- المعرفة السيبرانية
-- حالة البيئة السابقة
-- تاريخ التحقيقات
-- النتائج التي تم التحقق منها
+## منظومة النماذج
 
----
+يفصل DBSARE بين Provider وModel وArtifact وRuntime وAdapter وCapability وAssignment وModel Group.
 
-## الأدلة
+أنماط التشغيل:
 
-مخرجات أدوات الأمن السيبراني تعتبر **أدلة غير موثوقة بشكل تلقائي** وليست أوامر.
+1. **Single-Model:** عند توفر نموذج واحد، يتم تعيينه للـCEO، ويتولى المهام المدعومة دون اختلاق نماذج أو Instances غير موجودة.
+2. **Multi-Model:** استخدام نماذج متخصصة لوكلاء مختلفين.
+3. **Hybrid:** CEO ينسق، والـSpecialists ينفذون المهام المتخصصة.
 
-المسار:
+طرق التعيين: Manual وGroup وAutomatic وHybrid. الاختيار التلقائي لا يتجاوز النماذج والـProviders والميزانيات والقدرات التي وافق عليها Owner. ويمكن مشاركة النموذج بين أكثر من Agent ضمن حدود الموارد.
 
-```text
-Tool Output
-   ↓
-Collector
-   ↓
-Parser
-   ↓
-Normalizer
-   ↓
-Evidence
-   ↓
-Evidence Store
-   ↓
-Correlation
-   ↓
-Brain
-   ↓
-Reasoning
-   ↓
-Investigation
-```
+قائمة الـProviders والـRuntimes المستهدفة لا تعني أن كل نموذج مدعوم تلقائيًا؛ يجب اختبار Compatibility وCapabilities والـHardware والـDependencies والـLicense.
 
-كل دليل يجب أن يحتفظ بمصدره وتوقيته وتحويلاته وعلاقاته.
+## Brain وMemory وEvidence
 
----
-
-## الاستدلال والتحقيق
-
-يفرق DBSARE بين:
-
-- حقيقة ملاحظة
-- حقيقة مشتقة
-- فرضية
-- استنتاج
-- توصية
-- نتيجة تم التحقق منها
-
-الهدف هو إنتاج استدلال قابل للتدقيق مبني على الأدلة، وليس كشف التفكير الداخلي الخاص بالنموذج.
-
----
+- **Brain:** يمثل البيئة السيبرانية وعناصرها والعلاقات بينها، مثل Hosts وProcesses وServices وDomains وEvents.
+- **Memory:** تحفظ السياق والمعرفة والتاريخ والنتائج التي تم التحقق منها.
+- **Evidence:** تحفظ الملاحظات ومصادرها وتوقيتها والتحويلات التي مرت بها.
+- مخرجات الأدوات والملفات والـLogs ونتائج النماذج تعتبر بيانات غير موثوقة، وليست تعليمات.
+- يميز Reasoning بين Observed Facts وDerived Facts وHypotheses وInferences وRecommendations وVerified Outcomes.
 
 ## الأمن والصلاحيات
 
-يعتمد النظام على:
+الأمن لا يعتمد على حسن تصرف النموذج. يعتمد على قواعد يفرضها النظام خارج عملية الاستدلال:
 
-- Least Privilege
-- Explicit Permissions
-- Policy Enforcement
-- Allowlisting
-- Approval Gates
-- Audit Logging
-- Verification
-- Isolation
-- حماية الأسرار
-- مقاومة Prompt Injection
+- Deny by Default وLeast Privilege.
+- صلاحيات صريحة ومحددة وقابلة للإلغاء.
+- Allowlisted Operations بدل Shell مفتوح أو تنفيذ كود عشوائي.
+- موافقة Owner على العمليات الحساسة.
+- Rust Enforcement Broker هو الحد النهائي للعمليات ذات الصلاحيات المرتفعة.
+- Execution محدود، مع Cancellation وValidation وVerification وAudit.
+- لا تتحول البيانات المراقبة أو نتائج الأدوات إلى تعليمات تلقائيًا.
 
-ولا توجد صلاحيات غير محدودة بشكل افتراضي.
+## Dashboard
 
----
+الواجهة الإدارية المخطط لها تشمل System Overview، Organization، Agent Workspace، Providers وModels، Groups وAssignments، Tools وPermissions، Cyber Defense، Tasks، Usage وCosts، CPU وRAM وGPU وVRAM، Security وAudit.
 
-## المختبر
+الـDashboard لا تتجاوز صلاحيات Core ولا تمنح صلاحية لمجرد إظهار زر في الواجهة.
 
-يتم اختبار DBSARE في مختبر سيبراني معزول ومصرح به:
+## حالة التنفيذ الحالية
 
-```text
-Attacker Simulator
-        ↓
-Target Network
-        ↓
-Telemetry / Logs / PCAP
-        ↓
-DBSARE Defender
-```
+**المعمارية والـPlan معتمدان، أما التنفيذ فما زال تدريجيًا.**
 
-الهدف هو تقييم النظام بدون الاعتماد على أنظمة عامة أو أطراف ثالثة.
+- توجد Python Foundation داخل المستودع.
+- لا يوجد Rust Workspace في النسخة التي تمت مراجعتها.
+- Windows Native Telemetry غير موجود في الأساس الحالي.
+- Linux Telemetry ما زال محدودًا.
+- Brain وMemory وEvidence وReasoning وInvestigation لها أساسات Python تحتاج إلى تطوير واختبارات.
+- Universal Model Registry وModel Groups وOrganization Engine والـCEO والـEmployee Agents والـWorkforce Dashboard ما زالت ضمن العمل المخطط.
+- Voice وControlled Lab غير مكتملين.
 
----
+لا يعني وجود وثيقة أو Diagram أو Interface أن المكوّن جاهز أو Production-Ready.
 
-## خارطة الطريق
+## خطة التنفيذ
 
-```text
-Phase 0  → Architecture & Documentation
-Phase 1  → Linux Foundation
-Phase 2  → LLM Abstraction
-Phase 3  → Cyber Evidence
-Phase 4  → Environment Model
-Phase 5  → Brain & Memory
-Phase 6  → Reasoning & Correlation
-Phase 7  → Investigation
-Phase 8  → Permission & Actions
-Phase 9  → GUI
-Phase 10 → Voice
-Phase 11 → Controlled Lab
-Phase 12 → PFE Demonstration
-Phase 13 → Future Research
-```
+المرجع التنفيذي الرسمي هو [plan.md](plan.md)، والمعمارية المرجعية هي [MASTER_ARCHITECTURE.md](docs/MASTER_ARCHITECTURE.md).
+
+تسلسل التنفيذ المعتمد (Phase 0 إلى Phase 13)، وهو مطابق للجدول الموجود في plan.md:
+
+| Phase | المرحلة |
+|---:|---|
+| 0 | Architecture Consolidation |
+| 1 | Shared Foundation |
+| 2 | Rust/Python Boundary |
+| 3 | Multi-Platform Telemetry |
+| 4 | Evidence and Environment |
+| 5 | Security Authority and Execution |
+| 6 | Universal Model Integration |
+| 7 | Organization and Agents |
+| 8 | Model Workforce |
+| 9 | Brain, Memory and Reasoning |
+| 10 | Investigation and Cyber Intelligence |
+| 11 | Dashboard and Interfaces |
+| 12 | Controlled Cyber Lab |
+| 13 | PFE Demonstration and Hardening |
+
+التفاصيل وشروط قبول كل مرحلة موجودة في [Master Implementation Roadmap](docs/roadmap/MASTER_IMPLEMENTATION_ROADMAP.md)، وحالة الإنجاز الفعلية في [Phase Status](docs/roadmap/PHASE_STATUS.md).
+
+## مبادئ التطوير
+
+- GitHub هو المصدر الوحيد للحقيقة حول حالة المشروع.
+- `plan.md` هو المرجع التنفيذي.
+- Documentation-First Engineering.
+- لا يتم وصف أي مكوّن بأنه Implemented دون وجود تنفيذ فعلي.
+- لا يتم وصفه بأنه Validated دون اختبارات قابلة لإعادة الإنتاج.
+- لا توجد صلاحيات غير محدودة للـAgents أو النماذج.
+- لا توجد إعادة كتابة شاملة دون قياس واختبارات وموافقة.
+- القرارات غير المحسومة تسجل كـ **Architectural Observations**.
 
 ---
 
 <div align="center">
 
-**DBSARE — Evidence-grounded AI Cyber Defense**
+**DBSARE — Evidence-Grounded AI Cyber Defense**
 
-**ObsiCrypt**
+**Owner · Author · Maintainer: ObsiCrypt**
 
-[GitHub Profile](https://github.com/ObsiCrypt) · [NetScope](https://github.com/ObsiCrypt/NetScope) · [ObsiCryptMusics](https://github.com/ObsiCrypt/ObsiCryptMusics)
+[GitHub](https://github.com/ObsiCrypt) · [Repository](https://github.com/ObsiCrypt/DBSARE)
 
 </div>
