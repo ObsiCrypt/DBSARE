@@ -1,22 +1,30 @@
-# Repository Implementation Status Snapshot
+# Master Phase Status
 
-This file reports existing repository foundation status. The target phase sequence is defined in plan.md and docs/roadmap/MASTER_IMPLEMENTATION_ROADMAP.md.
+**Authority:** Phase names, order, dependencies, and exit criteria come only from the approved root plan.md. This file records repository evidence against that sequence; it does not redefine phases.
 
-| Phase | Current repository state |
-|---:|---|
-| 0 | Architecture/documentation foundation completed |
-| 1 | Python foundation implemented; cross-platform adapters remain incomplete |
-| 2 | Model contract + OpenAI-compatible adapter implemented; backend configuration remains deployment-specific |
-| 3 | Evidence object + JSON collector foundation implemented; identity, integrity, lookup, export, and normalization strengthened |
-| 4 | Environment model + Brain foundation implemented; deterministic traversal and entity relationships strengthened |
-| 5 | Memory abstraction + SQLite persistence foundation implemented and tested |
-| 6 | Reasoning record + deterministic correlation foundation integrated into the core |
-| 7 | Investigation state machine + safe planner integrated into the core |
-| 8 | Policy boundary + audit model foundation implemented; modifying actions denied by default |
-| 9 | GUI boundary + static dashboard placeholder implemented; production UI not implemented |
-| 10 | Voice contract implemented; STT/TTS adapters not implemented |
-| 11 | Synthetic controlled-lab scenario implemented; full isolated deployment not implemented |
-| 12 | Demo runner foundation implemented; full PFE evaluation not completed |
-| 13 | Research-only roadmap |
+| Phase | Approved name | Repository status | Evidence / qualification |
+|---:|---|---|---|
+| 0 | Architecture consolidation | Approved baseline; alignment remediation in progress | Master Architecture, ADRs, contracts, plan, status and roadmap exist. Remaining legacy documentation and implementation conflicts are being reconciled. |
+| 1 | Shared foundation | Partial foundation | Python package, configuration, IDs, logging/audit primitives and tests exist. Shared build conventions, schemas and runtime lifecycle need validation and completion. |
+| 2 | Rust/Python boundary | Not started | No Rust workspace, IPC contract implementation, or cross-language contract tests. |
+| 3 | Multi-platform telemetry | Not started / limited research foundation | No verified Windows and Linux native collector pair emitting the approved shared contract. |
+| 4 | Evidence and environment | Partial Python foundation | Evidence, normalization, Brain, storage and correlation modules exist; integrity and correlation fixes are being introduced and require tests. |
+| 5 | Security authority and execution | Partial policy foundation; final authority not implemented | Python policy boundary exists. Rust enforcement broker, approval service, bounded execution and independent verification remain unimplemented. |
+| 6 | Universal model integration | Partial adapter foundation | Basic LLM protocol and OpenAI-compatible backend exist; universal registry, runtime/capability validation and routing are not implemented. |
+| 7 | Organization and agents | Not started | Owner/CEO/employee organization runtime and lifecycle are documented, not implemented. |
+| 8 | Model workforce | Not started | Model groups, assignments, scheduler, routing, budgets and fallback are documented, not implemented. |
+| 9 | Brain, Memory and reasoning | Partial Python foundation | Brain, Memory, Reasoning and SQLite primitives exist; persistence lifecycle, evaluation and production guarantees remain incomplete. |
+| 10 | Investigation and cyber intelligence | Partial Python foundation | Investigation and planner primitives exist; lifecycle validation and end-to-end intelligence workflows remain incomplete. |
+| 11 | Dashboard and interfaces | Partial placeholders | CLI, static web page, GUI boundary and voice contract exist; integrated production interfaces are not implemented. |
+| 12 | Controlled cyber lab | Synthetic foundation only | Sample fixtures and demo exist; isolated multi-system lab and repeatable end-to-end validation are not complete. |
+| 13 | PFE demonstration and hardening | Not started | Performance, security, reliability and PFE evaluation evidence are not complete. |
 
-This file reports repository facts conservatively. Foundation interfaces are not represented as production-complete subsystems.
+## Status semantics
+
+- **Not started:** no implementation evidence for the approved phase deliverable.
+- **Partial foundation:** some relevant code exists, but phase exit criteria are not met.
+- **In progress:** active, scoped work is underway; this does not imply completion.
+- **Validated:** reproducible acceptance checks passed and evidence is recorded.
+- **Approved:** Owner accepted a design or baseline; this does not imply implementation.
+
+Update this file only when repository evidence changes. Do not infer phase completion from documentation, filenames, interfaces, or placeholders.
