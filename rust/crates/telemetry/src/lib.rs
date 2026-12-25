@@ -3,12 +3,13 @@
 //! The collector intentionally excludes command lines, environment variables,
 //! usernames, executable paths, file contents, IP addresses, and MAC addresses.
 
+use std::collections::HashMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use dbsare_foundation::is_uuid_v4;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sysinfo::{MemoryRefreshKind, Networks, ProcessRefreshKind, RefreshKind, System};
+use sysinfo::{MemoryRefreshKind, ProcessRefreshKind, RefreshKind, System};
 
 pub const TELEMETRY_SCHEMA: &str = "dbsare.telemetry-event";
 pub const TELEMETRY_SCHEMA_VERSION: u32 = 1;
@@ -89,6 +90,7 @@ pub enum TelemetryError {
     UnsupportedPlatform,
     InvalidEvent(String),
     RandomSource(String),
+    Collection(String),
 }
 
 impl std::fmt::Display for TelemetryError {
@@ -97,6 +99,7 @@ impl std::fmt::Display for TelemetryError {
             Self::UnsupportedPlatform => write!(formatter, "telemetry platform is unsupported"),
             Self::InvalidEvent(message) => write!(formatter, "invalid telemetry event: {message}"),
             Self::RandomSource(message) => write!(formatter, "telemetry event ID generation failed: {message}"),
+            Self::Collection(message) => write!(formatter, "telemetry collection failed: {message}"),
         }
     }
 }
@@ -107,7 +110,7 @@ impl std::error::Error for TelemetryError {}
 /// counters and CPU measurements are based on successive refreshes.
 pub struct TelemetryCollector {
     system: System,
-    networks: Networks,
+    network: NetworkCollector,
 }
 
 impl Default for TelemetryCollector {
@@ -120,7 +123,7 @@ impl TelemetryCollector {
     pub fn new() -> Self {
         Self {
             system: System::new_with_specifics(refresh_kind()),
-            networks: Networks::new_with_refreshed_list(),
+            network: NetworkCollector::default(),
         }
     }
 
@@ -138,7 +141,7 @@ impl TelemetryCollector {
         }
 
         self.system.refresh_specifics(refresh_kind());
-        self.networks.refresh(true);
+        let network_snapshots = self.network.collect()?;
 
         let observed_at = now_unix_ms();
         let correlation = correlation_id.map(str::to_owned);
@@ -174,17 +177,14 @@ impl TelemetryCollector {
             )?);
         }
 
-        let mut interfaces: Vec<_> = self.networks.iter().collect();
-        interfaces.sort_by(|left, right| left.0.cmp(right.0));
-        let network_truncated = interfaces.len() > MAX_NETWORK_INTERFACES;
-        for (name, data) in interfaces.into_iter().take(MAX_NETWORK_INTERFACES) {
-            let interface_name: String = name.chars().take(128).collect();
+        let network_truncated = network_snapshots.len() > MAX_NETWORK_INTERFACES;
+        for data in network_snapshots.into_iter().take(MAX_NETWORK_INTERFACES) {
             let payload = json!({
-                "interface_name": interface_name,
-                "bytes_received_total": data.total_received(),
-                "bytes_transmitted_total": data.total_transmitted(),
-                "bytes_received_delta": data.received(),
-                "bytes_transmitted_delta": data.transmitted(),
+                "interface_name": data.name,
+                "bytes_received_total": data.received_total,
+                "bytes_transmitted_total": data.transmitted_total,
+                "bytes_received_delta": data.received_delta,
+                "bytes_transmitted_delta": data.transmitted_delta,
             });
             events.push(build_event(
                 "network_interface.snapshot",
@@ -206,6 +206,236 @@ impl TelemetryCollector {
     }
 }
 
+
+
+#[derive(Debug, Clone)]
+struct NetworkSample {
+    name: String,
+    received: u64,
+    transmitted: u64,
+    counter_bits: u8,
+}
+
+#[derive(Debug, Clone)]
+struct NetworkSnapshot {
+    name: String,
+    received_total: u64,
+    transmitted_total: u64,
+    received_delta: u64,
+    transmitted_delta: u64,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct NetworkCounterState {
+    last_received: u64,
+    last_transmitted: u64,
+    received_total: u64,
+    transmitted_total: u64,
+    counter_bits: u8,
+}
+
+#[derive(Default)]
+struct NetworkCollector {
+    previous: HashMap<String, NetworkCounterState>,
+}
+
+impl NetworkCollector {
+    fn collect(&mut self) -> Result<Vec<NetworkSnapshot>, TelemetryError> {
+        let mut samples = platform_network_samples()?;
+        samples.sort_by(|left, right| left.name.cmp(&right.name));
+        let mut snapshots = Vec::with_capacity(samples.len().min(MAX_NETWORK_INTERFACES));
+        for sample in samples {
+            let state = self.previous.get(&sample.name).copied();
+            let (received_delta, transmitted_delta, received_total, transmitted_total) =
+                match state {
+                    Some(previous) => {
+                        let received_delta = counter_delta(
+                            previous.last_received,
+                            sample.received,
+                            sample.counter_bits,
+                        );
+                        let transmitted_delta = counter_delta(
+                            previous.last_transmitted,
+                            sample.transmitted,
+                            sample.counter_bits,
+                        );
+                        (
+                            received_delta,
+                            transmitted_delta,
+                            previous.received_total.saturating_add(received_delta),
+                            previous.transmitted_total.saturating_add(transmitted_delta),
+                        )
+                    }
+                    None => (0, 0, sample.received, sample.transmitted),
+                };
+            self.previous.insert(
+                sample.name.clone(),
+                NetworkCounterState {
+                    last_received: sample.received,
+                    last_transmitted: sample.transmitted,
+                    received_total,
+                    transmitted_total,
+                    counter_bits: sample.counter_bits,
+                },
+            );
+            snapshots.push(NetworkSnapshot {
+                name: sample.name,
+                received_total,
+                transmitted_total,
+                received_delta,
+                transmitted_delta,
+            });
+        }
+        Ok(snapshots)
+    }
+}
+
+fn counter_delta(previous: u64, current: u64, counter_bits: u8) -> u64 {
+    if counter_bits == 32 {
+        (current as u32).wrapping_sub(previous as u32) as u64
+    } else if current >= previous {
+        current - previous
+    } else {
+        // A 64-bit interface counter reset after an interface/driver restart.
+        current
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn platform_network_samples() -> Result<Vec<NetworkSample>, TelemetryError> {
+    let content = std::fs::read_to_string("/proc/net/dev")
+        .map_err(|error| TelemetryError::Collection(error.to_string()))?;
+    let mut samples = Vec::new();
+    for line in content.lines().skip(2) {
+        let Some((interface, counters)) = line.split_once(':') else {
+            continue;
+        };
+        let name = interface.trim();
+        if name.is_empty() {
+            continue;
+        }
+        let values: Vec<u64> = counters
+            .split_whitespace()
+            .filter_map(|value| value.parse::<u64>().ok())
+            .collect();
+        if values.len() < 9 {
+            continue;
+        }
+        samples.push(NetworkSample {
+            name: name.chars().take(128).collect(),
+            received: values[0],
+            transmitted: values[8],
+            counter_bits: 64,
+        });
+    }
+    Ok(samples)
+}
+
+#[cfg(windows)]
+fn platform_network_samples() -> Result<Vec<NetworkSample>, TelemetryError> {
+    use std::ffi::c_void;
+    use std::ptr;
+
+    // MIB_IFROW is the Windows IP Helper API's legacy counter row. Only the
+    // interface index and byte counters are read; physical-address bytes are
+    // deliberately never accessed or copied into DBSARE data structures.
+    #[repr(C)]
+    struct MibIfRow {
+        name: [u16; 256],
+        index: u32,
+        interface_type: u32,
+        mtu: u32,
+        speed: u32,
+        physical_address_length: u32,
+        physical_address: [u8; 8],
+        admin_status: u32,
+        oper_status: u32,
+        last_change: u32,
+        in_octets: u32,
+        in_unicast_packets: u32,
+        in_non_unicast_packets: u32,
+        in_discards: u32,
+        in_errors: u32,
+        in_unknown_protocols: u32,
+        out_octets: u32,
+        out_unicast_packets: u32,
+        out_non_unicast_packets: u32,
+        out_discards: u32,
+        out_errors: u32,
+        out_queue_length: u32,
+    }
+
+    #[link(name = "iphlpapi")]
+    extern "system" {
+        fn GetIfTable(table: *mut c_void, size: *mut u32, order: i32) -> u32;
+    }
+
+    const ERROR_INSUFFICIENT_BUFFER: u32 = 122;
+    const MAX_IF_TABLE_BYTES: u32 = 1024 * 1024;
+    let mut size = 0_u32;
+    let first_status = unsafe { GetIfTable(ptr::null_mut(), &mut size, 0) };
+    if first_status != ERROR_INSUFFICIENT_BUFFER && first_status != 0 {
+        return Err(TelemetryError::Collection(format!(
+            "GetIfTable size query failed with code {first_status}"
+        )));
+    }
+    if size == 0 {
+        return Ok(Vec::new());
+    }
+    if size > MAX_IF_TABLE_BYTES {
+        return Err(TelemetryError::Collection(
+            "Windows interface table exceeds its memory bound".to_owned(),
+        ));
+    }
+
+    let word_count = (size as usize + 7) / 8;
+    let mut buffer = vec![0_u64; word_count];
+    let status = unsafe {
+        GetIfTable(
+            buffer.as_mut_ptr().cast::<c_void>(),
+            &mut size,
+            0,
+        )
+    };
+    if status != 0 {
+        return Err(TelemetryError::Collection(format!(
+            "GetIfTable failed with code {status}"
+        )));
+    }
+
+    let base = buffer.as_ptr().cast::<u8>();
+    let row_count = unsafe { ptr::read_unaligned(base.cast::<u32>()) as usize };
+    let row_size = std::mem::size_of::<MibIfRow>();
+    let required_size = 4_usize.saturating_add(row_count.saturating_mul(row_size));
+    if required_size > size as usize {
+        return Err(TelemetryError::Collection(
+            "Windows interface table returned an invalid row count".to_owned(),
+        ));
+    }
+
+    let mut samples = Vec::with_capacity(row_count.min(MAX_NETWORK_INTERFACES + 1));
+    for index in 0..row_count {
+        let row = unsafe {
+            base.add(4 + index * row_size)
+                .cast::<MibIfRow>()
+        };
+        let interface_index = unsafe { ptr::addr_of!((*row).index).read_unaligned() };
+        let received = unsafe { ptr::addr_of!((*row).in_octets).read_unaligned() };
+        let transmitted = unsafe { ptr::addr_of!((*row).out_octets).read_unaligned() };
+        samples.push(NetworkSample {
+            name: format!("ifindex-{interface_index}"),
+            received: u64::from(received),
+            transmitted: u64::from(transmitted),
+            counter_bits: 32,
+        });
+    }
+    Ok(samples)
+}
+
+#[cfg(not(any(target_os = "linux", windows)))]
+fn platform_network_samples() -> Result<Vec<NetworkSample>, TelemetryError> {
+    Err(TelemetryError::UnsupportedPlatform)
+}
 
 fn refresh_kind() -> RefreshKind {
     RefreshKind::nothing()
@@ -325,6 +555,13 @@ fn fill_random_bytes(bytes: &mut [u8]) -> Result<(), TelemetryError> {
 mod tests {
     use super::*;
     use sysinfo::UpdateKind;
+
+    #[test]
+    fn network_counter_deltas_handle_wrap_and_reset() {
+        assert_eq!(counter_delta(100, 150, 64), 50);
+        assert_eq!(counter_delta(150, 10, 64), 10);
+        assert_eq!(counter_delta(u32::MAX as u64 - 2, 3, 32), 6);
+    }
 
     #[test]
     fn process_refresh_never_reads_command_line_environment_executable_path_or_user() {
