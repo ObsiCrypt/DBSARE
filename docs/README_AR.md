@@ -123,7 +123,7 @@ Phases 0–2 مكتملة ومتحقق منها عبر CI ضمن نطاق كل �
 - توجد OS-level peer controls وVersioned JSON Envelope v1 وFrame Limit بحجم 1 MiB وTimeouts وBackpressure وIdempotency.
 - Core يدير Startup وHealth Checks وGraceful Shutdown للـRust Runtime.
 - CI تحقق من Python وRust وCross-language IPC على Windows وLinux.
-- تم تنفيذ أول Rust collector لقراءة Host وProcess وNetwork snapshots، مع نقل الأحداث عبر IPC وإدخالها إلى Evidence في Python Core؛ التحقق عبر CI ما زال جارياً.
+- تم تنفيذ أول Rust collector لقراءة Host وProcess وNetwork snapshots، مع نقل الأحداث عبر IPC وإدخالها إلى Evidence في Python Core؛ نجحت اختبارات Rust وPython وIPC على Windows وLinux. ما زال Service Discovery وCapability Reporting مفتوحين.
 - Windows SCM وLinux systemd D-Bus service discovery وCapability Reporting ما زالت ضمن Phase 3.
 - Rust Enforcement Broker غير منفذ؛ لا توجد عمليات OS تعديلية أو Privileged ضمن IPC الحالي.
 - Brain وMemory وEvidence وReasoning وInvestigation لديها أساسات Python تحتاج إلى تطوير واختبارات إضافية.
