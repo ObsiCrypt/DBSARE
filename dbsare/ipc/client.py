@@ -13,7 +13,7 @@ from dbsare.identifiers import current_correlation_id, is_valid_id, new_id
 ENVELOPE_SCHEMA = "dbsare.ipc-envelope"
 SCHEMA_VERSION = 1
 MAX_FRAME_BYTES = 1024 * 1024
-MESSAGE_TYPES = {"health_request", "health_response", "shutdown_request", "shutdown_response", "error"}
+MESSAGE_TYPES = {"health_request", "health_response", "shutdown_request", "shutdown_response", "telemetry_snapshot_request", "telemetry_snapshot_response", "error"}
 
 
 class IpcProtocolError(ValueError):
