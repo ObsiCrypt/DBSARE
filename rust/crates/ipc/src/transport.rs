@@ -3,7 +3,9 @@
 use std::io;
 use std::time::Duration;
 
-use interprocess::local_socket::{prelude::*, GenericFilePath, GenericNamespaced, ListenerOptions};
+use interprocess::local_socket::{prelude::*, GenericFilePath, ListenerOptions};
+#[cfg(windows)]
+use interprocess::local_socket::GenericNamespaced;
 
 #[cfg(unix)]
 use interprocess::os::unix::local_socket::ListenerOptionsExt as _;
@@ -24,7 +26,7 @@ impl LocalIpcServer {
     #[cfg(unix)]
     pub fn bind_unix(path: &std::path::Path) -> io::Result<Self> {
         use std::os::unix::ffi::OsStrExt;
-        use std::os::unix::fs::MetadataExt;
+        use std::os::unix::fs::{MetadataExt, PermissionsExt};
 
         if !path.is_absolute() {
             return Err(io::Error::new(
