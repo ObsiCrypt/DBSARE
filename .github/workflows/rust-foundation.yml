@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - phase-1/shared-foundation
+      - phase-2/rust-python-boundary
   pull_request:
     branches:
       - main
       - phase-1/shared-foundation
+      - phase-2/rust-python-boundary
   workflow_dispatch:
 
 concurrency:
