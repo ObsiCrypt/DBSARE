@@ -449,24 +449,26 @@ Verification والتحقق
 
 المرجع التنفيذي الرسمي هو [plan.md](plan.md)، والمعمارية المرجعية هي [MASTER_ARCHITECTURE.md](docs/MASTER_ARCHITECTURE.md).
 
-تسلسل التنفيذ المعتمد:
+تسلسل التنفيذ المعتمد (Phase 0 إلى Phase 13)، وهو مطابق للجدول الموجود في plan.md:
 
-1. Architecture Consolidation.
-2. Shared Runtime Foundation.
-3. Rust/Python Contracts.
-4. Multi-Platform Telemetry.
-5. Evidence and Environment.
-6. Security Authority and Execution.
-7. Universal Model Integration.
-8. Organization and Agents.
-9. Model Workforce.
-10. Brain, Memory and Reasoning.
-11. Investigation and Cyber Intelligence.
-12. Dashboard and Interfaces.
-13. Controlled Cyber Lab.
-14. PFE Demonstration and Hardening.
+| Phase | المرحلة |
+|---:|---|
+| 0 | Architecture Consolidation |
+| 1 | Shared Foundation |
+| 2 | Rust/Python Boundary |
+| 3 | Multi-Platform Telemetry |
+| 4 | Evidence and Environment |
+| 5 | Security Authority and Execution |
+| 6 | Universal Model Integration |
+| 7 | Organization and Agents |
+| 8 | Model Workforce |
+| 9 | Brain, Memory and Reasoning |
+| 10 | Investigation and Cyber Intelligence |
+| 11 | Dashboard and Interfaces |
+| 12 | Controlled Cyber Lab |
+| 13 | PFE Demonstration and Hardening |
 
-التفاصيل وشروط قبول كل مرحلة موجودة في [Master Implementation Roadmap](docs/roadmap/MASTER_IMPLEMENTATION_ROADMAP.md).
+التفاصيل وشروط قبول كل مرحلة موجودة في [Master Implementation Roadmap](docs/roadmap/MASTER_IMPLEMENTATION_ROADMAP.md)، وحالة الإنجاز الفعلية في [Phase Status](docs/roadmap/PHASE_STATUS.md).
 
 ## مبادئ التطوير
 
