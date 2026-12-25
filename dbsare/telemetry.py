@@ -166,8 +166,6 @@ def validate_telemetry_batch(
         "observed_at_unix_ms", "events", "truncated"
     }:
         raise TelemetryValidationError("telemetry batch fields do not match schema v1")
-    import json
-
     if len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")) > MAX_BATCH_BYTES:
         raise TelemetryValidationError("telemetry batch exceeds the bounded response byte budget")
     _integer(payload["observed_at_unix_ms"], "batch.observed_at_unix_ms")
