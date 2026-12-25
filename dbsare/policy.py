@@ -26,7 +26,7 @@ class PolicyEngine:
             return False
         if not request.target or not request.target.strip():
             return False
-        if not request.actor or not request.actor.strip():
+        if not request.actor or not request.actor.strip() or request.actor == "unknown":
             return False
         if request.modifying:
             return False
