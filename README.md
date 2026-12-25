@@ -209,7 +209,7 @@ DBSARE is evaluated in an isolated, authorized environment containing attacker s
 
 ## Implementation status
 
-**Architecture approved; Phases 0–2 are complete for their documented scopes and CI-validated.** Approval of a design does not mean later components are implemented or validated.
+**Phases 0–2 are complete and CI-validated for their documented scopes. Phase 3 telemetry collection and Evidence ingestion are implemented on a dedicated branch; cross-platform CI is pending.** Approval of a design does not mean later components are implemented or validated.
 
 | Area | Current repository status |
 |---|---|
