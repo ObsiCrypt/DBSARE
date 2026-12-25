@@ -100,3 +100,18 @@ def test_python_telemetry_validator_rejects_unknown_process_fields():
     }
     with pytest.raises(TelemetryValidationError, match="payload fields"):
         validate_telemetry_event(event)
+
+
+def test_telemetry_schema_rejects_network_address_metadata():
+    event = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    event["event_type"] = "network_interface.snapshot"
+    event["payload"] = {
+        "interface_name": "ifindex-7",
+        "bytes_received_total": 100,
+        "bytes_transmitted_total": 200,
+        "bytes_received_delta": 10,
+        "bytes_transmitted_delta": 20,
+        "mac_address": "00:11:22:33:44:55",
+    }
+    errors = list(Draft202012Validator(SCHEMA).iter_errors(event))
+    assert any("mac_address" in error.message for error in errors)
