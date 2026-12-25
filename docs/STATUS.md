@@ -33,7 +33,7 @@ The reviewed baseline contains no Rust source files and no Cargo workspace. The 
 
 | Capability | Repository state | Qualification |
 |---|---|---|
-| Python foundation | Present | Foundation; validate tests before production claims |
+| Python foundation | Present | Six-platform/version matrix passed in GitHub Actions; not a production-readiness claim |
 | Rust runtime | Not present | Proposed target |
 | Windows native telemetry | Not present in reviewed tree | Proposed target |
 | Linux native telemetry | Limited/documented foundation | Do not infer full collector coverage |
@@ -63,7 +63,7 @@ The reviewed baseline contains no Rust source files and no Cargo workspace. The 
 
 ## Alignment remediation record
 
-The following source-level remediation has been committed on the architecture branch and remains subject to execution testing:
+The following source-level remediation has been committed on the architecture branch. The current Python foundation CI matrix now passes on the latest branch head; see the validation record below.
 
 - Evidence correlation now reads source-specific attributes from the nested Evidence payload and maps service/host references to Brain entity identifiers.
 - Evidence computes a canonical digest, exposes integrity verification, returns defensive payload copies, and rejects modified evidence during export and SQLite persistence/retrieval.
@@ -74,3 +74,20 @@ The following source-level remediation has been committed on the architecture br
 - pytest is declared as a development extra in pyproject.toml.
 
 These are committed code changes, not validated results. No test suite or platform integration suite has been executed in this audit/remediation session. The Python policy boundary is not the final privileged-action authority; modifying actions remain denied until the Rust enforcement architecture is implemented and independently verified.
+
+## CI validation record
+
+The GitHub Actions workflow `Python foundation tests` passed on branch head `62c08a6d77bc7c32eda1899e97002a8fe1668767`.
+
+- Push run: [51828053188](https://github.com/ObsiCrypt/DBSARE/actions/runs/51828053188) — all six matrix jobs passed.
+- Pull Request run: [51828061153](https://github.com/ObsiCrypt/DBSARE/actions/runs/51828061153) — all six matrix jobs passed.
+- Matrix: Ubuntu and Windows × Python 3.10, 3.11, and 3.12.
+- The `Run tests` step passed in every job.
+
+This validates the Python test suite under the listed CI environments only. It does not validate native telemetry, Rust builds, privileged execution, production deployment, or end-to-end Windows/Linux integrations.
+
+## Phase 0 closure
+
+Phase 0 — Architecture consolidation is closed on the architecture branch. The approved architecture, decision register, execution plan, canonical contracts, status, roadmap, and documented remediation are aligned. SVG source updates are committed; browser-rendered visual QA remains an explicit follow-up and is not represented as completed.
+
+Phase 1 — Shared foundation is the next approved phase to prepare. No Phase 1 implementation is claimed by this status update.
