@@ -5,7 +5,9 @@ use std::io::{self, Write};
 use std::path::Path;
 
 use dbsare_ipc::transport::LocalIpcServer;
-use dbsare_ipc::{read_envelope, write_envelope, IpcEnvelope, MessageType, ENVELOPE_SCHEMA, SCHEMA_VERSION};
+use dbsare_ipc::{
+    read_envelope, write_envelope, IpcEnvelope, MessageType, ENVELOPE_SCHEMA, SCHEMA_VERSION,
+};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let address = env::args().nth(1).ok_or_else(|| {
