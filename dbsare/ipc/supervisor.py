@@ -8,7 +8,7 @@ import subprocess
 import threading
 from pathlib import Path
 
-from .client import LocalIpcClient, create_envelope
+from .client import IpcProtocolError, LocalIpcClient, create_envelope
 
 
 class RustRuntimeSupervisor:
@@ -149,7 +149,7 @@ class RustRuntimeSupervisor:
                 response = self.request("shutdown_request", {})
                 if response["message_type"] != "shutdown_response":
                     raise RuntimeError("Rust runtime returned an invalid shutdown response")
-            except (OSError, TimeoutError, ConnectionError, RuntimeError):
+            except (OSError, TimeoutError, ConnectionError, RuntimeError, IpcProtocolError):
                 # A failed graceful shutdown falls back to bounded process termination.
                 pass
 
