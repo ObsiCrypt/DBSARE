@@ -1,6 +1,6 @@
 # Cross-Language Contracts
 
-**Status:** Proposed  
+**Status:** Approved contract architecture; concrete schemas and tests planned  
 **Parent:** ../MASTER_ARCHITECTURE.md
 
 ## 1. Purpose
@@ -21,29 +21,27 @@ Define stable, versioned interfaces between Rust infrastructure and Python intel
 
 ## 3. Transport selection
 
-Keep transport replaceable. Evaluate:
-- gRPC/Protocol Buffers for typed service communication and streaming.
-- Unix domain sockets on Linux and named pipes on Windows for local IPC.
-- HTTP over loopback only where operational simplicity outweighs overhead and authentication is explicit.
-- MessagePack/JSON for selected persisted or diagnostic formats.
-
-Do not select a transport before deployment topology, trust boundary, streaming requirements, and failure semantics are defined. A single application can initially use in-process interfaces for non-sensitive components.
+Keep transport replaceable. Evaluate gRPC/Protocol Buffers, JSON over authenticated local IPC, and other bounded transports against deployment topology, streaming needs, trust boundaries, versioning, observability, and operational complexity. Do not select IPC solely by familiarity.
 
 ## 4. Contract requirements
 
-Every message defines schema version, identifiers, timestamps, units, required/optional fields, validation, maximum size, sensitivity, compatibility rules, and error behavior.
+Every contract must define schema version, stable identifiers, required and optional fields, validation rules, timestamps, provenance, sensitivity, compatibility behavior, failure semantics, and test fixtures.
 
-Requests that can modify state require idempotency keys, explicit scope, expiry, actor identity, and correlation IDs.
+## 5. Security requirements
 
-## 5. Failure semantics
+- Authenticate local peers where a process boundary exists.
+- Validate every message at both producer and consumer boundaries.
+- Apply message-size and queue limits.
+- Reject unknown privileged operations and unsupported schema versions.
+- Treat all payload text as untrusted data.
+- Do not place secrets in ordinary event or action envelopes.
+- Bind action approvals to actor, operation, target, scope, and expiry.
+- Rust remains the final authority for privileged execution.
 
-- Unknown schema version: reject safely.
-- Invalid or oversized message: reject and audit.
-- Timeout: return bounded failure; do not silently repeat non-idempotent operations.
-- Duplicate request: deduplicate using idempotency key.
-- Missing identity or approval: deny.
-- Transport loss during execution: query operation state; do not blindly replay.
+## 6. Compatibility
 
-## 6. Security
+Use explicit additive evolution where possible. Breaking changes require a new major schema version and a documented migration plan. Unknown fields may be ignored only where the contract explicitly permits it; authorization fields must never be silently ignored.
 
-Authenticate local peers, validate message origin, constrain endpoints, protect secrets, apply size/time limits, and audit authorization decisions. IPC does not itself grant authority.
+## 7. Validation
+
+Contract fixtures and negative tests must be shared across Rust and Python. A contract is not implemented or validated merely because a conceptual schema is documented.
