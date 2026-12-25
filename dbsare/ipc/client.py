@@ -219,8 +219,9 @@ class LocalIpcClient:
             return
         if os.name == "nt":
             pipe = self.address
-            if not pipe.startswith(r"\\.\pipe\\"):
-                pipe = r"\\.\pipe\\" + pipe
+            prefix = "\\\\.\\pipe\\"
+            if not pipe.startswith(prefix):
+                pipe = prefix + pipe
             self._connection = _WindowsNamedPipe(pipe, self.timeout)
         else:
             connection = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
