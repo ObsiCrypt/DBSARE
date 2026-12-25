@@ -213,8 +213,8 @@ DBSARE is evaluated in an isolated, authorized environment containing attacker s
 
 | Area | Current repository status |
 |---|---|
-| Python foundation | Present; foundation-level, not production-complete |
-| Rust runtime / Cargo workspace | Not present in the reviewed repository baseline |
+| Python foundation | Phase 1 additions committed: IDs/correlation, validated observe-only config, JSON diagnostics/redaction, errors, health, lifecycle, and Core audit correlation; CI validation ongoing |
+| Rust runtime / Cargo workspace | Minimal standard-library-only workspace and error primitives present; not the telemetry runtime, IPC layer, or enforcement broker |
 | Windows native telemetry | Not present in the reviewed baseline |
 | Linux telemetry | Limited foundation; not full collector coverage |
 | Evidence, Brain, Memory, Reasoning, Investigation | Python foundations present; require further validation and development |
@@ -435,7 +435,7 @@ Verification والتحقق
 
 ## حالة التنفيذ الحالية
 
-**المعمارية والـPlan معتمدان، أما التنفيذ فما زال تدريجيًا.**
+**المعمارية والـPlan معتمدان، وPhase 1 قيد التنفيذ على فرع `phase-1/shared-foundation`.**
 
 - توجد Python Foundation داخل المستودع.
 - تمت إضافة Rust Workspace أولي داخل `rust/`، ويحتوي حاليًا على Error Contract primitives فقط؛ لا يمثل بعد Telemetry أو IPC أو Enforcement Broker.
