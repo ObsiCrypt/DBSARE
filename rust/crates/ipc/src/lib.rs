@@ -77,7 +77,7 @@ pub enum IpcError {
     PayloadMustBeObject,
     IdempotencyConflict,
     IdempotencyCacheDisabled,
-    IdempotencyResponseTooLarge,
+    IdempotencyEntryTooLarge,
 }
 
 impl std::fmt::Display for IpcError {
@@ -110,7 +110,7 @@ impl std::fmt::Display for IpcError {
             ),
             Self::IdempotencyResponseTooLarge => write!(
                 formatter,
-                "idempotency response exceeds the bounded cache byte budget"
+                "idempotency request/response entry exceeds the bounded cache byte budget"
             ),
         }
     }
@@ -136,7 +136,7 @@ struct CacheEntry {
     request_fingerprint: Vec<u8>,
     response: IpcEnvelope,
     inserted_at: Instant,
-    response_size: usize,
+    entry_size: usize,
 }
 
 /// Bounded, process-local idempotency cache for request/response operations.
@@ -190,7 +190,7 @@ impl IdempotencyCache {
             .map_err(IpcError::InvalidJson)?
             .len();
         if response_size > MAX_IDEMPOTENCY_CACHE_BYTES {
-            return Err(IpcError::IdempotencyResponseTooLarge);
+            return Err(IpcError::IdempotencyEntryTooLarge);
         }
         if let Some(existing) = self.entries.get(&request.message_id) {
             return if existing.request_fingerprint == fingerprint {
@@ -201,11 +201,11 @@ impl IdempotencyCache {
         }
 
         while self.entries.len() >= self.capacity
-            || self.current_bytes + response_size > MAX_IDEMPOTENCY_CACHE_BYTES
+            || self.current_bytes + entry_size > MAX_IDEMPOTENCY_CACHE_BYTES
         {
             if let Some(oldest) = self.insertion_order.pop_front() {
                 if let Some(removed) = self.entries.remove(&oldest) {
-                    self.current_bytes = self.current_bytes.saturating_sub(removed.response_size);
+                    self.current_bytes = self.current_bytes.saturating_sub(removed.entry_size);
                 }
             } else {
                 break;
@@ -213,14 +213,14 @@ impl IdempotencyCache {
         }
 
         self.insertion_order.push_back(request.message_id.clone());
-        self.current_bytes += response_size;
+        self.current_bytes += entry_size;
         self.entries.insert(
             request.message_id.clone(),
             CacheEntry {
                 request_fingerprint: fingerprint,
                 response: response.clone(),
                 inserted_at: Instant::now(),
-                response_size,
+                entry_size,
             },
         );
         Ok(())
