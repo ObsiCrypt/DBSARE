@@ -251,6 +251,8 @@ The approved roadmap progresses from architecture consolidation and shared found
 - [Project Identity](docs/PROJECT_IDENTITY.md)
 - [Documentation Index](docs/DOCUMENTATION_INDEX.md)
 - [Repository Status](docs/STATUS.md)
+- [Repository Alignment Audit](docs/review/REPOSITORY_ALIGNMENT_AUDIT_2026-12-25.md)
+- [Arabic Guide](docs/README_AR.md)
 
 ### Architecture and platform
 - [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
