@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - architecture/master-plan-2026-12
+      - phase-1/shared-foundation
   pull_request:
     branches:
       - main
       - architecture/master-plan-2026-12
+      - phase-1/shared-foundation
   workflow_dispatch:
 
 permissions:
