@@ -8,6 +8,7 @@ from jsonschema import Draft202012Validator
 
 from dbsare.ipc import (
     IpcProtocolError,
+    create_envelope,
     encode_frame,
     read_frame,
     validate_envelope,
@@ -141,3 +142,10 @@ def test_python_ipc_response_must_match_request_identifiers():
     client._connection = MemoryConnection(encode_frame(mismatched))
     with pytest.raises(IpcProtocolError):
         client.request(FIXTURE)
+
+def test_python_ipc_envelope_factory_creates_supported_shutdown_request():
+    envelope = create_envelope("shutdown_request", {})
+    validate_envelope(envelope)
+    assert envelope["schema_version"] == 1
+    assert envelope["message_type"] == "shutdown_request"
+    assert envelope["correlation_id"] is None
