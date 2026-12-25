@@ -1,5 +1,8 @@
 # Repository Status
 
+**Project Owner / Author / Maintainer:** [ObsiCrypt](https://github.com/ObsiCrypt)  
+**Product:** DBSARE — DeepBlackStone Adaptive Reasoning Engine
+
 **Authority:** GitHub repository ObsiCrypt/DBSARE is the sole source of truth for project state.
 
 ## Architecture approval
