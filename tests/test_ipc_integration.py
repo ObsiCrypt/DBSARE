@@ -66,7 +66,7 @@ def test_dbsare_core_manages_rust_runtime_lifecycle(tmp_path):
     assert telemetry
     assert telemetry[0].kind == "host.snapshot"
     assert telemetry[0].payload["schema"] == "dbsare.telemetry-event"
-    assert all(item.source == "dbsare.sysinfo" for item in telemetry)
+    assert all(item.source == "dbsare.telemetry" for item in telemetry)
 
     core.stop()
     core.stop()
