@@ -286,3 +286,28 @@ def test_config_rejects_relative_rust_runtime(tmp_path):
             data_dir=str(tmp_path),
             rust_runtime_executable="relative/runtime",
         )
+
+def test_core_runtime_start_failure_rolls_back_owned_store(tmp_path):
+    from dbsare.core import DBSARECore
+
+    class StoreProbe:
+        def __init__(self):
+            self.closed = 0
+
+        def close(self):
+            self.closed += 1
+
+    store = StoreProbe()
+    config = Config(
+        data_dir=str(tmp_path / "dbsare-data"),
+        rust_runtime_executable=str(tmp_path / "missing-runtime"),
+    )
+    core = DBSARECore(config=config, store=store, owns_store=True)
+
+    with pytest.raises(FileNotFoundError):
+        core.start()
+    assert store.closed == 1
+    assert core.service.state.lifecycle is Lifecycle.FAILED
+
+    core.stop()
+    assert core.service.state.lifecycle is Lifecycle.STOPPED
