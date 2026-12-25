@@ -2,6 +2,10 @@
 
 This index maps the canonical DBSARE documentation. GitHub repository ObsiCrypt/DBSARE is the sole source of truth.
 
+## Project identity and governance
+
+- docs/PROJECT_IDENTITY.md — canonical owner, author, maintainer, and attribution policy.
+
 ## Canonical references
 
 - docs/MASTER_ARCHITECTURE.md — system architecture and target design.
