@@ -108,7 +108,7 @@
               "parent_pid": { "type": ["integer", "null"], "minimum": 0 },
               "name": { "type": "string", "maxLength": 256 },
               "status": { "type": "string", "maxLength": 64 },
-              "cpu_usage_percent": { "type": "number", "minimum": 0, "maximum": 100000 },
+              "cpu_usage_percent": { "type": ["number", "null"], "minimum": 0, "maximum": 100000 },
               "memory_bytes": { "type": "integer", "minimum": 0 },
               "start_time_unix_seconds": { "type": "integer", "minimum": 0 }
             }
