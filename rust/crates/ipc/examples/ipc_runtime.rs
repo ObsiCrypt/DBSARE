@@ -9,35 +9,29 @@ use dbsare_ipc::{
     MessageType, ENVELOPE_SCHEMA, SCHEMA_VERSION,
 };
 
-fn response_for(request: &IpcEnvelope) -> (IpcEnvelope, bool) {
-    let (message_type, payload, should_stop) = match request.message_type {
+fn response_for(request: &IpcEnvelope) -> IpcEnvelope {
+    let (message_type, payload) = match request.message_type {
         MessageType::HealthRequest => (
             MessageType::HealthResponse,
             serde_json::json!({"status": "ok"}),
-            false,
         ),
         MessageType::ShutdownRequest => (
             MessageType::ShutdownResponse,
             serde_json::json!({"status": "stopping"}),
-            true,
         ),
         _ => (
             MessageType::Error,
             serde_json::json!({"code": "unsupported_request"}),
-            false,
         ),
     };
-    (
-        IpcEnvelope {
-            schema: ENVELOPE_SCHEMA.to_owned(),
-            schema_version: SCHEMA_VERSION,
-            message_id: request.message_id.clone(),
-            correlation_id: request.correlation_id.clone(),
-            message_type,
-            payload,
-        },
-        should_stop,
-    )
+    IpcEnvelope {
+        schema: ENVELOPE_SCHEMA.to_owned(),
+        schema_version: SCHEMA_VERSION,
+        message_id: request.message_id.clone(),
+        correlation_id: request.correlation_id.clone(),
+        message_type,
+        payload,
+    }
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -67,11 +61,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             Err(_) => continue,
         };
 
-        let should_stop = request.message_type == MessageType::ShutdownRequest;
         let response = match idempotency.lookup(&request) {
             Ok(Some(cached)) => cached,
             Ok(None) => {
-                let (response, _) = response_for(&request);
+                let response = response_for(&request);
                 idempotency.store(&request, &response)?;
                 response
             }
@@ -86,6 +79,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             Err(error) => return Err(Box::new(error)),
         };
 
+        let should_stop = response.message_type == MessageType::ShutdownResponse;
         write_envelope_timeout(&mut stream, &response, Duration::from_secs(5))?;
         if should_stop {
             break;
