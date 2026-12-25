@@ -5,7 +5,7 @@
 | Phase | Approved name | Repository status | Evidence / qualification |
 |---:|---|---|---|
 | 0 | Architecture consolidation | **Complete — approved baseline and repository alignment closed** | Canonical architecture, accepted ADRs, contracts, plan, status and roadmap are reconciled. Alignment remediation is committed. Latest branch-head CI passed on Ubuntu/Windows with Python 3.10–3.12. SVG source updates are committed; rendered visual QA remains a follow-up. |
-| 1 | Shared foundation | **Preparation approved; implementation not started** | Existing Python package/configuration/ID/logging/audit primitives must be assessed before extension. Define shared schemas, health/error models, runtime lifecycle, and reproducible Python/Rust build conventions; avoid duplicate subsystems. |
+| 1 | Shared foundation | **In progress — Python foundation slice committed; validation pending** | UUIDv4/correlation, validated observe-only configuration, JSON diagnostic formatter with key redaction, stable error envelope, health report, lifecycle/rollback, three JSON Schema v1 artifacts, ADR-013, and new tests committed on `phase-1/shared-foundation`. CI for commit `bcd81c70` is pending. Rust workspace, cross-language fixtures, Core integration, and full Phase 1 acceptance remain outstanding. |
 | 2 | Rust/Python boundary | Not started | No Rust workspace, IPC contract implementation, or cross-language contract tests. |
 | 3 | Multi-platform telemetry | Not started / limited research foundation | No verified Windows and Linux native collector pair emitting the approved shared contract. |
 | 4 | Evidence and environment | Partial Python foundation | Evidence, normalization, Brain, storage and correlation modules exist; integrity and correlation fixes are being introduced and require tests. |
@@ -37,4 +37,4 @@ Update this file only when repository evidence changes. Do not infer phase compl
 - Scope limitation: CI validates the Python test suite only. It does not establish Rust, native telemetry, privileged execution, or production integration readiness.
 - Visual QA limitation: SVG sources were committed, but browser-rendered appearance has not been independently checked.
 
-Phase 1 is now the next implementation phase. Its detailed scope and acceptance criteria must be reviewed before code changes begin.
+Phase 1 implementation is underway on `phase-1/shared-foundation`. Do not mark it complete until the full acceptance checklist, including Rust/Windows/Linux and cross-language validation, is satisfied.
