@@ -26,9 +26,9 @@ Latest implementation work includes:
 - Stable error categories and versioned error envelope.
 - Cross-platform process health report.
 - Explicit service lifecycle with partial-start rollback.
-- JSON Schema v1 artifacts for error, health, and audit envelopes.
+- JSON Schema Draft 2020-12 artifacts for Error, Health, and Audit Event v1, with executable Python validation tests.
 - Audit correlation metadata and Core integration for evidence-ingestion/investigation events.
-- Minimal Rust workspace under `rust/` with shared error primitives.
+- Minimal Rust workspace under `rust/` with UUIDv4 validation and Error/Audit Event v1 serializers.
 - Python and Rust GitHub Actions workflows for Windows/Linux.
 - English and Arabic README updates plus ADR and phase-status records.
 
@@ -39,7 +39,7 @@ Latest implementation work includes:
 - Initial Rust CI on commit `60bea82fab1036d831a49d2d9ef0f845099c21a3` failed at rustfmt. The Rust source was reformatted in `f04fe74498ccc23a7998d6e069b18b0e5aba7876`; its replacement CI result was pending at the last check.
 - Newer commits extend Core correlation/audit integration and documentation. Their CI results must be checked against the exact latest branch head before validation is claimed.
 - No local test execution is claimed.
-- No Rust/Python wire-format parity, native telemetry, IPC, or enforcement broker is claimed.
+- Rust/Python fixture parity now covers Error and Audit Event v1; Health remains Python-produced. No native telemetry, IPC, or enforcement broker is claimed.
 
 ## Capability status
 
