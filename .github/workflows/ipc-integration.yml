@@ -40,7 +40,7 @@ jobs:
         run: |
           suffix=""
           if [ "${{ runner.os }}" = "Windows" ]; then suffix=".exe"; fi
-          echo "DBSARE_IPC_ECHO_SERVER=${GITHUB_WORKSPACE}/rust/target/debug/examples/ipc_runtime${suffix}" >> "${GITHUB_ENV}"
+          echo "DBSARE_IPC_RUNTIME=${GITHUB_WORKSPACE}/rust/target/debug/examples/ipc_runtime${suffix}" >> "${GITHUB_ENV}"
       - name: Install Python package and test dependencies
         run: python -m pip install -e ".[dev]"
       - name: Run cross-language IPC integration
