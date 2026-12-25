@@ -14,7 +14,12 @@ class ActionRequest:
 
 
 class PolicyEngine:
-    """Evaluate the local request envelope; not a replacement for Rust enforcement."""
+    """Read-only request gate; modifying authorization is not implemented.
+
+    Request-supplied permission strings and approval IDs are untrusted claims.
+    Until a trusted identity/approval verifier and the Rust enforcement broker
+    exist, this foundation must deny every modifying action.
+    """
 
     def authorize(self, request: ActionRequest) -> bool:
         if not request.action or not request.action.strip():
@@ -23,10 +28,6 @@ class PolicyEngine:
             return False
         if not request.actor or not request.actor.strip():
             return False
-        if not request.modifying:
-            return True
-        return (
-            request.action in request.permissions
-            and bool(request.resource_scope and request.resource_scope.strip())
-            and bool(request.approval_id and request.approval_id.strip())
-        )
+        if request.modifying:
+            return False
+        return True
