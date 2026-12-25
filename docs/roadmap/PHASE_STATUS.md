@@ -3,7 +3,7 @@
 | Phase | Current repository state |
 |---:|---|
 | 0 | Architecture/documentation foundation completed |
-| 1 | Python/Linux foundation implemented |
+| 1 | Python foundation implemented; cross-platform adapters remain incomplete |
 | 2 | Model contract + OpenAI-compatible adapter implemented; backend configuration remains deployment-specific |
 | 3 | Evidence object + JSON collector foundation implemented; identity, integrity, lookup, export, and normalization strengthened |
 | 4 | Environment model + Brain foundation implemented; deterministic traversal and entity relationships strengthened |
