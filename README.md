@@ -298,28 +298,28 @@ No public or third-party system is required for the project demonstration.
 
 ## 🗺️ Complete Roadmap
 
-| Phase | Scope | Status |
-|---:|---|---|
-| 0 | Architecture & Documentation | **Completed foundation** |
-| 1 | Shared Runtime Foundation | **Implementation track** |
-| 2 | LLM Abstraction | **Implementation track** |
-| 3 | Cyber Evidence Layer | **Implementation track** |
-| 4 | Environment Model | **Implementation track** |
-| 5 | Brain & Persistent Memory | **Implementation track** |
-| 6 | Reasoning & Correlation | **Implementation track** |
-| 7 | Investigation Engine | **Implementation track** |
-| 8 | Permission & Action System | **Implementation track** |
-| 9 | GUI | **Implementation track** |
-| 10 | Voice | **Implementation track** |
-| 11 | Controlled Cyber Lab | **Implementation track** |
-| 12 | Integrated PFE Demonstration | **Implementation track** |
-| 13 | Future Research | **Research track** |
-
-The canonical execution plan is `plan.md`. The master architecture is `docs/MASTER_ARCHITECTURE.md`; phase deliverables are in `docs/roadmap/MASTER_IMPLEMENTATION_ROADMAP.md`.
+The canonical execution sequence and acceptance criteria are maintained in [plan.md](plan.md) and [docs/roadmap/MASTER_IMPLEMENTATION_ROADMAP.md](docs/roadmap/MASTER_IMPLEMENTATION_ROADMAP.md).
 
 ---
 
 ## 📚 Documentation
+
+### Master Architecture & Plan
+
+- [Master Architecture](docs/MASTER_ARCHITECTURE.md)
+- [Master Execution Plan](plan.md)
+- [Decision Register](docs/architecture/DECISION_REGISTER.md)
+- [Rust/Python Boundaries](docs/architecture/RUST_PYTHON_BOUNDARIES.md)
+- [Windows + Linux Architecture](docs/architecture/MULTI_PLATFORM_ARCHITECTURE.md)
+- [Cross-Language Contracts](docs/architecture/CROSS_LANGUAGE_CONTRACTS.md)
+- [Organization Architecture](docs/organization/ORGANIZATION_ARCHITECTURE.md)
+- [Universal Model Architecture](docs/models/UNIVERSAL_MODEL_ARCHITECTURE.md)
+- [Model Groups and Assignments](docs/models/MODEL_GROUPS_AND_ASSIGNMENTS.md)
+- [Agent Security Model](docs/security/AGENT_SECURITY_MODEL.md)
+- [Workforce Dashboard](docs/dashboard/WORKFORCE_DASHBOARD.md)
+- [Master Implementation Roadmap](docs/roadmap/MASTER_IMPLEMENTATION_ROADMAP.md)
+- [Cross-Language Testing](docs/testing/CROSS_LANGUAGE_TESTING.md)
+
 
 ### Architecture
 
