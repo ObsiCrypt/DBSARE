@@ -16,7 +16,7 @@
 
 ## Consequences and limits
 
-No runtime dependencies are added for these primitives. UUIDv4 is not time-sortable. Redaction is defense-in-depth, not a substitute for secret minimization. The service lifecycle is not an OS process supervisor or security boundary. Rust-side schema conformance and cross-language fixtures remain outstanding.
+No runtime dependencies are added for these primitives. UUIDv4 is not time-sortable. Redaction is defense-in-depth, not a substitute for secret minimization. The service lifecycle is not an OS process supervisor or security boundary. Rust and Python now serialize the selected Error and Audit Event v1 contracts against identical checked-in fixtures. Health remains a versioned Python process-health report; a Rust health producer is deferred until Rust service lifecycle integration exists.
 
 ## Security
 
