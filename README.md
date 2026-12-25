@@ -11,7 +11,7 @@
 [![Owner](https://img.shields.io/badge/Owner-ObsiCrypt-111827)](https://github.com/ObsiCrypt)
 [![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux-2563eb)](#platforms-and-runtime)
 [![Architecture](https://img.shields.io/badge/Architecture-Rust%20%2B%20Python-7c3aed)](#rust--python-architecture)
-[![Status](https://img.shields.io/badge/Status-Phase%201%20Complete-16a34a)](docs/STATUS.md)
+[![Status](https://img.shields.io/badge/Status-Phase%202%20Complete-16a34a)](docs/STATUS.md)
 
 **English · العربية**
 
@@ -105,7 +105,7 @@ DBSARE uses a deliberate hybrid architecture. It is not a blanket rewrite and do
 3. Python may prepare requests, but cannot bypass the Rust enforcement boundary for privileged operations.
 4. Rust is adopted where native integration, measured performance, resource control, or security isolation justifies it.
 5. Existing Python foundations remain until replacement components pass parity, contract, security, and performance tests.
-6. A minimal Rust foundation workspace now exists under `rust/`; it currently defines shared error primitives only and is not the enforcement broker, telemetry runtime, or IPC implementation.
+6. The Rust workspace under `rust/` now includes shared foundation primitives and the local IPC runtime. It is not the telemetry collector suite or enforcement broker.
 
 See [Rust/Python Boundaries](docs/architecture/RUST_PYTHON_BOUNDARIES.md) and [Cross-Language Contracts](docs/architecture/CROSS_LANGUAGE_CONTRACTS.md).
 
@@ -209,14 +209,14 @@ DBSARE is evaluated in an isolated, authorized environment containing attacker s
 
 ## Implementation status
 
-**Architecture approved; Phase 1 shared foundation is complete and CI-validated.** Approval of a design does not mean its components are implemented or validated.
+**Architecture approved; Phases 0–2 are complete for their documented scopes and CI-validated.** Approval of a design does not mean later components are implemented or validated.
 
 | Area | Current repository status |
 |---|---|
-| Python foundation | Phase 1 complete: IDs/correlation, validated observe-only config, JSON diagnostics/message redaction, Error/Health/Audit schemas, Core lifecycle, and cross-language Error/Audit fixtures; full CI passed |
-| Rust runtime / Cargo workspace | Pinned Rust 1.85.0 workspace with validated UUIDv4 and Error/Audit Event v1 primitives; not telemetry, IPC, or enforcement |
-| Windows native telemetry | Not present in the reviewed baseline |
-| Linux telemetry | Limited foundation; not full collector coverage |
+| Python foundation | Phase 1 complete and CI-validated; Core now supervises the Rust runtime through the Phase 2 client adapter |
+| Rust runtime / Cargo workspace | Pinned Rust 1.85.0 workspace with shared contracts and local IPC runtime; Windows/Linux CI passed; not telemetry or enforcement |
+| Windows native telemetry | Not implemented; Phase 3 |
+| Linux telemetry | Native collector suite not implemented; Phase 3 |
 | Evidence, Brain, Memory, Reasoning, Investigation | Python foundations present; require further validation and development |
 | Policy / Audit | Foundation present; final enforcement architecture remains planned |
 | Model adapters | Limited existing adapter foundation; not a universal registry |
@@ -225,6 +225,8 @@ DBSARE is evaluated in an isolated, authorized environment containing attacker s
 | Workforce dashboard | Placeholder/boundary only; planned |
 | Voice | Contract/foundation only; adapters incomplete |
 | Controlled lab | Synthetic scenario foundation; full isolated deployment incomplete |
+
+Phase 2 adds Linux Unix-domain sockets and Windows named pipes, a Rust-owned listener, Python client adapters, OS-level peer controls, v1 JSON envelopes, bounded framing/timeouts, one-in-flight backpressure, idempotency, and Core-managed startup/health/shutdown. The protocol is observe-only. See [Phase 2 acceptance evidence](docs/roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md).
 
 A component is **Implemented** only when its implementation exists in this repository. It is **Validated** only when reproducible checks pass and evidence is recorded. Diagrams and roadmap entries do not prove implementation.
 

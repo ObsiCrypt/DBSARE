@@ -25,15 +25,19 @@ Deliverables:
 Exit: Owner-approved target architecture; canonical documents reconciled; repository alignment remediation recorded; Python foundation CI matrix passed on Ubuntu/Windows with Python 3.10–3.12. SVG browser-rendered visual QA remains a non-blocking follow-up.
 
 ## Phase 1 — Shared Foundation
-**Status:** Preparation approved; implementation not started.
+**Status:** Complete — validated on Windows and Linux.
 
-Create reproducible build/test conventions, structured configuration, logging, IDs/correlation, schema versioning, health and error models. First inventory and reuse the existing Python foundations in `config.py`, `audit.py`, `health.py`, `service.py`, and `core.py`; do not duplicate or replace them without a parity plan.
+Implemented: reproducible Python/Rust build/test conventions, observe-only configuration, redacted diagnostics, UUIDv4 IDs/correlation, Error/Health/Audit contracts, shared fixtures, and Core/service lifecycle. Existing Python foundations were retained and extended rather than rewritten. See [Phase 1 Implementation Status](PHASE_1_IMPLEMENTATION_STATUS.md).
 
 ## Phase 2 — Rust/Python Boundary
-Define contracts and select IPC based on trust boundaries, topology, and streaming needs. Add authentication, timeouts, backpressure, idempotency, and contract tests.
+**Status:** Complete — Windows/Linux CI validated.
+
+Implemented a Rust-owned Linux UDS / Windows named-pipe listener, Python clients, OS peer controls, versioned JSON framing, bounded I/O and in-flight requests, idempotency, and Core-managed Rust runtime startup/health/shutdown. The boundary is observe-only. See [Phase 2 Implementation and Acceptance](PHASE_2_RUST_PYTHON_BOUNDARY.md).
 
 ## Phase 3 — Multi-Platform Telemetry
-Implement minimal read-only Windows and Linux host/process/service/network telemetry. Normalize into shared event contracts and report platform capabilities.
+**Status:** Next — implementation not started.
+
+First define the telemetry event contract, platform capability model, collector lifecycle, privilege boundaries, and test fixtures. Then implement minimal read-only Windows and Linux host/process/service/network telemetry.
 
 ## Phase 4 — Evidence and Environment
 Strengthen raw evidence references, provenance, integrity, normalization, evidence storage interfaces, environment entities, and deterministic correlation.

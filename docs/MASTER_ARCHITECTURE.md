@@ -17,7 +17,7 @@ Its intelligence is replaceable; its security, evidence, state, and governance a
 
 GitHub repository ObsiCrypt/DBSARE is the sole source of truth for project state. Do not use an external local directory as a competing status authority.
 
-The reviewed repository baseline contains a Python foundation and documentation for Core, Brain, Memory, Evidence, Reasoning, Correlation, Investigation, Policy, Audit, LLM abstraction, collectors, CLI, GUI boundary, voice contract, and controlled-lab foundations. These are foundations, not automatically production-complete systems. Rust implementation is not present in the reviewed baseline.
+The current repository contains the Python application foundation and a Rust workspace. Phase 1 implements shared Rust/Python primitives and contracts; Phase 2 adds a CI-validated Rust-owned local IPC runtime for Linux UDS and Windows named pipes, with Python client adapters and Core lifecycle supervision. These are validated foundation slices, not production-complete telemetry, model, Agent, dashboard, or enforcement systems.
 
 This document defines the Owner-approved target architecture. Approval establishes the design baseline; it does not mean the architecture has been implemented. Implementation and validation claims require code and reproducible tests in this repository.
 
@@ -54,7 +54,7 @@ GUI, CLI, and Voice are interfaces to the same application APIs. They do not own
 Owns workflow orchestration, agents, model selection, reasoning, investigation, Brain/Memory logic, reporting, analytics, and dashboard backend. Python is selected for its AI/ML ecosystem and development velocity.
 
 ### 4.3 Rust system and enforcement layer
-Owns native platform integration and components where throughput, latency, resource efficiency, memory safety, process isolation, or a hard security boundary justify Rust. It includes telemetry adapters, event transport, resource supervision, and the final execution enforcement broker.
+Owns native platform integration and components where throughput, latency, resource efficiency, memory safety, process isolation, or a hard security boundary justify Rust. The repository currently implements the shared foundation and the Phase 2 local IPC runtime with Core-managed process supervision. Native telemetry adapters and the final execution enforcement broker remain future phases.
 
 ### 4.4 Shared contract layer
 Versioned schemas define events, evidence, actions, permission requests, task envelopes, model capabilities, usage, audit records, and service health. Rust and Python must not share implicit assumptions or unversioned private data structures.
@@ -207,4 +207,4 @@ Support minimal installations and optional capabilities. Local model inference i
 
 ## 16. Open decisions
 
-See architecture/DECISION_REGISTER.md. Do not silently finalize database, IPC, GUI, sandbox, department roster, or provider priorities without evidence and an ADR.
+See architecture/DECISION_REGISTER.md. The initial local IPC transport is decided by ADR-014. Remaining decisions include persistence technology, GUI framework, sandboxing, department roster, provider priorities, and future multi-version IPC negotiation; do not silently finalize them without evidence and an ADR.

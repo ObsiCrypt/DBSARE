@@ -16,11 +16,15 @@ Deliver: package/build conventions, structured config, logging, IDs/correlation,
 Exit: reproducible Python and Rust builds/tests; no runtime feature claimed without evidence.
 
 ## Phase 2 — Rust/Python boundary
-Deliver: contract definitions, selected IPC, authentication, version negotiation, timeouts, backpressure, idempotency, contract test harness.
+**Status: Complete — Windows/Linux CI validated for the local observe-only scope.**
 
-Exit: both languages exchange validated events and requests under negative/failure tests.
+Deliver: contract definitions, Linux UDS and Windows named-pipe transport, OS peer controls, versioned envelopes, bounded framing/I/O, backpressure, idempotency, and Core-managed Rust runtime lifecycle.
+
+Exit evidence: Python, Rust, and Rust–Python IPC workflows pass on Windows/Linux. Unsupported schema versions and malformed/oversized frames are rejected. Future multi-version negotiation and cross-account Windows DACL denial testing remain hardening follow-ups.
 
 ## Phase 3 — Multi-platform telemetry
+**Status: Next — not started.**
+
 Deliver: minimal read-only host/process/service/network telemetry on Linux and Windows, capability discovery, collector health.
 
 Exit: normalized events pass the same schema tests on both platforms with provenance and source identity.

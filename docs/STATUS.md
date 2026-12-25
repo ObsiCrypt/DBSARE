@@ -9,76 +9,79 @@
 ## Architecture and execution approval
 
 - Master architecture and execution baseline approved by the Owner on 2026-12-25.
-- ADR-007 through ADR-013 are accepted.
+- ADR-007 through ADR-014 are accepted.
 - `plan.md` is the execution authority; `docs/MASTER_ARCHITECTURE.md` is the architecture authority.
 - Owner authorized continued implementation without repeated approval for ordinary technical choices on 2026-12-25.
-- Destructive operations, production deployment, and privileged OS modifications remain separately gated by their security requirements.
+- Destructive operations, production deployment, privileged OS modifications, and external account changes remain separately gated.
 
 ## Current phase
 
 **Phase 0 — Architecture consolidation: Complete.**  
-**Phase 1 — Shared foundation: Complete and CI-validated on `phase-1/shared-foundation`.**
-**Phase 2 — Rust/Python boundary: Preparation in progress.**
+**Phase 1 — Shared foundation: Complete and CI-validated.**  
+**Phase 2 — Rust/Python boundary: Implemented and CI-validated on `phase-2/rust-python-boundary`.**  
+**Phase 3 — Multi-platform telemetry: Next; implementation not started.**
 
-Latest implementation work includes:
+### Implemented foundation
+
 - Python UUIDv4 IDs and ContextVar correlation scope.
-- Portable, validated configuration; observe is the only supported mode.
-- JSON diagnostic logging with bounded fields, sensitive-key redaction, and message-level secret redaction.
-- Stable error categories and versioned error envelope.
-- Cross-platform process health report.
-- Explicit service lifecycle with partial-start rollback, retryable shutdown, and Core/store ownership integration.
-- JSON Schema Draft 2020-12 artifacts for Error, Health, and Audit Event v1, with executable Python validation tests.
-- Audit correlation metadata and Core integration for evidence-ingestion/investigation events.
-- Rust 1.85.0 workspace under `rust/` with UUIDv4 validation and Error/Audit Event v1 serializers; shared fixtures are tested by both languages.
-- Python and Rust GitHub Actions workflows for Windows/Linux.
-- English and Arabic README updates plus ADR and phase-status records.
+- Portable, validated observe-only configuration.
+- JSON diagnostic logging with bounded fields and sensitive-data redaction.
+- Stable error categories and versioned Error, Health, and Audit contracts.
+- Explicit service lifecycle with rollback, retryable shutdown, and Core/store ownership.
+- Rust 1.85.0 workspace with shared foundation primitives and cross-language fixtures.
+- Rust-owned local IPC listener: Linux Unix-domain sockets and Windows named pipes.
+- Python local IPC client: Linux standard-library sockets and Windows named-pipe API adapter implemented with standard-library `ctypes`.
+- OS-level peer controls: Linux private socket directory, socket mode, and peer effective-UID validation; Windows protected owner/System named-pipe DACL.
+- Versioned JSON IPC envelope v1, 4-byte big-endian framing, 1 MiB frame limit, validation, and bounded I/O deadlines.
+- Rust bounded TTL idempotency cache; Python Core rejects concurrent requests beyond one in-flight request.
+- Core-managed Rust process startup/readiness, health request, correlation propagation, graceful shutdown, and bounded termination fallback.
+- Observe-only protocol surface; no privileged or modifying OS operation is exposed.
 
 ## Validation state
 
-Validated code commit: `d031385b0cffa23cc0683a02f08c450e21274eaa`.
+Latest Phase 2 code commit: `db901227a9ea7ad8cd5e1eb34dc5d7b6545e71a9`.
 
-- Python Push [51832593817](https://github.com/ObsiCrypt/DBSARE/actions/runs/51832593817): all six Ubuntu/Windows × Python 3.10/3.11/3.12 jobs passed.
-- Python Pull Request [51832601334](https://github.com/ObsiCrypt/DBSARE/actions/runs/51832601334): all six jobs passed.
-- Rust Push [51832593839](https://github.com/ObsiCrypt/DBSARE/actions/runs/51832593839): Ubuntu and Windows passed formatting, Clippy, and tests on pinned Rust 1.85.0.
-- Rust Pull Request [51832601389](https://github.com/ObsiCrypt/DBSARE/actions/runs/51832601389): Ubuntu and Windows passed formatting, Clippy, and tests on pinned Rust 1.85.0.
-- No local test execution is claimed.
-- Rust/Python fixture parity covers Error and Audit Event v1; Health Report v1 remains Python-produced.
+- Python Push [51837830114](https://github.com/ObsiCrypt/DBSARE/actions/runs/51837830114): completed successfully.
+- Python Pull Request [51840515538](https://github.com/ObsiCrypt/DBSARE/actions/runs/51840515538): completed successfully.
+- Rust Push [51837830106](https://github.com/ObsiCrypt/DBSARE/actions/runs/51837830106): Windows and Ubuntu formatting, Clippy, and tests passed.
+- Rust Pull Request [51840515503](https://github.com/ObsiCrypt/DBSARE/actions/runs/51840515503): Windows and Ubuntu formatting, Clippy, and tests passed.
+- Rust–Python IPC Push [51837830135](https://github.com/ObsiCrypt/DBSARE/actions/runs/51837830135): Windows and Ubuntu runtime integration passed.
+- Rust–Python IPC uses the same code commit as the successful Python and Rust Push runs. The latest Python and Rust Pull Request runs also validate that commit.
+- No local test execution is claimed; GitHub Actions is the recorded validation evidence.
 
 ## Capability status
 
 | Capability | Repository state | Qualification |
 |---|---|---|
-| Python foundation | In progress | First shared slice exists; not production-complete |
-| Rust workspace | Minimal crate validated on Windows/Linux | UUIDv4 and Error/Audit Event v1 primitives; not telemetry, IPC, or enforcement |
-| Cross-language contracts | Partial | Error/Audit Event v1 fixture parity validated; Health is Python-produced; IPC remains Phase 2 |
-| Windows native telemetry | Not implemented | Future Phase 3 |
-| Linux native telemetry | Limited foundation | Full collector coverage not validated |
-| Evidence / Brain / Memory | Python foundation | Integrity and persistence foundations require further lifecycle validation |
+| Python foundation | Implemented; Phase 1 CI-validated | Not production-complete |
+| Rust workspace | Implemented; Windows/Linux CI-validated | Foundation + local IPC; no native telemetry or enforcement broker |
+| Cross-language contracts | Partial and CI-validated | Error/Audit fixtures and IPC envelope v1; not every future subsystem contract exists |
+| Rust/Python local IPC | Implemented; Windows/Linux CI-validated | Observe-only health/status and lifecycle messages |
+| Windows native telemetry | Not implemented | Phase 3 |
+| Linux native telemetry | Not implemented as a collector suite | Phase 3 |
+| Evidence / Brain / Memory | Python foundation | Integrity and persistence lifecycle need further validation |
 | Reasoning / Correlation / Investigation | Python foundation | More evaluation and end-to-end validation required |
-| Policy / Audit | Fail-closed Python policy and audit foundation | Rust enforcement broker and trusted approval path not implemented |
+| Policy / Audit | Fail-closed Python policy and audit foundation | Rust enforcement broker and trusted approval service not implemented |
 | Universal model registry | Partial adapter foundation | Capability-aware registry and routing not implemented |
 | Organization / CEO / Employee Agents | Documented target | Runtime not implemented |
-| Model groups / workforce | Documented target | Scheduler, routing, budgets not implemented |
+| Model groups / workforce | Documented target | Scheduler, routing, and budgets not implemented |
 | Dashboard / Voice | Partial boundary/contracts | Not production interfaces |
 | Controlled lab | Synthetic fixtures | Isolated lab not implemented |
 
-## Security invariants
+## Security invariants and limitations
 
-- Observe-only is the only supported mode in this foundation.
+- Observe-only is the only supported operating mode.
 - Modifying operations remain denied by default.
-- Configuration cannot grant authority.
-- IDs and correlation metadata are not credentials.
-- Model/tool/telemetry output is untrusted data.
-- Rust enforcement remains the planned final gate for privileged OS actions; it is not implemented by the current foundation crate.
+- Configuration, IDs, correlation metadata, model output, and IPC payloads cannot grant authority.
+- IPC supports only health/status and shutdown lifecycle messages.
+- Rust enforcement remains the planned final gate for privileged OS actions; it is not implemented.
+- The IPC trust principal is the local OS user. Process-instance authentication beyond that principal is not implemented.
+- Windows CI validates protected DACL listener creation and owner-client interoperability; a separate cross-account DACL-denial test remains a hardening follow-up.
+- Protocol negotiation for future multi-version peers and load/latency benchmarks remain follow-up work.
 
-## Phase 2 preparation
+## Phase 2 exit record
 
-1. Compare Windows named-pipe and Linux Unix-domain-socket options for one bounded local IPC contract.
-2. Define peer authentication, ACL/permission model, message framing/size limits, version negotiation, timeouts, backpressure, and idempotency.
-3. Implement Rust and Python adapters with shared valid/invalid fixtures and negative tests.
-4. Integrate only observe-only health/status requests; no privileged operation is part of Phase 2.
-
-Phase 1 is closed. Phase 2 must not enable modifying OS actions; the independent Rust enforcement broker remains a later phase.
+Phase 2 acceptance is recorded in [PHASE_2_RUST_PYTHON_BOUNDARY.md](roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md) and [ADR-014](architecture/ADR-014-LOCAL-IPC-TRANSPORT.md). The implementation is limited to the local observe-only boundary. No remote API, telemetry collector, or privileged execution path is included.
 
 ## Canonical references
 
@@ -87,4 +90,5 @@ Phase 1 is closed. Phase 2 must not enable modifying OS actions; the independent
 - [Decision Register](architecture/DECISION_REGISTER.md)
 - [Phase Status](roadmap/PHASE_STATUS.md)
 - [Phase 1 Implementation Status](roadmap/PHASE_1_IMPLEMENTATION_STATUS.md)
+- [Phase 2 Rust/Python Boundary](roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md)
 - [Repository Alignment Audit](review/REPOSITORY_ALIGNMENT_AUDIT_2026-12-25.md)
