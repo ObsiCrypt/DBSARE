@@ -40,7 +40,7 @@ The Rust `interprocess` crate currently provides cross-platform local sockets: U
 
 ## Response drain acknowledgement
 
-Phase 3 adds a `response_ack` control envelope. The Python client sends it only after it has read and validated the complete response frame, reusing the response `message_id` and `correlation_id`. The Rust server holds the one-shot connection open until this acknowledgement or a bounded timeout. This is required for reliable larger responses over Windows named pipes; it does not grant authority or trigger a second application operation.
+Phase 3 adds a `response_ack` control envelope for telemetry snapshot responses only. The Python client sends it after reading and validating the complete frame, reusing the response `message_id` and `correlation_id`. The Rust server holds that one-shot connection open until acknowledgement or a bounded timeout. Health and shutdown responses retain the Phase 2 flow. This is required for reliable larger responses over Windows named pipes; it does not grant authority or trigger a second application operation.
 
 ## Consequences
 
