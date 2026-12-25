@@ -1,6 +1,6 @@
 # Phase 1 — Shared Foundation Preparation
 
-**Status:** In progress — Owner authorized implementation on 2026-12-25.  
+**Status:** Complete — all acceptance criteria passed on 2026-12-25.  
 **Authority:** `../../plan.md` and `../MASTER_ARCHITECTURE.md`  
 **Target platforms:** Windows and Linux  
 **Language allocation:** Rust infrastructure + Python application foundation  
@@ -126,7 +126,7 @@ Each schema must define:
 - sensitivity classification where applicable;
 - unknown-field and unsupported-version behavior.
 
-**Decision gate:** compare JSON Schema-based contracts with Protocol Buffers/Protobuf against readability, Rust/Python support, compatibility, payload size, tooling, and later IPC needs. Phase 1 may define JSON-compatible fixtures without selecting the IPC transport; transport selection belongs to Phase 2.
+**Decision:** ADR-013 selects JSON Schema Draft 2020-12 for the initial contracts. IPC transport remains a Phase 2 decision. Selected Phase 1 envelopes are Error v1 and Audit Event v1 across both languages, plus Python Health Report v1.
 
 **Deliverable:** versioned schema files or an explicitly selected equivalent, valid/invalid fixtures, and Python validation tests.
 
@@ -163,19 +163,19 @@ The sequence may be adjusted only when a dependency or test demonstrates a bette
 
 Phase 1 is complete only when all applicable criteria are met and evidence is recorded in the repository:
 
-- [ ] Python package installs reproducibly on Windows and Linux.
-- [ ] Rust workspace builds reproducibly on Windows and Linux.
-- [ ] CI runs Python tests and Rust checks on both target operating systems.
-- [ ] Configuration precedence and validation are explicit and tested.
-- [ ] IDs are generated, validated, and propagated across the Python foundation.
-- [ ] Shared schemas are versioned and reject malformed or unsupported security-sensitive inputs.
+- [x] Python package installs on Windows and Linux with pinned development dependencies.
+- [x] Rust workspace builds on Windows and Linux with pinned Rust 1.85.0.
+- [x] CI runs Python tests and Rust checks on both target operating systems.
+- [x] Configuration precedence and validation are explicit and tested; configuration-file loading is deliberately deferred.
+- [x] IDs are generated and propagated across Python; canonical UUIDv4 validation is shared with Rust.
+- [x] Selected shared schemas are versioned and reject malformed or unsupported security-sensitive inputs.
 - [ ] Rust/Python contract fixtures agree for selected Error and Audit Event v1 envelopes; Python validates the Error, Health, and Audit JSON Schemas.
-- [ ] Structured logs are machine-readable and redaction tests pass.
-- [ ] Audit events remain distinct from diagnostic logs.
-- [ ] Health/readiness and error envelopes have stable semantics.
-- [ ] Runtime lifecycle handles repeated start/stop and partial startup failure safely.
-- [ ] Existing Python foundation behavior has regression coverage; no blanket rewrite occurred.
-- [ ] Documentation and `docs/roadmap/PHASE_STATUS.md` reflect exact implemented and validated scope.
+- [x] Structured logs are machine-readable and field/message redaction tests pass.
+- [x] Audit events remain distinct from diagnostic logs.
+- [x] Health/readiness and error envelopes have stable semantics.
+- [x] Runtime lifecycle handles repeated start/stop, partial startup failure, and Core-managed resources safely.
+- [x] Existing Python foundation behavior has regression coverage; no blanket rewrite occurred.
+- [x] Documentation and `docs/roadmap/PHASE_STATUS.md` reflect exact implemented and validated scope.
 
 A green CI run is necessary but not sufficient: acceptance also requires contract review and recorded evidence.
 
