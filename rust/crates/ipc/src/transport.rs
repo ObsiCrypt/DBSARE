@@ -3,12 +3,15 @@
 use std::io;
 #[cfg(unix)]
 use std::time::Duration;
+use std::time::Instant;
 
 #[cfg(unix)]
 use interprocess::local_socket::GenericFilePath;
 #[cfg(windows)]
 use interprocess::local_socket::GenericNamespaced;
-use interprocess::local_socket::{prelude::*, ListenerOptions};
+use interprocess::local_socket::{
+    prelude::*, ListenerNonblockingMode, ListenerOptions,
+};
 
 #[cfg(unix)]
 use interprocess::os::unix::local_socket::ListenerOptionsExt as _;
@@ -73,6 +76,7 @@ impl LocalIpcServer {
         let listener = ListenerOptions::new()
             .name(name)
             .mode(0o600)
+            .nonblocking(ListenerNonblockingMode::Accept)
             .max_spin_time(Duration::from_millis(250))
             .create_sync()?;
 
@@ -94,6 +98,7 @@ impl LocalIpcServer {
         let descriptor = SecurityDescriptor::deserialize(&sddl)?;
         let listener = ListenerOptions::new()
             .name(name)
+            .nonblocking(ListenerNonblockingMode::Accept)
             .security_descriptor(descriptor)
             .create_sync()?;
 
@@ -101,14 +106,33 @@ impl LocalIpcServer {
     }
 
     /// Accept a peer only when the OS exposes the required identity evidence.
-    ///
-    /// On Unix, the peer effective UID must match the current process UID.
-    /// On Windows, the pipe DACL is the access-control boundary; PID is
-    /// required only for audit metadata and is never treated as identity proof.
+    /// Both the accept operation and subsequent stream I/O are time-bounded.
     pub fn accept_authenticated(&self) -> io::Result<LocalSocketStream> {
-        let stream = self.listener.accept()?;
-        let credentials = stream.peer_creds()?;
+        self.accept_authenticated_timeout(Duration::from_secs(5))
+    }
 
+    pub fn accept_authenticated_timeout(
+        &self,
+        timeout: Duration,
+    ) -> io::Result<LocalSocketStream> {
+        let deadline = Instant::now() + timeout;
+        let stream = loop {
+            match self.listener.accept() {
+                Ok(stream) => break stream,
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+                    if Instant::now() >= deadline {
+                        return Err(io::Error::new(
+                            io::ErrorKind::TimedOut,
+                            "timed out waiting for local IPC peer",
+                        ));
+                    }
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+                Err(error) => return Err(error),
+            }
+        };
+
+        let credentials = stream.peer_creds()?;
         #[cfg(unix)]
         if credentials.euid() != Some(self.expected_uid) {
             return Err(io::Error::new(
@@ -125,6 +149,8 @@ impl LocalIpcServer {
             ));
         }
 
+        stream.set_recv_timeout(Some(timeout))?;
+        stream.set_send_timeout(Some(timeout))?;
         Ok(stream)
     }
 }
