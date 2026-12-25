@@ -226,7 +226,7 @@ DBSARE is evaluated in an isolated, authorized environment containing attacker s
 | Voice | Contract/foundation only; adapters incomplete |
 | Controlled lab | Synthetic scenario foundation; full isolated deployment incomplete |
 
-Phase 2 adds Linux Unix-domain sockets and Windows named pipes, a Rust-owned listener, Python client adapters, OS-level peer controls, v1 JSON envelopes, bounded framing/timeouts, one-in-flight backpressure, idempotency, and Core-managed startup/health/shutdown. The protocol is observe-only. See [Phase 2 acceptance evidence](docs/roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md).
+Phase 2 adds Linux Unix-domain sockets and Windows named pipes, a Rust-owned listener, Python client adapters, OS-level peer controls, v1 JSON envelopes, bounded framing/timeouts, one-in-flight backpressure, idempotency, and Core-managed startup/health/shutdown. Phase 3 adds bounded read-only host/process/network snapshots, strict Telemetry Event v1 validation, and Python Evidence ingestion. Service discovery and Phase 3 cross-platform acceptance remain open. See [Phase 2](docs/roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md) and [Phase 3](docs/roadmap/PHASE_3_MULTI_PLATFORM_TELEMETRY.md).
 
 A component is **Implemented** only when its implementation exists in this repository. It is **Validated** only when reproducible checks pass and evidence is recorded. Diagrams and roadmap entries do not prove implementation.
 
