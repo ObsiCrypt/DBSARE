@@ -11,7 +11,7 @@
 [![Owner](https://img.shields.io/badge/Owner-ObsiCrypt-111827)](https://github.com/ObsiCrypt)
 [![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux-2563eb)](#platforms-and-runtime)
 [![Architecture](https://img.shields.io/badge/Architecture-Rust%20%2B%20Python-7c3aed)](#rust--python-architecture)
-[![Status](https://img.shields.io/badge/Status-Phase%201%20In%20Progress-f59e0b)](docs/STATUS.md)
+[![Status](https://img.shields.io/badge/Status-Phase%201%20Complete-16a34a)](docs/STATUS.md)
 
 **English · العربية**
 
@@ -209,12 +209,12 @@ DBSARE is evaluated in an isolated, authorized environment containing attacker s
 
 ## Implementation status
 
-**Architecture approved; implementation is incremental.** Approval of a design does not mean its components are implemented or validated.
+**Architecture approved; Phase 1 shared foundation is complete and CI-validated.** Approval of a design does not mean its components are implemented or validated.
 
 | Area | Current repository status |
 |---|---|
-| Python foundation | Phase 1 additions committed: IDs/correlation, validated observe-only config, JSON diagnostics/redaction, errors, health, lifecycle, and Core audit correlation; CI validation ongoing |
-| Rust runtime / Cargo workspace | Minimal standard-library-only workspace with Error/Audit Event v1 primitives and UUIDv4 validation; not telemetry, IPC, or enforcement |
+| Python foundation | Phase 1 complete: IDs/correlation, validated observe-only config, JSON diagnostics/message redaction, Error/Health/Audit schemas, Core lifecycle, and cross-language Error/Audit fixtures; full CI passed |
+| Rust runtime / Cargo workspace | Pinned Rust 1.85.0 workspace with validated UUIDv4 and Error/Audit Event v1 primitives; not telemetry, IPC, or enforcement |
 | Windows native telemetry | Not present in the reviewed baseline |
 | Linux telemetry | Limited foundation; not full collector coverage |
 | Evidence, Brain, Memory, Reasoning, Investigation | Python foundations present; require further validation and development |
