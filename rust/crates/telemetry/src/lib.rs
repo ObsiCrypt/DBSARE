@@ -825,9 +825,7 @@ mod tests {
     fn collector_emits_bounded_host_process_and_network_events() {
         let mut collector = TelemetryCollector::new();
         let batch = collector.collect(None).unwrap();
-        assert!(
-            serde_json::to_vec(&batch).unwrap().len() <= MAX_TELEMETRY_BATCH_BYTES
-        );
+        assert!(serde_json::to_vec(&batch).unwrap().len() <= MAX_TELEMETRY_BATCH_BYTES);
         assert!(!batch.events.is_empty());
         assert_eq!(batch.events[0].event_type, "host.snapshot");
         assert!(batch.events.iter().all(|event| event.validate().is_ok()));
