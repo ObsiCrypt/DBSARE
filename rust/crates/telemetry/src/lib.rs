@@ -243,8 +243,8 @@ impl NetworkCollector {
     fn collect(&mut self) -> Result<Vec<NetworkSnapshot>, TelemetryError> {
         let mut samples = platform_network_samples()?;
         samples.sort_by(|left, right| left.name.cmp(&right.name));
-        let mut snapshots = Vec::with_capacity(samples.len().min(MAX_NETWORK_INTERFACES));
-        for sample in samples {
+        let mut snapshots = Vec::with_capacity(samples.len().min(MAX_NETWORK_INTERFACES + 1));
+        for sample in samples.into_iter().take(MAX_NETWORK_INTERFACES + 1) {
             let state = self.previous.get(&sample.name).copied();
             let (received_delta, transmitted_delta, received_total, transmitted_total) =
                 match state {
@@ -327,6 +327,9 @@ fn platform_network_samples() -> Result<Vec<NetworkSample>, TelemetryError> {
             transmitted: values[8],
             counter_bits: 64,
         });
+        if samples.len() > MAX_NETWORK_INTERFACES {
+            break;
+        }
     }
     Ok(samples)
 }
@@ -414,7 +417,7 @@ fn platform_network_samples() -> Result<Vec<NetworkSample>, TelemetryError> {
     }
 
     let mut samples = Vec::with_capacity(row_count.min(MAX_NETWORK_INTERFACES + 1));
-    for index in 0..row_count {
+    for index in 0..row_count.min(MAX_NETWORK_INTERFACES + 1) {
         let row = unsafe {
             base.add(4 + index * row_size)
                 .cast::<MibIfRow>()
