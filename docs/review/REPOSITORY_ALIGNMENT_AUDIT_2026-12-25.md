@@ -78,11 +78,12 @@ The main known P0 data-contract and policy-boundary defects have been addressed 
 
 ## 8. CI status update
 
-After this report was first committed, GitHub Actions began scheduling the new workflow. The latest branch-head run is:
+The GitHub Actions workflow is enabled and scheduling matrix jobs. The latest code revision checked during this update was:
 
-- Commit: 1f7a623e833dc9b2ba27193a11847c588220831a
-- Run: https://github.com/ObsiCrypt/DBSARE/actions/runs/51827971199
+- Code revision: c4747fe7920c3eeac4ede1a16ff96596479a2d68
+- Workflow: Python foundation tests
 - Matrix: Ubuntu and Windows, Python 3.10, 3.11, and 3.12
-- Observed status at last check: **queued** (six jobs queued; no conclusion yet).
+- Latest observed workflow runs: https://github.com/ObsiCrypt/DBSARE/actions/runs/51828022081 and https://github.com/ObsiCrypt/DBSARE/actions/runs/51828013742
+- Observed status: **queued**; six matrix jobs per run, with no conclusion yet.
 
-An earlier run on commit 698bf21eea5fac531bf2a8b562b4531f87b5bb6c completed successfully, but it predates later policy/test changes and is not evidence that the current branch head passes. Do not mark the current remediation validated until the branch-head run completes successfully.
+An earlier run on commit 698bf21eea5fac531bf2a8b562b4531f87b5bb6c completed successfully, but it predates later policy and test changes and is not evidence that the current code revision passes. Do not mark the current remediation validated until a run for the latest code revision completes successfully.
