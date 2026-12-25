@@ -1,6 +1,6 @@
 # Phase 2 — Rust/Python Boundary
 
-**Status:** Preparation in progress  
+**Status:** Transport selected; implementation in progress  
 **Depends on:** Phase 1 Shared Foundation — complete and CI-validated  
 **Target platforms:** Windows and Linux  
 **Languages:** Rust infrastructure + Python Core  
@@ -24,15 +24,21 @@ Establish a narrow, authenticated, bounded local communication boundary between 
 - Shared valid/invalid fixtures and cross-platform integration tests.
 - Developer diagnostics that do not leak secrets.
 
-## 3. Transport candidates
+## 3. Selected transport
 
-| Candidate | Windows | Linux | Initial assessment |
-|---|---|---|---|
-| Named pipes + Unix domain sockets | Native named pipes | Native UDS | Best local-only candidate; different adapters behind one interface |
-| TCP loopback | Available | Available | Requires explicit local binding, peer authentication, and port lifecycle; avoid unless required |
-| gRPC/Protobuf | Available | Available | Strong ecosystem but adds code-generation/runtime complexity; evaluate against initial payload needs |
+ADR-014 selects:
 
-The transport decision must evaluate maintenance, Rust/Python support, peer authentication, ACLs, streaming, framing, dependency footprint, and operational complexity. Do not expose a network listener as a side effect of local IPC.
+- Linux: Unix domain sockets.
+- Windows: named pipes.
+- Rust: `interprocess = 2.4.11` listener behind a DBSARE transport adapter.
+- Python: standard-library `socket.AF_UNIX` on Linux and a pywin32 named-pipe client on Windows.
+- Rust owns the listener; Python Core supervises the Rust runtime and connects as the client.
+- Framing: 4-byte unsigned big-endian length followed by UTF-8 JSON; initial frame limit 1 MiB.
+- No TCP listener and no pickle/object deserialization.
+
+The OS-level peer identity is the trust principal: Linux socket mode 0600 plus peer effective UID; Windows protected named-pipe DACL for owner/System. Peer PID is audit metadata, not an authorization credential. Exact DACL construction and Windows interoperability must be proven in CI before Phase 2 can be accepted.
+
+See [ADR-014](../architecture/ADR-014-LOCAL-IPC-TRANSPORT.md) and upstream [interprocess ListenerOptions](https://docs.rs/interprocess/2.4.11/interprocess/local_socket/struct.ListenerOptions.html), [PeerCreds](https://docs.rs/interprocess/2.4.11/interprocess/local_socket/struct.PeerCreds.html), [Python multiprocessing connections](https://docs.python.org/3/library/multiprocessing.html), and [Microsoft SDDL SID strings](https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-strings).
 
 ## 4. Security and protocol invariants
 
