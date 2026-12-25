@@ -18,7 +18,7 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 - JSON Schema Draft 2020-12: `schemas/v1/telemetry-event.schema.json`.
 - Shared host snapshot fixture: `tests/fixtures/contracts/telemetry_host_v1.json`.
 - Python schema tests cover valid host event, malformed UUID, unknown envelope fields, and prohibited process fields.
-- Initial data-minimization baseline excludes command lines, environment variables, usernames, executable paths, file contents, IP addresses, and MAC addresses.
+- Initial data-minimization baseline excludes command lines, environment variables, usernames, executable paths, working directories, task/thread metadata, file contents, IP addresses, and MAC addresses.
 
 ### P3.2 — Rust host/process/network collectors
 
@@ -26,7 +26,7 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 
 - Dedicated `dbsare-telemetry` crate.
 - Host memory snapshots use pinned `sysinfo 0.36.1` (MSRV 1.75; compatible with Rust 1.85.0).
-- Process snapshots use bounded native enumeration: Linux `/proc` with a bounded PID heap; Windows Toolhelp32 with a 512-record cap. Metrics unavailable on a platform are explicitly `null`.
+- Process snapshots use bounded native enumeration: Linux `/proc` with a bounded PID heap; Windows Toolhelp32 with a 128-record cap. Metrics unavailable on a platform are explicitly `null`.
 - Network counters use Linux `/proc/net/dev` and Windows IP Helper `GetIfTable`; the adapter extracts only interface index/name and byte counters, not MAC/IP data.
 - Host snapshot, bounded process snapshots, and network-interface counters.
 - One long-lived host-memory collector state; `new_with_specifics` / `refresh_specifics` only. Process enumeration is independently bounded before event materialization.
