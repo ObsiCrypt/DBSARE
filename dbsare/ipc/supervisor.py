@@ -44,7 +44,7 @@ class RustRuntimeSupervisor:
         if self.is_running:
             raise RuntimeError("Rust runtime is already running")
 
-        binary = Path(executable).resolve()
+        binary = Path(executable).expanduser().resolve()
         if not binary.is_file():
             raise FileNotFoundError(binary)
 
