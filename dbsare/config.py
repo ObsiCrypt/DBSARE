@@ -3,7 +3,9 @@ from dataclasses import dataclass
 import os
 from pathlib import Path
 import platform
+
 from .errors import DBSAREError, ErrorCode
+
 
 def default_data_dir(environ=None) -> Path:
     env = os.environ if environ is None else environ
@@ -13,23 +15,55 @@ def default_data_dir(environ=None) -> Path:
     root = env.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
     return Path(root) / "dbsare"
 
+
 @dataclass(frozen=True)
 class Config:
     data_dir: str = str(default_data_dir())
     mode: str = "observe"
-    def __post_init__(self):
-        if not isinstance(self.data_dir,str) or not self.data_dir.strip():
-            raise DBSAREError(ErrorCode.CONFIGURATION,"DBSARE_DATA_DIR must be a non-empty path")
+    rust_runtime_executable: str | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.data_dir, str) or not self.data_dir.strip():
+            raise DBSAREError(
+                ErrorCode.CONFIGURATION,
+                "DBSARE_DATA_DIR must be a non-empty path",
+            )
         if not Path(self.data_dir).expanduser().is_absolute():
-            raise DBSAREError(ErrorCode.CONFIGURATION,"DBSARE_DATA_DIR must be an absolute path")
+            raise DBSAREError(
+                ErrorCode.CONFIGURATION,
+                "DBSARE_DATA_DIR must be an absolute path",
+            )
         if self.mode != "observe":
-            raise DBSAREError(ErrorCode.CONFIGURATION,"only observe mode is enabled")
+            raise DBSAREError(
+                ErrorCode.CONFIGURATION,
+                "only observe mode is enabled",
+            )
+        if self.rust_runtime_executable is not None:
+            if (
+                not isinstance(self.rust_runtime_executable, str)
+                or not self.rust_runtime_executable.strip()
+                or not Path(self.rust_runtime_executable).expanduser().is_absolute()
+            ):
+                raise DBSAREError(
+                    ErrorCode.CONFIGURATION,
+                    "DBSARE_RUST_RUNTIME must be an absolute executable path",
+                )
+
     @classmethod
     def from_env(cls, **overrides: str) -> "Config":
-        data_dir=os.getenv("DBSARE_DATA_DIR",str(default_data_dir()))
-        mode=os.getenv("DBSARE_MODE","observe")
-        data_dir=overrides.pop("data_dir",data_dir)
-        mode=overrides.pop("mode",mode)
+        data_dir = os.getenv("DBSARE_DATA_DIR", str(default_data_dir()))
+        mode = os.getenv("DBSARE_MODE", "observe")
+        runtime = os.getenv("DBSARE_RUST_RUNTIME") or None
+        data_dir = overrides.pop("data_dir", data_dir)
+        mode = overrides.pop("mode", mode)
+        runtime = overrides.pop("rust_runtime_executable", runtime)
         if overrides:
-            raise DBSAREError(ErrorCode.CONFIGURATION,"unknown configuration override")
-        return cls(data_dir=data_dir,mode=mode)
+            raise DBSAREError(
+                ErrorCode.CONFIGURATION,
+                "unknown configuration override",
+            )
+        return cls(
+            data_dir=data_dir,
+            mode=mode,
+            rust_runtime_executable=runtime,
+        )
