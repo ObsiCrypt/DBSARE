@@ -12,20 +12,16 @@ class Correlation:
 
 
 class CorrelationEngine:
-    """Create deterministic relationships using the shared Evidence contract.
-
-    Evidence metadata lives at the record level; source-specific fields live in
-    payload. Correlation reads both without mutating either.
-    """
+    """Create deterministic relationships from Evidence contract records."""
 
     @staticmethod
     def _payload(record: dict[str, Any]) -> dict[str, Any]:
         value = record.get("payload", {})
         return value if isinstance(value, dict) else {}
 
-    @staticmethod
-    def _entity_id(record: dict[str, Any]) -> str | None:
-        payload = CorrelationEngine._payload(record)
+    @classmethod
+    def _entity_id(cls, record: dict[str, Any]) -> str | None:
+        payload = cls._payload(record)
         kind = record.get("kind")
         if kind == "host":
             return str(payload.get("id") or payload.get("ip") or record.get("id") or "") or None
@@ -37,32 +33,39 @@ class CorrelationEngine:
         results: list[Correlation] = []
         seen: set[tuple[str, str, str]] = set()
         host_entities: dict[str, str] = {}
+        record_ids = {str(record.get("id")) for record in records if record.get("id")}
 
         for record in records:
-            if record.get("kind") != "host":
-                continue
             payload = self._payload(record)
-            entity_id = self._entity_id(record)
-            if not entity_id:
-                continue
-            for alias in (payload.get("id"), payload.get("ip"), record.get("id")):
-                if alias:
-                    host_entities[str(alias)] = entity_id
+            if record.get("kind") == "host":
+                entity_id = self._entity_id(record)
+                for alias in (payload.get("id"), payload.get("ip"), record.get("id")):
+                    if alias and entity_id:
+                        host_entities[str(alias)] = entity_id
 
         for record in records:
-            if record.get("kind") != "service":
-                continue
             payload = self._payload(record)
+            kind = record.get("kind")
             service_id = self._entity_id(record)
-            host_ref = payload.get("host_id")
-            host_id = host_entities.get(str(host_ref)) if host_ref is not None else None
-            if not service_id or not host_id or service_id == host_id:
-                continue
-            item = Correlation(service_id, "belongs_to", host_id, "service payload references a known host")
-            key = (item.left_id, item.relation, item.right_id)
-            if key not in seen:
-                results.append(item)
-                seen.add(key)
+            host_ref = payload.get("host_id", record.get("host_id"))
+            if kind == "service" and host_ref is not None:
+                host_id = host_entities.get(str(host_ref))
+                if host_id and service_id and service_id != host_id:
+                    item = Correlation(service_id, "belongs_to", host_id, "service references a known host")
+                    key = (item.left_id, item.relation, item.right_id)
+                    if key not in seen:
+                        results.append(item)
+                        seen.add(key)
+            elif kind is None and host_ref is not None:
+                # Compatibility for older normalized records and direct unit fixtures.
+                left_id = str(record.get("id") or "")
+                right_id = str(host_ref)
+                if left_id and right_id in record_ids:
+                    item = Correlation(left_id, "belongs_to", right_id, "explicit host_id reference")
+                    key = (item.left_id, item.relation, item.right_id)
+                    if key not in seen:
+                        results.append(item)
+                        seen.add(key)
 
         by_host: dict[str, str] = {}
         for record in records:
