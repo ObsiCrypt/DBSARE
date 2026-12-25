@@ -26,3 +26,15 @@ def test_core_investigation_rejects_unknown_evidence():
     core = DBSARECore()
     with pytest.raises(ValueError, match="unknown evidence"):
         core.investigate("unsupported hypothesis", ["missing-evidence"])
+
+
+def test_core_persists_evidence_when_store_is_configured(tmp_path):
+    from dbsare.storage import SQLiteStore
+
+    store = SQLiteStore(str(tmp_path / "core.sqlite3"))
+    core = DBSARECore(store=store)
+    evidence = core.ingest_evidence("fixture", "alert", {"message": "persist me"})
+    stored = store.get_evidence(evidence.id)
+    assert stored is not None
+    assert stored["payload"] == {"message": "persist me"}
+    store.close()
