@@ -94,7 +94,7 @@ impl LocalIpcServer {
         let descriptor = SecurityDescriptor::deserialize(&sddl)?;
         let listener = ListenerOptions::new()
             .name(name)
-            .nonblocking(ListenerNonblockingMode::Accept)
+            .nonblocking(ListenerNonblockingMode::Both)
             .security_descriptor(descriptor)
             .create_sync()?;
 
@@ -242,8 +242,8 @@ mod tests {
         let server = LocalIpcServer::bind_windows(&pipe_name).unwrap();
         let worker = std::thread::spawn(move || {
             let mut stream = server.accept_authenticated().unwrap();
-            let request = crate::read_envelope(&mut stream).unwrap();
-            crate::write_envelope(&mut stream, &request).unwrap();
+            let request = crate::read_envelope_timeout(&mut stream, Duration::from_secs(1)).unwrap();
+            crate::write_envelope_timeout(&mut stream, &request, Duration::from_secs(1)).unwrap();
         });
 
         let name = pipe_name.to_ns_name::<GenericNamespaced>().unwrap();
