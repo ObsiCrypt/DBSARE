@@ -72,7 +72,8 @@ def test_investigation_rejects_skipped_transition():
 def test_modifying_action_denied_by_default():
     policy = PolicyEngine()
     assert not policy.authorize(ActionRequest("change", "local", modifying=True))
-    assert policy.authorize(ActionRequest("observe", "local", modifying=False))
+    assert not policy.authorize(ActionRequest("observe", "local", modifying=False))
+    assert policy.authorize(ActionRequest("observe", "local", modifying=False, actor="owner"))
 
 
 def test_modifying_action_remains_denied_until_trusted_verifier_exists():
