@@ -311,3 +311,54 @@ def test_core_runtime_start_failure_rolls_back_owned_store(tmp_path):
 
     core.stop()
     assert core.service.state.lifecycle is Lifecycle.STOPPED
+
+def test_rust_runtime_supervisor_rejects_excess_inflight_requests(monkeypatch):
+    import threading
+
+    import dbsare.ipc.supervisor as supervisor_module
+    from dbsare.ipc import RustRuntimeSupervisor
+
+    entered = threading.Event()
+    release = threading.Event()
+
+    class FakeProcess:
+        pid = 1234
+
+        @staticmethod
+        def poll():
+            return None
+
+    class FakeClient:
+        def __init__(self, address, timeout, expected_peer_pid):
+            assert address == "test-address"
+            assert expected_peer_pid == 1234
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, traceback):
+            return None
+
+        @staticmethod
+        def request(envelope):
+            entered.set()
+            release.wait(timeout=2)
+            return {"message_type": "health_response"}
+
+    monkeypatch.setattr(supervisor_module, "LocalIpcClient", FakeClient)
+    supervisor = RustRuntimeSupervisor()
+    supervisor.process = FakeProcess()
+    supervisor.address = "test-address"
+
+    worker = threading.Thread(
+        target=lambda: supervisor.request("health_request", {})
+    )
+    worker.start()
+    assert entered.wait(timeout=2)
+
+    with pytest.raises(TimeoutError, match="capacity is full"):
+        supervisor.request("health_request", {})
+
+    release.set()
+    worker.join(timeout=2)
+    assert not worker.is_alive()
