@@ -15,7 +15,7 @@ Its intelligence is replaceable; its security, evidence, state, and governance a
 
 ## 2. Source of truth and current repository baseline
 
-GitHub repository ObsiCrypt/DBSARE is the sole source of truth for project state. Do not use WSL or an external local directory as a competing status authority.
+GitHub repository ObsiCrypt/DBSARE is the sole source of truth for project state. Do not use an external local directory as a competing status authority.
 
 The reviewed repository baseline contains a Python foundation and documentation for Core, Brain, Memory, Evidence, Reasoning, Correlation, Investigation, Policy, Audit, LLM abstraction, collectors, CLI, GUI boundary, voice contract, and controlled-lab foundations. These are foundations, not automatically production-complete systems. Rust implementation is not present in the reviewed baseline.
 
