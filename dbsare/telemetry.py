@@ -129,8 +129,8 @@ def validate_telemetry_event(
         _bounded_text(payload["name"], "payload.name", 256, allow_empty=True)
         _bounded_text(payload["status"], "payload.status", 64)
         _number(payload["cpu_usage_percent"], "payload.cpu_usage_percent", nullable=True)
-        _integer(payload["memory_bytes"], "payload.memory_bytes")
-        _integer(payload["start_time_unix_seconds"], "payload.start_time_unix_seconds")
+        _integer(payload["memory_bytes"], "payload.memory_bytes", nullable=True)
+        _integer(payload["start_time_unix_seconds"], "payload.start_time_unix_seconds", nullable=True)
 
     elif event["event_type"] == "network_interface.snapshot":
         required = {
