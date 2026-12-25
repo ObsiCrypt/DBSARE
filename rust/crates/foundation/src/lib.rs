@@ -24,18 +24,6 @@ impl ErrorCode {
         }
     }
 
-    #[test]
-    fn audit_rejects_invalid_timestamp() {
-        assert!(AuditEvent::new(
-            "core",
-            "event",
-            "target",
-            "ok",
-            "not-a-timestamp",
-            None,
-        )
-        .is_err());
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -336,4 +324,18 @@ mod tests {
         )
         .is_err());
     }
+    
+    #[test]
+    fn audit_rejects_invalid_timestamp() {
+        assert!(AuditEvent::new(
+            "core",
+            "event",
+            "target",
+            "ok",
+            "not-a-timestamp",
+            None,
+        )
+        .is_err());
+    }
+
 }
