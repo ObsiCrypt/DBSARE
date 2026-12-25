@@ -111,11 +111,12 @@ A model can serve multiple agents. Agent identity, job, permissions, memory scop
 ## 9. Immediate next actions
 
 1. Phase 0 architecture approval is recorded; preserve the approved architecture and decision register as the baseline.
-2. Reconcile any remaining legacy documentation or implementation conflicts against the approved Windows + Linux target.
-3. Prepare Phase 1 shared-foundation work: inspect existing code and tests, identify gaps, and define a small reviewable implementation slice.
-4. Define initial versioned schemas and cross-language contract tests before introducing Rust/Python IPC.
-5. Select one narrow vertical slice: read-only host telemetry on Linux and Windows, normalized into the existing evidence pipeline.
-6. Benchmark and validate before expanding collectors or moving additional code to Rust.
+2. Repository alignment remediation is recorded in docs/review/REPOSITORY_ALIGNMENT_AUDIT_2026-12-25.md. Run the new Python CI matrix and resolve any failures before treating the changed foundation as validated.
+3. Complete the remaining Phase 0 exit review, including visual rendering of updated diagrams and confirmation that canonical documents match this plan.
+4. Prepare Phase 1 shared-foundation work: structured logging, identifiers, schemas, health/error models, and reproducible Python/Rust build conventions.
+5. Define initial versioned schemas and cross-language contract tests before introducing Rust/Python IPC.
+6. Select one narrow vertical slice: read-only host telemetry on Linux and Windows, normalized into the existing evidence pipeline.
+7. Benchmark and validate before expanding collectors or moving additional code to Rust.
 
 **Approval boundary:** Owner approval authorizes this architecture and plan as the project baseline. It does not by itself authorize destructive operations, production deployment, external changes, or every future implementation task. Each implementation slice must remain scoped and reviewable.
 
