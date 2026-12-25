@@ -5,7 +5,7 @@
 | Capability | Current repository evidence | Target / next step |
 |---|---|---|
 | Python Core | dbsare/core.py and related modules | Validate lifecycle, boundaries, and integration |
-| Rust runtime | No Rust source or Cargo workspace in reviewed baseline | Add only after contracts and phase approval |
+| Rust foundation workspace | `rust/` with pinned 1.85.0, UUIDv4 validation, Error/Audit serializers and CI | Extend for authenticated IPC in Phase 2; telemetry/enforcement later |
 | Windows platform | No complete native adapter | Define and implement read-only adapter |
 | Linux platform | Linux architecture documentation and limited collector foundation | Implement and validate native read-only telemetry |
 | CLI | dbsare/cli.py | Harden safe entry points |
@@ -26,7 +26,7 @@
 | GUI | Static dashboard placeholder | Workforce and operations dashboard |
 | Voice | Contract foundation | STT/TTS adapters and policy-safe interaction |
 | Lab | Synthetic scenario foundation | Isolated reproducible deployment |
-| Tests | Existing Python tests | Add Rust, contracts, cross-platform, security, E2E tests |
+| Tests | Python suite and Rust contract tests pass on Windows/Linux | Expand IPC, telemetry, security, and E2E coverage in later phases |
 | Qwen3 research | Separate research direction | Keep separate from production runtime |
 
 ## Status definitions
