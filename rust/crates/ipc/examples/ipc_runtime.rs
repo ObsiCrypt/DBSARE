@@ -5,8 +5,8 @@ use std::time::Duration;
 
 use dbsare_ipc::transport::LocalIpcServer;
 use dbsare_ipc::{
-    read_envelope_ack_timeout, read_envelope_timeout, write_envelope_timeout, IdempotencyCache, IpcEnvelope, IpcError,
-    MessageType, ENVELOPE_SCHEMA, SCHEMA_VERSION,
+    read_envelope_ack_timeout, read_envelope_timeout, write_envelope_timeout, IdempotencyCache,
+    IpcEnvelope, IpcError, MessageType, ENVELOPE_SCHEMA, SCHEMA_VERSION,
 };
 use dbsare_telemetry::TelemetryCollector;
 
