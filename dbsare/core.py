@@ -5,32 +5,65 @@ from .config import Config
 from .correlation import CorrelationEngine
 from .environment import EnvironmentModel
 from .evidence import Evidence, EvidencePipeline
+from .identifiers import correlation_scope, current_correlation_id, new_id
 from .investigation import InvestigationEngine
 from .investigator import InvestigationPlanner
 from .memory import Memory
 from .normalization import normalize
 from .policy import PolicyEngine
 from .reasoning import ReasoningEngine
+from .service import DBSAREService
+from .storage import SQLiteStore
+
 
 class DBSARECore:
-    def __init__(self, config: Config | None = None) -> None:
+    def __init__(
+        self,
+        config: Config | None = None,
+        store: SQLiteStore | None = None,
+        *,
+        owns_store: bool = False,
+    ) -> None:
+        if owns_store and store is None:
+            raise ValueError("owns_store requires an injected store")
         self.config = config or Config.from_env()
         self.brain = Brain()
         self.environment = EnvironmentModel(self.brain)
         self.evidence = EvidencePipeline()
-        self.memory = Memory()
+        self.store = store
+        self.memory = Memory(store)
         self.reasoning = ReasoningEngine()
         self.correlation = CorrelationEngine()
         self.investigation = InvestigationEngine()
         self.planner = InvestigationPlanner()
         self.policy = PolicyEngine()
         self.audit: list[AuditEvent] = []
+        self.service = DBSAREService()
+        self._owns_store = owns_store
+        self._closed = False
+        if owns_store and store is not None:
+            self.service.add_hook(lambda: None, store.close)
+
+    def start(self) -> None:
+        """Start Core-managed lifecycle hooks; repeated starts are idempotent."""
+        if self._closed:
+            raise RuntimeError("Core cannot restart after closing an owned store")
+        self.service.start()
+
+    def stop(self) -> None:
+        """Stop Core-managed resources; externally owned stores remain open."""
+        self.service.stop()
+        if self._owns_store and self.service.state.lifecycle.value == "stopped":
+            self._closed = True
 
     def ingest_evidence(self, source: str, kind: str, payload: dict) -> Evidence:
-        item = self.evidence.ingest(source, kind, payload)
-        normalize(item, self.brain)
-        self.record_audit("core", "evidence_ingested", item.id, "accepted")
-        return item
+        with correlation_scope(current_correlation_id()):
+            item = self.evidence.ingest(source, kind, payload)
+            if self.store is not None:
+                self.store.put_evidence(item)
+            normalize(item, self.brain)
+            self.record_audit("core", "evidence_ingested", item.id, "accepted")
+            return item
 
     def correlate_evidence(self) -> list:
         correlations = self.correlation.correlate(self.evidence.export())
@@ -40,10 +73,15 @@ class DBSARECore:
         return correlations
 
     def investigate(self, hypothesis: str, evidence_ids: list[str]):
-        record = self.reasoning.analyze(evidence_ids, hypothesis)
-        investigation = self.investigation.create(f"inv-{len(self.investigation.active) + 1}")
-        investigation.hypotheses.append(hypothesis)
-        return investigation, self.planner.plan(hypothesis), record
+        with correlation_scope(current_correlation_id()):
+            for evidence_id in evidence_ids:
+                if self.evidence.get(evidence_id) is None:
+                    raise ValueError(f"unknown evidence id: {evidence_id}")
+            record = self.reasoning.analyze(evidence_ids, hypothesis)
+            investigation = self.investigation.create(new_id())
+            investigation.hypotheses.append(hypothesis)
+            self.record_audit("core", "investigation_created", investigation.id, "planned")
+            return investigation, self.planner.plan(hypothesis), record
 
     def record_audit(self, actor: str, event: str, target: str, result: str) -> AuditEvent:
         item = AuditEvent.create(actor, event, target, result)
@@ -52,7 +90,8 @@ class DBSARECore:
 
     def status(self) -> str:
         return (
-            "DBSARE core online; "
+            "DBSARE core initialized; "
+            f"lifecycle={self.service.state.lifecycle.value}; "
             f"mode={self.config.mode}; "
             f"brain={len(self.brain.entities)}; "
             f"evidence={len(self.evidence.items)}; "

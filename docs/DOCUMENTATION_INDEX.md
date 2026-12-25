@@ -1,28 +1,80 @@
 # Documentation Index
 
-Phase 0 documentation index for DBSARE.
+This index maps the canonical DBSARE documentation. GitHub repository ObsiCrypt/DBSARE is the sole source of truth.
 
-## Status
-- Architecture-first foundation documented.
-- Implementation remains intentionally out of scope for Phase 0.
+## Project identity and governance
 
-## Core
+- docs/PROJECT_IDENTITY.md — canonical owner, author, maintainer, and attribution policy.
+
+## Canonical references
+
+- docs/MASTER_ARCHITECTURE.md — system architecture and target design.
+- plan.md — execution plan and phase sequence.
+- docs/STATUS.md — current repository-only implementation status.
+- docs/roadmap/PHASE_1_SHARED_FOUNDATION.md — Phase 1 scope, work packages, and acceptance criteria.
+- docs/roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md — Phase 2 IPC boundary scope, security invariants, and acceptance criteria.
+- docs/architecture/ADR-013-PHASE-1-FOUNDATION.md — accepted Phase 1 technical defaults.
+- docs/architecture/RUST_WORKSPACE.md — Rust workspace structure and build commands.
+- docs/roadmap/PHASE_1_IMPLEMENTATION_STATUS.md — implementation progress and validation boundaries.
+- docs/review/REPOSITORY_ALIGNMENT_AUDIT_2026-12-25.md — audit findings, remediation, and validation limits.
+- docs/architecture/DECISION_REGISTER.md — accepted, proposed, and open ADRs.
+
+## Architecture
+
 - System architecture
 - Component architecture
+- Rust/Python boundaries
+- Windows + Linux architecture
+- Cross-language contracts
 - Data flow
 - Trust boundaries
-- Architectural decisions
 - Failure model
 - Data contracts
 
-## Subsystems
-Brain, Memory, Evidence, Reasoning, Investigation, Security, LLM abstraction, Linux, CLI, GUI, Voice.
+## Organization and models
 
-## Research
-PFE scope, research direction, and DBSARE_AI_PFE.
+- Organization architecture
+- CEO and Employee Agent governance
+- Universal model integration
+- Model groups and assignments
+- Model routing, usage, and costs
 
-## Lab
-Controlled authorized cybersecurity lab architecture and demonstration scenario.
+## Cybersecurity subsystems
+
+- Brain
+- Memory
+- Evidence
+- Reasoning
+- Correlation
+- Investigation
+- Security and permissions
+- Telemetry and platform adapters
+
+## Interfaces and operations
+
+- GUI and Workforce Dashboard
+- CLI
+- Voice
+- Installer and runtime
+- Observability and audit
+
+## Testing
+
+- Unit and contract testing
+- Cross-language testing
+- Platform testing
+- Security testing
+- Controlled-lab and end-to-end evaluation
+
+## Research and lab
+
+- PFE scope and research direction
+- Separate DBSARE_AI_PFE research track
+- Controlled authorized cybersecurity lab
 
 ## Governance
-Phase acceptance criteria, architecture review, and security guidance.
+
+- Documentation-first engineering
+- Phase acceptance criteria
+- Architectural Observations
+- Repository-only implementation status
