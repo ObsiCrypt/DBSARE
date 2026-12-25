@@ -105,7 +105,7 @@ DBSARE uses a deliberate hybrid architecture. It is not a blanket rewrite and do
 3. Python may prepare requests, but cannot bypass the Rust enforcement boundary for privileged operations.
 4. Rust is adopted where native integration, measured performance, resource control, or security isolation justifies it.
 5. Existing Python foundations remain until replacement components pass parity, contract, security, and performance tests.
-6. The Rust workspace under `rust/` now includes shared foundation primitives and the local IPC runtime. It is not the telemetry collector suite or enforcement broker.
+6. The Rust workspace under `rust/` includes shared foundation primitives, local IPC, and the initial read-only host/process/network telemetry collector. It is not the complete service telemetry suite or enforcement broker.
 
 See [Rust/Python Boundaries](docs/architecture/RUST_PYTHON_BOUNDARIES.md) and [Cross-Language Contracts](docs/architecture/CROSS_LANGUAGE_CONTRACTS.md).
 
@@ -209,14 +209,14 @@ DBSARE is evaluated in an isolated, authorized environment containing attacker s
 
 ## Implementation status
 
-**Phases 0–2 are complete and CI-validated for their documented scopes. Phase 3 telemetry collection and Evidence ingestion are implemented on a dedicated branch; cross-platform CI is pending.** Approval of a design does not mean later components are implemented or validated.
+**Phases 0–2 are complete and CI-validated for their documented scopes. The initial Phase 3 host/process/network telemetry slice and Python Evidence ingestion are also Windows/Linux CI-validated. Service discovery, capability reporting, scheduling, and full Phase 3 acceptance remain open.** Approval of a design does not mean later components are implemented or validated.
 
 | Area | Current repository status |
 |---|---|
 | Python foundation | Phase 1 complete and CI-validated; Core now supervises the Rust runtime through the Phase 2 client adapter |
-| Rust runtime / Cargo workspace | Pinned Rust 1.85.0 workspace with shared contracts, local IPC, and initial host/process/network telemetry collector; Phase 3 CI pending; no enforcement broker |
-| Windows native telemetry | Initial host/process/network snapshot collector implemented; service discovery and CI validation pending |
-| Linux telemetry | Initial host/process/network snapshot collector implemented; service discovery and CI validation pending |
+| Rust runtime / Cargo workspace | Pinned Rust 1.85.0 workspace with shared contracts, local IPC, and initial host/process/network telemetry collector; Windows/Linux CI passed for this slice; no enforcement broker |
+| Windows native telemetry | Initial host/process/network snapshot collector implemented and CI-validated; service discovery remains open |
+| Linux telemetry | Initial host/process/network snapshot collector implemented and CI-validated; service discovery remains open |
 | Evidence, Brain, Memory, Reasoning, Investigation | Python foundations present; require further validation and development |
 | Policy / Audit | Foundation present; final enforcement architecture remains planned |
 | Model adapters | Limited existing adapter foundation; not a universal registry |
@@ -441,8 +441,8 @@ Verification والتحقق
 
 - توجد Python Foundation داخل المستودع.
 - تمت إضافة Rust Workspace أولي داخل `rust/`، ويحتوي حاليًا على Error Contract primitives فقط؛ لا يمثل بعد Telemetry أو IPC أو Enforcement Broker.
-- Windows Native Telemetry غير موجود في الأساس الحالي.
-- Linux Telemetry ما زال محدودًا.
+- تم تنفيذ أول Windows Host/Process/Network Telemetry Collector والتحقق منه عبر CI؛ Windows SCM service discovery ما زال مفتوحًا.
+- تم تنفيذ أول Linux Host/Process/Network Telemetry Collector والتحقق منه عبر CI؛ systemd D-Bus service discovery ما زال مفتوحًا.
 - Brain وMemory وEvidence وReasoning وInvestigation لها أساسات Python تحتاج إلى تطوير واختبارات.
 - Universal Model Registry وModel Groups وOrganization Engine والـCEO والـEmployee Agents والـWorkforce Dashboard ما زالت ضمن العمل المخطط.
 - Voice وControlled Lab غير مكتملين.
