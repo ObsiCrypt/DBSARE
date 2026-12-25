@@ -1,4 +1,6 @@
-# Phase Status
+# Repository Implementation Status Snapshot
+
+This file reports existing repository foundation status. The target phase sequence is defined in plan.md and docs/roadmap/MASTER_IMPLEMENTATION_ROADMAP.md.
 
 | Phase | Current repository state |
 |---:|---|
