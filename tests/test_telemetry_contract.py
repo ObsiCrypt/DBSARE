@@ -116,3 +116,15 @@ def test_telemetry_schema_rejects_network_address_metadata():
     }
     errors = list(Draft202012Validator(SCHEMA).iter_errors(event))
     assert any("mac_address" in error.message for error in errors)
+
+
+def test_all_shared_telemetry_fixtures_match_v1_schema():
+    for fixture_name in (
+        "telemetry_host_v1.json",
+        "telemetry_process_v1.json",
+        "telemetry_network_v1.json",
+    ):
+        event = json.loads(
+            (ROOT / "tests/fixtures/contracts" / fixture_name).read_text(encoding="utf-8")
+        )
+        Draft202012Validator(SCHEMA).validate(event)
