@@ -36,7 +36,7 @@
 - Rust bounded TTL idempotency cache; Python Core rejects concurrent requests beyond one in-flight request.
 - Core-managed Rust process startup/readiness, health request, correlation propagation, graceful shutdown, and bounded termination fallback.
 - Observe-only protocol surface; no privileged or modifying OS operation is exposed.
-- Telemetry Event v1 schema and fixtures; strict Python validator; bounded Rust host/process/network snapshots (128 processes, 32 interfaces, 48 KiB batch cap) transported over IPC and ingested into Evidence.
+- Telemetry Event v1 schema and fixtures; strict Python validator; bounded Rust host/process/network snapshots (128 processes, 32 interfaces, 40 KiB batch cap) transported over IPC and ingested into Evidence.
 
 ## Validation state
 
