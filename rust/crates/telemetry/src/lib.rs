@@ -7,8 +7,6 @@
 compile_error!("DBSARE telemetry currently supports Windows and Linux only");
 
 #[cfg(target_os = "linux")]
-use std::cmp::Reverse;
-#[cfg(target_os = "linux")]
 use std::collections::BinaryHeap;
 use std::collections::HashMap;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -254,7 +252,7 @@ struct ProcessSnapshot {
 fn platform_process_snapshots() -> Result<(Vec<ProcessSnapshot>, bool), TelemetryError> {
     let entries = std::fs::read_dir("/proc")
         .map_err(|error| TelemetryError::Collection(error.to_string()))?;
-    let mut selected = BinaryHeap::<Reverse<u32>>::new();
+    let mut selected = BinaryHeap::<u32>::new();
     let mut total_seen = 0_usize;
 
     for entry in entries.flatten() {
@@ -269,14 +267,14 @@ fn platform_process_snapshots() -> Result<(Vec<ProcessSnapshot>, bool), Telemetr
             continue;
         };
         total_seen = total_seen.saturating_add(1);
-        selected.push(Reverse(pid));
+        selected.push(pid);
         if selected.len() > MAX_PROCESS_EVENTS {
             selected.pop();
         }
     }
 
     let truncated = total_seen > MAX_PROCESS_EVENTS;
-    let mut pids: Vec<u32> = selected.into_iter().map(|Reverse(pid)| pid).collect();
+    let mut pids: Vec<u32> = selected.into_iter().collect();
     pids.sort_unstable();
 
     let mut processes = Vec::with_capacity(pids.len());
