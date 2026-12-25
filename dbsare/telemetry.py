@@ -1,6 +1,7 @@
 """Strict standard-library validation for untrusted Rust telemetry envelopes."""
 from __future__ import annotations
 
+import json
 import math
 import uuid
 from typing import Any
