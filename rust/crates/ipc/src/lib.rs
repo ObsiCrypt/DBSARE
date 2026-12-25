@@ -145,10 +145,7 @@ pub fn write_envelope<W: Write>(writer: &mut W, envelope: &IpcEnvelope) -> Resul
 }
 
 
-pub fn read_frame_timeout<R: Read>(
-    reader: &mut R,
-    timeout: Duration,
-) -> Result<Vec<u8>, IpcError> {
+pub fn read_frame_timeout<R: Read>(reader: &mut R, timeout: Duration) -> Result<Vec<u8>, IpcError> {
     let deadline = Instant::now() + timeout;
     let mut header = [0_u8; FRAME_HEADER_BYTES];
     read_exact_until(reader, &mut header, deadline)?;
@@ -179,8 +176,7 @@ pub fn read_envelope_timeout<R: Read>(
     timeout: Duration,
 ) -> Result<IpcEnvelope, IpcError> {
     let payload = read_frame_timeout(reader, timeout)?;
-    let envelope: IpcEnvelope =
-        serde_json::from_slice(&payload).map_err(IpcError::InvalidJson)?;
+    let envelope: IpcEnvelope = serde_json::from_slice(&payload).map_err(IpcError::InvalidJson)?;
     envelope.validate()?;
     Ok(envelope)
 }
@@ -374,26 +370,19 @@ mod tests {
 
     #[test]
     fn nonblocking_frame_io_obeys_absolute_deadlines() {
-        let read_error = read_frame_timeout(
-            &mut WouldBlockReader,
-            Duration::from_millis(20),
-        )
-        .unwrap_err();
+        let read_error =
+            read_frame_timeout(&mut WouldBlockReader, Duration::from_millis(20)).unwrap_err();
         assert!(matches!(
             read_error,
             IpcError::Io(ref error) if error.kind() == io::ErrorKind::TimedOut
         ));
 
-        let write_error = write_frame_timeout(
-            &mut WouldBlockWriter,
-            b"{}",
-            Duration::from_millis(20),
-        )
-        .unwrap_err();
+        let write_error =
+            write_frame_timeout(&mut WouldBlockWriter, b"{}", Duration::from_millis(20))
+                .unwrap_err();
         assert!(matches!(
             write_error,
             IpcError::Io(ref error) if error.kind() == io::ErrorKind::TimedOut
         ));
     }
-
 }

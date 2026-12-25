@@ -221,7 +221,8 @@ mod tests {
         let server = LocalIpcServer::bind_unix(&socket_path).unwrap();
         let worker = std::thread::spawn(move || {
             let mut stream = server.accept_authenticated().unwrap();
-            let request = crate::read_envelope_timeout(&mut stream, Duration::from_secs(1)).unwrap();
+            let request =
+                crate::read_envelope_timeout(&mut stream, Duration::from_secs(1)).unwrap();
             crate::write_envelope_timeout(&mut stream, &request, Duration::from_secs(1)).unwrap();
         });
 
