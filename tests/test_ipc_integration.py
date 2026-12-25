@@ -7,11 +7,11 @@ from dbsare.ipc import RustRuntimeSupervisor
 
 
 @pytest.mark.skipif(
-    not os.environ.get("DBSARE_IPC_ECHO_SERVER"),
+    not os.environ.get("DBSARE_IPC_RUNTIME"),
     reason="Rust IPC runtime is only built by the cross-language integration workflow",
 )
 def test_rust_python_runtime_health_and_graceful_shutdown(tmp_path):
-    binary = os.environ["DBSARE_IPC_ECHO_SERVER"]
+    binary = os.environ["DBSARE_IPC_RUNTIME"]
     if os.name == "nt":
         address = f"dbsare-integration-{os.getpid()}-{uuid.uuid4().hex}"
         runtime_dir = None
