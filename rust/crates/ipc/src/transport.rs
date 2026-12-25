@@ -1,9 +1,12 @@
 //! OS-authenticated local IPC listeners for Linux and Windows.
 
 use std::io;
+#[cfg(unix)]
 use std::time::Duration;
 
-use interprocess::local_socket::{prelude::*, GenericFilePath, ListenerOptions};
+use interprocess::local_socket::{prelude::*, ListenerOptions};
+#[cfg(unix)]
+use interprocess::local_socket::GenericFilePath;
 #[cfg(windows)]
 use interprocess::local_socket::GenericNamespaced;
 
