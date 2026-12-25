@@ -1,0 +1,31 @@
+name: Phase 3 lockfile bootstrap
+
+on:
+  push:
+    branches:
+      - phase-2/rust-python-boundary
+
+permissions:
+  contents: read
+
+jobs:
+  resolve-lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.85.0
+      - name: Resolve and compile workspace
+        working-directory: rust
+        run: cargo check --workspace
+      - name: Emit resolved lockfile for repository update
+        run: |
+          python - <<'PY'
+          import base64
+          from pathlib import Path
+          lockfile = Path("rust/Cargo.lock").read_bytes()
+          print("DBSARE_LOCKFILE_BASE64_BEGIN")
+          print(base64.b64encode(lockfile).decode("ascii"))
+          print("DBSARE_LOCKFILE_BASE64_END")
+          PY
