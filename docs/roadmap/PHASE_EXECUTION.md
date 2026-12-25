@@ -27,9 +27,7 @@ Exit: Owner-approved target architecture; canonical documents reconciled; reposi
 ## Phase 1 — Shared Foundation
 **Status:** Complete — validated on Windows and Linux.
 
-Implemented: Python/Rust shared IDs and correlation, observe-only configuration, redacted diagnostics, Error/Health/Audit contracts, Rust foundation, and Core lifecycle. See [Phase 1 Implementation Status](PHASE_1_IMPLEMENTATION_STATUS.md).
-
-Create reproducible build/test conventions, structured configuration, logging, IDs/correlation, schema versioning, health and error models. First inventory and reuse the existing Python foundations in `config.py`, `audit.py`, `health.py`, `service.py`, and `core.py`; do not duplicate or replace them without a parity plan.
+Implemented: reproducible Python/Rust build/test conventions, observe-only configuration, redacted diagnostics, UUIDv4 IDs/correlation, Error/Health/Audit contracts, shared fixtures, and Core/service lifecycle. Existing Python foundations were retained and extended rather than rewritten. See [Phase 1 Implementation Status](PHASE_1_IMPLEMENTATION_STATUS.md).
 
 ## Phase 2 — Rust/Python Boundary
 **Status:** Complete — Windows/Linux CI validated.
