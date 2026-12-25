@@ -1,0 +1,47 @@
+name: Rust-Python IPC integration
+
+on:
+  push:
+    branches:
+      - phase-2/rust-python-boundary
+  pull_request:
+    branches:
+      - phase-1/shared-foundation
+      - phase-2/rust-python-boundary
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ipc-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  local-ipc:
+    name: Local IPC on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.85.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build Rust IPC echo server
+        working-directory: rust
+        run: cargo build --locked --package dbsare-ipc --example ipc_echo_server
+      - name: Set integration binary path
+        shell: bash
+        run: |
+          suffix=""
+          if [ "${{ runner.os }}" = "Windows" ]; then suffix=".exe"; fi
+          echo "DBSARE_IPC_ECHO_SERVER=${GITHUB_WORKSPACE}/rust/target/debug/ipc_echo_server${suffix}" >> "${GITHUB_ENV}"
+      - name: Install Python package and test dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Run cross-language IPC integration
+        run: python -m pytest -q tests/test_ipc_integration.py
