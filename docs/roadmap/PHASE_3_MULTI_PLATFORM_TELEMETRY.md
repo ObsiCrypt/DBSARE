@@ -27,9 +27,11 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 - Dedicated `dbsare-telemetry` crate.
 - Shared cross-platform collector implementation using pinned `sysinfo 0.36.1` (MSRV 1.75; compatible with the repository's Rust 1.85.0 pin).
 - Host snapshot, bounded process snapshots, and network-interface counters.
-- One long-lived collector state; no optional multithread feature.
+- One long-lived collector state; `new_with_specifics` / `refresh_specifics` only.
+- Process refresh flags are limited to CPU and memory; command line, environment, executable path, working directory, user, and task/thread collection remain disabled by tests.
+- No optional multithread feature.
 - Limits: 512 process events and 64 interface events per snapshot; truncation is explicit.
-- No command-line, environment, user, executable-path, IP-address, or MAC-address collection.
+- No command-line, environment, user, executable-path, working-directory, task/thread, IP-address, or MAC-address collection or refresh.
 - Rust tests use the shared fixture and verify event bounds and data minimization.
 
 ### P3.3 — IPC transport and Python Evidence ingestion
