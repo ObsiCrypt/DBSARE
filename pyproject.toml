@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "dbsare"
 version = "0.1.0"
 description = "DeepBlackStone Adaptive Reasoning Engine"
+authors = [{ name = "ObsiCrypt" }]
+maintainers = [{ name = "ObsiCrypt" }]
 requires-python = ">=3.10"
 dependencies = []
 
