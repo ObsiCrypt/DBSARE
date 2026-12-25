@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = json.loads((ROOT / "schemas/v1/telemetry-event.schema.json").read_text(encoding="utf-8"))
