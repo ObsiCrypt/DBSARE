@@ -4,7 +4,7 @@
 
 # DeepBlackStone Adaptive Reasoning Engine
 
-**Linux-native AI Cyber Defense Engineer**
+**Multi-platform AI Cyber Defense Engineer — Windows + Linux**
 
 **English + العربية | Architecture • Evidence • Brain • Reasoning • Investigation • Security**
 
@@ -32,7 +32,7 @@
 
 **Product identity:** ObsiCrypt · **GitHub:** [@ObsiCrypt](https://github.com/ObsiCrypt)
 
-DBSARE is a Linux-native AI cybersecurity system designed to operate as a defensive cyber-engineer platform inside **authorized and controlled environments**.
+DBSARE is a Windows + Linux AI cybersecurity system designed to operate as a defensive cyber-engineer platform inside **authorized and controlled environments**.
 
 Its architecture is built around a complete lifecycle:
 
@@ -336,7 +336,7 @@ No public or third-party system is required for the project demonstration.
 | 12 | Integrated PFE Demonstration | **Implementation track** |
 | 13 | Future Research | **Research track** |
 
-Detailed implementation tracking lives under `docs/roadmap/`.
+The canonical execution plan is `plan.md`. The master architecture is `docs/MASTER_ARCHITECTURE.md`; phase deliverables are in `docs/roadmap/MASTER_IMPLEMENTATION_ROADMAP.md`.
 
 ---
 
@@ -471,7 +471,7 @@ DBSARE/
 
 **DBSARE — DeepBlackStone Adaptive Reasoning Engine**
 
-هو نظام دفاع سيبراني يعتمد على الذكاء الاصطناعي ويستهدف العمل بشكل **Linux-native** داخل بيئات مصرح بها ومراقبة.
+هو نظام دفاع سيبراني يعتمد على الذكاء الاصطناعي ويستهدف العمل بشكل **Windows + Linux** داخل بيئات مصرح بها ومراقبة.
 
 DBSARE ليس مجرد نموذج LLM متصل بأدوات أمن سيبراني.
 
