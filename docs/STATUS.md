@@ -43,7 +43,7 @@ The reviewed baseline contains no Rust source files and no Cargo workspace. The 
 
 ## Current implementation discipline
 
-All new implementation claims must cite repository paths and tests. Update this document and docs/roadmap/PHASE_STATUS.md when the GitHub state changes. Do not use local or WSL state to override repository evidence.
+All new implementation claims must cite repository paths and tests. Update this document and docs/roadmap/PHASE_STATUS.md when the GitHub state changes. Do not use external local state to override repository evidence.
 
 ## Canonical documents
 
