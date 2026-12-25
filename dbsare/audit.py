@@ -1,6 +1,9 @@
-"""Audit event model."""
+"""Versioned security audit event model, distinct from diagnostic logs."""
 from dataclasses import dataclass
 from datetime import datetime, timezone
+
+from .identifiers import current_correlation_id
+
 
 @dataclass(frozen=True)
 class AuditEvent:
@@ -9,7 +12,30 @@ class AuditEvent:
     target: str
     result: str
     timestamp: str
+    correlation_id: str | None = None
+    schema_version: int = 1
 
     @classmethod
     def create(cls, actor: str, event: str, target: str, result: str) -> "AuditEvent":
-        return cls(actor, event, target, result, datetime.now(timezone.utc).isoformat())
+        values = (actor, event, target, result)
+        if any(not isinstance(value, str) or not value.strip() for value in values):
+            raise ValueError("audit actor, event, target, and result are required")
+        return cls(
+            actor=actor,
+            event=event,
+            target=target,
+            result=result,
+            timestamp=datetime.now(timezone.utc).isoformat(),
+            correlation_id=current_correlation_id(),
+        )
+
+    def as_dict(self) -> dict:
+        return {
+            "actor": self.actor,
+            "event": self.event,
+            "target": self.target,
+            "result": self.result,
+            "timestamp": self.timestamp,
+            "correlation_id": self.correlation_id,
+            "schema_version": self.schema_version,
+        }
