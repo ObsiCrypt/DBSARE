@@ -5,11 +5,13 @@ on:
     branches:
       - phase-1/shared-foundation
       - phase-2/rust-python-boundary
+      - phase-3/multi-platform-telemetry
   pull_request:
     branches:
       - main
       - phase-1/shared-foundation
       - phase-2/rust-python-boundary
+      - phase-3/multi-platform-telemetry
   workflow_dispatch:
 
 concurrency:
