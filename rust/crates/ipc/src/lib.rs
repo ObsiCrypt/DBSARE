@@ -518,8 +518,7 @@ mod tests {
             inner: std::io::Cursor::new(frame),
         };
 
-        let decoded =
-            read_envelope_ack_timeout(&mut reader, Duration::from_secs(1)).unwrap();
+        let decoded = read_envelope_ack_timeout(&mut reader, Duration::from_secs(1)).unwrap();
         assert_eq!(decoded, acknowledgement);
     }
 
@@ -532,11 +531,8 @@ mod tests {
             }
         }
 
-        let error = read_envelope_ack_timeout(
-            &mut EmptyReader,
-            Duration::from_millis(5),
-        )
-        .unwrap_err();
+        let error =
+            read_envelope_ack_timeout(&mut EmptyReader, Duration::from_millis(5)).unwrap_err();
         assert!(matches!(
             error,
             IpcError::Io(ref io_error) if io_error.kind() == io::ErrorKind::TimedOut
