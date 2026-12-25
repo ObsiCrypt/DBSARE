@@ -13,7 +13,7 @@ from dbsare.identifiers import current_correlation_id, is_valid_id, new_id
 ENVELOPE_SCHEMA = "dbsare.ipc-envelope"
 SCHEMA_VERSION = 1
 MAX_FRAME_BYTES = 1024 * 1024
-MESSAGE_TYPES = {"health_request", "health_response", "shutdown_request", "shutdown_response", "telemetry_snapshot_request", "telemetry_snapshot_response", "error"}
+MESSAGE_TYPES = {"health_request", "health_response", "shutdown_request", "shutdown_response", "telemetry_snapshot_request", "telemetry_snapshot_response", "response_ack", "error"}
 
 
 class IpcProtocolError(ValueError):
@@ -373,6 +373,15 @@ class LocalIpcClient:
             raise IpcProtocolError("IPC response message_id does not match request")
         if response["correlation_id"] != envelope["correlation_id"]:
             raise IpcProtocolError("IPC response correlation_id does not match request")
+        acknowledgement = {
+            "schema": ENVELOPE_SCHEMA,
+            "schema_version": SCHEMA_VERSION,
+            "message_id": response["message_id"],
+            "correlation_id": response["correlation_id"],
+            "message_type": "response_ack",
+            "payload": {},
+        }
+        self._connection.sendall(encode_frame(acknowledgement))
         return response
 
     def close(self) -> None:
