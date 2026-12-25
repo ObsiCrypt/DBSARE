@@ -15,7 +15,7 @@ The existing Rust toolchain is pinned to 1.85.0. The telemetry dependency must r
 
 1. Add a dedicated Rust workspace crate, `dbsare-telemetry`, for read-only collection and normalized event production.
 2. Pin `sysinfo = 0.36.1` with default features disabled and only the `system` feature enabled. This release supports Windows and Linux and has an MSRV below the pinned Rust 1.85.0 toolchain.
-3. Reuse one long-lived `sysinfo::System` and `Networks` instance per collector. Use `System::new_with_specifics` and `refresh_specifics`, not `System::new_all` or `refresh_all`. Set `ProcessRefreshKind::nothing().with_cpu().with_memory().without_tasks()` and request only host memory. This avoids requesting command lines, environment variables, executable paths, working directories, users, or per-thread task data. Do not enable sysinfo's optional multithread feature.
+3. Use one long-lived `sysinfo::System` for host memory only, initialized with `System::new_with_specifics` and refreshed with `refresh_specifics`; never use `new_all` or `refresh_all`. Process enumeration is implemented separately with bounded native APIs: Linux `/proc` selects at most 512 PIDs using a bounded heap; Windows Toolhelp32 enumerates at most 512 process records. Do not enable sysinfo's optional multithread feature.
 4. Define Telemetry Event v1 in `schemas/v1/telemetry-event.schema.json`:
    - UUIDv4 event ID and optional UUIDv4 correlation ID.
    - Unix epoch milliseconds for observation time.
@@ -33,7 +33,7 @@ The existing Rust toolchain is pinned to 1.85.0. The telemetry dependency must r
 
 - Rust owns collection and platform adaptation; Python owns evidence ingestion, normalization, correlation, and investigation workflows.
 - Windows and Linux share one event schema while retaining platform-specific capability reporting.
-- `sysinfo` is an implementation dependency for host/process snapshots, not a public DBSARE contract. Network counters remain behind a separate platform adapter. Either implementation can be replaced after parity tests.
+- `sysinfo` is an implementation dependency for host-memory snapshots, not a public DBSARE contract. Process and network collection remain behind separate platform adapters. Each implementation can be replaced after parity tests.
 - The first Phase 3 slice does not complete Phase 3. Service discovery, capability reporting, scheduling, lifecycle integration, and full acceptance tests remain required.
 
 ## References
