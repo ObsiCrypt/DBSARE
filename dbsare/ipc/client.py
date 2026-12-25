@@ -8,17 +8,35 @@ import stat
 import struct
 from typing import Any
 
-from dbsare.identifiers import is_valid_id
+from dbsare.identifiers import current_correlation_id, is_valid_id, new_id
 
 ENVELOPE_SCHEMA = "dbsare.ipc-envelope"
 SCHEMA_VERSION = 1
 MAX_FRAME_BYTES = 1024 * 1024
-MESSAGE_TYPES = {"health_request", "health_response", "error"}
+MESSAGE_TYPES = {"health_request", "health_response", "shutdown_request", "shutdown_response", "error"}
 
 
 class IpcProtocolError(ValueError):
     """Raised when an IPC frame or envelope violates the protocol."""
 
+
+def create_envelope(
+    message_type: str,
+    payload: dict[str, Any],
+    correlation_id: str | None = None,
+) -> dict[str, Any]:
+    if correlation_id is None:
+        correlation_id = current_correlation_id()
+    envelope = {
+        "schema": ENVELOPE_SCHEMA,
+        "schema_version": SCHEMA_VERSION,
+        "message_id": new_id(),
+        "correlation_id": correlation_id,
+        "message_type": message_type,
+        "payload": payload,
+    }
+    validate_envelope(envelope)
+    return envelope
 
 def validate_envelope(envelope: dict[str, Any]) -> None:
     if not isinstance(envelope, dict):
