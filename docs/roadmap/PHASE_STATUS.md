@@ -6,7 +6,7 @@
 |---:|---|---|---|
 | 0 | Architecture consolidation | **Complete — approved baseline and repository alignment closed** | Canonical architecture, accepted ADRs, contracts, plan, status and roadmap are reconciled. Alignment remediation is committed. Latest branch-head CI passed on Ubuntu/Windows with Python 3.10–3.12. SVG source updates are committed; rendered visual QA remains a follow-up. |
 | 1 | Shared foundation | **Complete — Phase 1 acceptance validated** | Python foundation, Core lifecycle integration, structured diagnostic redaction, validated configuration, JSON Schema Error/Health/Audit contracts, and Rust Error/Audit serializers with shared fixtures are implemented. Code commit `d031385b0cffa23cc0683a02f08c450e21274eaa` passed the full Python 3.10/3.11/3.12 × Ubuntu/Windows matrix in Push and Pull Request workflows and the pinned Rust 1.85.0 formatting/Clippy/test matrix on Ubuntu and Windows in both workflows. Exact run IDs are recorded in `PHASE_1_IMPLEMENTATION_STATUS.md`. |
-| 2 | Rust/Python boundary | **In progress — ADR-014 accepted** | Dedicated branch `phase-2/rust-python-boundary`; local UDS/named-pipe transport selected. Listener/client adapters, OS peer controls, bounded JSON framing, and cross-platform negative tests are being implemented. No privileged actions. |
+| 2 | Rust/Python boundary | **Complete — implementation and cross-platform CI validated** | Rust-owned Linux UDS/Windows named-pipe listener, Python clients, OS peer controls, v1 framing/envelopes, bounded I/O, one-in-flight backpressure, TTL idempotency, Core-managed process lifecycle, health and graceful shutdown. Latest branch head `db901227a9ea7ad8cd5e1eb34dc5d7b6545e71a9`; Python, Rust and IPC workflows passed on Windows/Linux. Residual hardening is documented in the Phase 2 plan. |
 | 3 | Multi-platform telemetry | Not started / limited research foundation | No verified Windows and Linux native collector pair emitting the approved shared contract. |
 | 4 | Evidence and environment | Partial Python foundation | Evidence, normalization, Brain, storage and correlation modules exist; integrity and correlation fixes are being introduced and require tests. |
 | 5 | Security authority and execution | Partial policy foundation; final authority not implemented | Python policy boundary exists. Rust enforcement broker, approval service, bounded execution and independent verification remain unimplemented. |
@@ -18,6 +18,16 @@
 | 11 | Dashboard and interfaces | Partial placeholders | CLI, static web page, GUI boundary and voice contract exist; integrated production interfaces are not implemented. |
 | 12 | Controlled cyber lab | Synthetic foundation only | Sample fixtures and demo exist; isolated multi-system lab and repeatable end-to-end validation are not complete. |
 | 13 | PFE demonstration and hardening | Not started | Performance, security, reliability and PFE evaluation evidence are not complete. |
+
+## Phase 2 completion evidence
+
+- Implementation branch: `phase-2/rust-python-boundary`.
+- Latest validated implementation commit: `db901227a9ea7ad8cd5e1eb34dc5d7b6545e71a9`.
+- Python Push [51837830114](https://github.com/ObsiCrypt/DBSARE/actions/runs/51837830114) and Pull Request [51840515538](https://github.com/ObsiCrypt/DBSARE/actions/runs/51840515538): success.
+- Rust Push [51837830106](https://github.com/ObsiCrypt/DBSARE/actions/runs/51837830106) and Pull Request [51840515503](https://github.com/ObsiCrypt/DBSARE/actions/runs/51840515503): Windows and Ubuntu formatting, Clippy, and tests passed.
+- Rust–Python IPC Push [51837830135](https://github.com/ObsiCrypt/DBSARE/actions/runs/51837830135): Windows and Ubuntu integration passed.
+- Scope: local observe-only health/status and shutdown lifecycle messages; no telemetry or privileged OS operations.
+- Residual hardening: separate cross-account Windows DACL denial test, process-instance authentication, future multi-version negotiation, and load/latency benchmarks.
 
 ## Status semantics
 
@@ -37,4 +47,4 @@ Update this file only when repository evidence changes. Do not infer phase compl
 - Scope limitation: CI validates the Python test suite only. It does not establish Rust, native telemetry, privileged execution, or production integration readiness.
 - Visual QA limitation: SVG sources were committed, but browser-rendered appearance has not been independently checked.
 
-Phase 1 implementation is underway on `phase-1/shared-foundation`. Do not mark it complete until the full acceptance checklist, including Rust/Windows/Linux and cross-language validation, is satisfied.
+Phase 1 is complete and validated. Phase 2 is complete for the observe-only local IPC scope. Phase 3 is the next implementation phase; it must begin with a Windows/Linux telemetry contract and collector threat model.
