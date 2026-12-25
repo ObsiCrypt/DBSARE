@@ -7,7 +7,8 @@ from typing import Any
 
 MAX_PROCESS_EVENTS = 512
 MAX_NETWORK_INTERFACES = 64
-MAX_BATCH_EVENTS = 1 + MAX_PROCESS_EVENTS + MAX_NETWORK_INTERFACES
+MAX_SERVICE_EVENTS = 256
+MAX_BATCH_EVENTS = 1 + MAX_PROCESS_EVENTS + MAX_NETWORK_INTERFACES + MAX_SERVICE_EVENTS
 
 _EVENT_FIELDS = {
     "schema",
@@ -55,8 +56,12 @@ def _number(value: Any, field: str, *, nullable: bool = False) -> None:
         return
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise TelemetryValidationError(f"{field} must be a finite non-negative number")
-    if not math.isfinite(value) or value < 0:
-        raise TelemetryValidationError(f"{field} must be a finite non-negative number")
+    try:
+        finite = math.isfinite(value)
+    except (OverflowError, TypeError):
+        finite = False
+    if not finite or value < 0 or value > 100000:
+        raise TelemetryValidationError(f"{field} must be a finite non-negative number within bounds")
 
 
 def validate_telemetry_event(
@@ -167,7 +172,7 @@ def validate_telemetry_batch(
         raise TelemetryValidationError("telemetry batch event count is outside its bounds")
 
     ids: set[str] = set()
-    host_count = process_count = network_count = 0
+    host_count = process_count = network_count = service_count = 0
     for event in events:
         validate_telemetry_event(
             event,
@@ -181,7 +186,13 @@ def validate_telemetry_batch(
         host_count += event["event_type"] == "host.snapshot"
         process_count += event["event_type"] == "process.snapshot"
         network_count += event["event_type"] == "network_interface.snapshot"
+        service_count += event["event_type"] == "service.snapshot"
 
-    if host_count != 1 or process_count > MAX_PROCESS_EVENTS or network_count > MAX_NETWORK_INTERFACES:
+    if (
+        host_count != 1
+        or process_count > MAX_PROCESS_EVENTS
+        or network_count > MAX_NETWORK_INTERFACES
+        or service_count > MAX_SERVICE_EVENTS
+    ):
         raise TelemetryValidationError("telemetry batch violates per-type event limits")
     return events
