@@ -23,7 +23,6 @@ impl ErrorCode {
             Self::PolicyDenied => "policy_denied",
         }
     }
-
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -217,9 +216,7 @@ pub fn is_rfc3339_timestamp(value: &str) -> bool {
         && bytes[bytes.len() - 5..bytes.len() - 3]
             .iter()
             .all(u8::is_ascii_digit)
-        && bytes[bytes.len() - 2..]
-            .iter()
-            .all(u8::is_ascii_digit)
+        && bytes[bytes.len() - 2..].iter().all(u8::is_ascii_digit)
     {
         let offset_hour = two_digits(&bytes[bytes.len() - 5..bytes.len() - 3]);
         let offset_minute = two_digits(&bytes[bytes.len() - 2..]);
@@ -324,18 +321,13 @@ mod tests {
         )
         .is_err());
     }
-    
+
     #[test]
     fn audit_rejects_invalid_timestamp() {
-        assert!(AuditEvent::new(
-            "core",
-            "event",
-            "target",
-            "ok",
-            "not-a-timestamp",
-            None,
-        )
-        .is_err());
+        assert!(
+            AuditEvent::new("core", "event", "target", "ok", "not-a-timestamp", None,)
+                .is_err()
+        );
     }
 
 }
