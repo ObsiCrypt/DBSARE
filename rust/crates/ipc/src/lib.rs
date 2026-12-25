@@ -436,6 +436,10 @@ mod tests {
             serde_json::to_string(&MessageType::TelemetrySnapshotResponse).unwrap(),
             "\"telemetry_snapshot_response\""
         );
+        assert_eq!(
+            serde_json::to_string(&MessageType::ResponseAck).unwrap(),
+            "\"response_ack\""
+        );
     }
 
     #[test]
