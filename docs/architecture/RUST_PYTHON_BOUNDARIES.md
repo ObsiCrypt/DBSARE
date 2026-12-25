@@ -1,6 +1,6 @@
 # Rust / Python Responsibility Boundaries
 
-**Status:** Proposed  
+**Status:** Approved target architecture; implementation planned  
 **Parent:** ../MASTER_ARCHITECTURE.md
 
 ## 1. Decision principle
