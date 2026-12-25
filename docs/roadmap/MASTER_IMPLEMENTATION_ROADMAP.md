@@ -1,12 +1,14 @@
 # Master Implementation Roadmap
 
-**Status:** Proposed execution sequence  
+**Status:** Approved execution sequence  
 **Source of truth:** ../../plan.md
+
+This roadmap mirrors the approved Phase 0–13 sequence in the root plan.md. The root plan remains authoritative if any discrepancy is found.
 
 ## Phase 0 — Architecture consolidation
 Deliver: Master Architecture, plan, ADR register, language boundaries, platform architecture, organization, model architecture, security model, dashboard requirements, testing strategy. Reconcile legacy documents and status claims.
 
-Exit: Owner-approved architecture and no unresolved contradiction in canonical docs.
+Exit: Owner-approved architecture and canonical documentation aligned. Any remaining implementation-level gaps are tracked as remediation or phase work, not misreported as completed implementation.
 
 ## Phase 1 — Shared foundation
 Deliver: package/build conventions, structured config, logging, IDs/correlation, schema versioning, health model, error taxonomy, test conventions.
