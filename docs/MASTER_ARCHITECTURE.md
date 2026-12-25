@@ -1,6 +1,6 @@
 # DBSARE Master Architecture
 
-**Status:** Proposed target architecture — pending Owner approval  
+**Status:** Approved target architecture — Owner approval recorded 2026-12-25  
 **Authority:** Master architectural reference for the DBSARE repository  
 **Execution plan:** ../plan.md  
 **Project:** DeepBlackStone Adaptive Reasoning Engine
@@ -19,7 +19,7 @@ GitHub repository ObsiCrypt/DBSARE is the sole source of truth for project state
 
 The reviewed repository baseline contains a Python foundation and documentation for Core, Brain, Memory, Evidence, Reasoning, Correlation, Investigation, Policy, Audit, LLM abstraction, collectors, CLI, GUI boundary, voice contract, and controlled-lab foundations. These are foundations, not automatically production-complete systems. Rust implementation is not present in the reviewed baseline.
 
-This document defines a proposed target. It must not be described as implemented until code and tests exist in this repository.
+This document defines the Owner-approved target architecture. Approval establishes the design baseline; it does not mean the architecture has been implemented. Implementation and validation claims require code and reproducible tests in this repository.
 
 ## 3. System context
 
