@@ -11,10 +11,10 @@ _SENSITIVE = re.compile(
     re.I,
 )
 _SECRET_ASSIGNMENT = re.compile(
-    r"(?i)\\b(password|passwd|secret|token|api[_-]?key|authorization|cookie|credential)"
-    r"(\\s*[:=]\\s*)(?:Bearer\\s+[A-Za-z0-9._~+/-]+=*|\\"[^\\"]*\\"|'[^']*'|[^\\s,;]+)"
+    r'(?i)\b(password|passwd|secret|token|api[_-]?key|authorization|cookie|credential)'
+    r'(\s*[:=]\s*)(?:Bearer\s+[A-Za-z0-9._~+/-]+=*|"[^"]*"|[^\s,;]+)'
 )
-_BEARER = re.compile(r"(?i)\\bBearer\\s+[A-Za-z0-9._~+/-]+=*")
+_BEARER = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]+=*")
 
 
 def _safe(value, key=""):
@@ -32,7 +32,7 @@ def _safe(value, key=""):
 
 
 def _safe_message(value: str) -> str:
-    message = _SECRET_ASSIGNMENT.sub(r"\\1\\2[REDACTED]", value)
+    message = _SECRET_ASSIGNMENT.sub(r"\1\2[REDACTED]", value)
     message = _BEARER.sub("Bearer [REDACTED]", message)
     return message[:2048]
 
