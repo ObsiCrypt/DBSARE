@@ -11,7 +11,7 @@
 [![Owner](https://img.shields.io/badge/Owner-ObsiCrypt-111827)](https://github.com/ObsiCrypt)
 [![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux-2563eb)](#platforms-and-runtime)
 [![Architecture](https://img.shields.io/badge/Architecture-Rust%20%2B%20Python-7c3aed)](#rust--python-architecture)
-[![Status](https://img.shields.io/badge/Status-Architecture%20Approved-f59e0b)](docs/STATUS.md)
+[![Status](https://img.shields.io/badge/Status-Phase%201%20In%20Progress-f59e0b)](docs/STATUS.md)
 
 **English · العربية**
 
@@ -105,7 +105,7 @@ DBSARE uses a deliberate hybrid architecture. It is not a blanket rewrite and do
 3. Python may prepare requests, but cannot bypass the Rust enforcement boundary for privileged operations.
 4. Rust is adopted where native integration, measured performance, resource control, or security isolation justifies it.
 5. Existing Python foundations remain until replacement components pass parity, contract, security, and performance tests.
-6. Rust components are a target architecture—not a claim that Rust code already exists in the current repository.
+6. A minimal Rust foundation workspace now exists under `rust/`; it currently defines shared error primitives only and is not the enforcement broker, telemetry runtime, or IPC implementation.
 
 See [Rust/Python Boundaries](docs/architecture/RUST_PYTHON_BOUNDARIES.md) and [Cross-Language Contracts](docs/architecture/CROSS_LANGUAGE_CONTRACTS.md).
 
@@ -438,7 +438,7 @@ Verification والتحقق
 **المعمارية والـPlan معتمدان، أما التنفيذ فما زال تدريجيًا.**
 
 - توجد Python Foundation داخل المستودع.
-- لا يوجد Rust Workspace في النسخة التي تمت مراجعتها.
+- تمت إضافة Rust Workspace أولي داخل `rust/`، ويحتوي حاليًا على Error Contract primitives فقط؛ لا يمثل بعد Telemetry أو IPC أو Enforcement Broker.
 - Windows Native Telemetry غير موجود في الأساس الحالي.
 - Linux Telemetry ما زال محدودًا.
 - Brain وMemory وEvidence وReasoning وInvestigation لها أساسات Python تحتاج إلى تطوير واختبارات.
