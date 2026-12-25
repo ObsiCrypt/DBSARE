@@ -1,7 +1,7 @@
 # Phase 3 — Multi-Platform Telemetry
 
 **Status:** In progress — Telemetry Event v1 contract accepted; first Rust collector slice under implementation.  
-**Branch:** `phase-2/rust-python-boundary` (continues from the validated Phase 2 baseline)  
+**Branch:** `phase-3/multi-platform-telemetry` (based on the validated Phase 2 baseline)  
 **Authority:** `plan.md` and ADR-015.
 
 ## Goal
@@ -37,13 +37,12 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 
 ### P3.3 — IPC transport and Python Evidence ingestion
 
-**Status: Pending.**
+**Status: Implemented; cross-platform CI validation pending.**
 
-- Add typed telemetry snapshot request/response messages to the existing local IPC envelope.
-- Keep Rust as the collection owner and Python as the Evidence/Brain/Memory workflow owner.
-- Preserve the request correlation ID on every emitted event.
-- Validate every event against the v1 contract before Evidence ingestion.
-- Keep the operation read-only and bounded by the Phase 2 1 MiB frame limit.
+- Added typed telemetry snapshot request/response messages to the existing local IPC envelope.
+- Rust remains the collection owner; Python Core validates each event and ingests it into Evidence.
+- The request correlation ID is preserved on every emitted event and checked by Python.
+- The operation remains read-only and bounded by the Phase 2 1 MiB frame limit and the 4 MiB idempotency cache budget.
 
 ### P3.4 — Service discovery
 
