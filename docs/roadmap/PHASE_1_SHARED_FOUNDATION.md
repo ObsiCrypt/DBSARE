@@ -1,12 +1,12 @@
 # Phase 1 — Shared Foundation Preparation
 
-**Status:** Preparation approved; implementation not started.  
+**Status:** In progress — Owner authorized implementation on 2026-12-25.  
 **Authority:** `../../plan.md` and `../MASTER_ARCHITECTURE.md`  
 **Target platforms:** Windows and Linux  
 **Language allocation:** Rust infrastructure + Python application foundation  
 **Branch:** `phase-1/shared-foundation`
 
-This document defines the proposed Phase 1 work breakdown. It is a preparation artifact, not evidence that any Phase 1 component has been implemented. The root `plan.md` remains the execution authority.
+This document defines Phase 1 scope and acceptance criteria. Implementation evidence is tracked in `PHASE_1_IMPLEMENTATION_STATUS.md`; the root `plan.md` remains the execution authority.
 
 ## 1. Objective
 
@@ -192,7 +192,7 @@ A green CI run is necessary but not sufficient: acceptance also requires contrac
 - Rewriting stable Python modules in Rust.
 - Enabling modifying OS actions.
 
-## 7. Open decisions to resolve before implementation
+## 7. Decisions resolved by ADR-013
 
 1. Rust workspace placement and minimum supported Rust toolchain.
 2. Identifier format and generation strategy.
