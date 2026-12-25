@@ -236,7 +236,6 @@ impl TelemetryCollector {
     }
 }
 
-
 #[derive(Debug, Clone)]
 struct ProcessSnapshot {
     pid: u32,
@@ -259,7 +258,11 @@ fn platform_process_snapshots() -> Result<(Vec<ProcessSnapshot>, bool), Telemetr
         if !entry.file_type().map(|kind| kind.is_dir()).unwrap_or(false) {
             continue;
         }
-        let Some(pid) = entry.file_name().to_str().and_then(|name| name.parse::<u32>().ok()) else {
+        let Some(pid) = entry
+            .file_name()
+            .to_str()
+            .and_then(|name| name.parse::<u32>().ok())
+        else {
             continue;
         };
         total_seen = total_seen.saturating_add(1);
@@ -293,7 +296,10 @@ fn platform_process_snapshots() -> Result<(Vec<ProcessSnapshot>, bool), Telemetr
             } else if let Some(value) = line.strip_prefix("State:") {
                 status = value.trim().chars().take(64).collect();
             } else if let Some(value) = line.strip_prefix("VmRSS:") {
-                let kib = value.split_whitespace().next().and_then(|raw| raw.parse::<u64>().ok());
+                let kib = value
+                    .split_whitespace()
+                    .next()
+                    .and_then(|raw| raw.parse::<u64>().ok());
                 memory_bytes = kib.map(|amount| amount.saturating_mul(1024));
             }
         }
@@ -331,14 +337,8 @@ struct ProcessEntry32W {
 #[link(name = "kernel32")]
 extern "system" {
     fn CreateToolhelp32Snapshot(flags: u32, process_id: u32) -> *mut std::ffi::c_void;
-    fn Process32FirstW(
-        snapshot: *mut std::ffi::c_void,
-        entry: *mut ProcessEntry32W,
-    ) -> i32;
-    fn Process32NextW(
-        snapshot: *mut std::ffi::c_void,
-        entry: *mut ProcessEntry32W,
-    ) -> i32;
+    fn Process32FirstW(snapshot: *mut std::ffi::c_void, entry: *mut ProcessEntry32W) -> i32;
+    fn Process32NextW(snapshot: *mut std::ffi::c_void, entry: *mut ProcessEntry32W) -> i32;
     fn CloseHandle(handle: *mut std::ffi::c_void) -> i32;
 }
 
@@ -766,7 +766,6 @@ mod tests {
         assert_eq!(counter_delta(u32::MAX as u64 - 2, 3, 32), 6);
     }
 
-
     #[test]
     fn shared_host_fixture_deserializes_and_validates() {
         let fixture = include_str!("../../../../tests/fixtures/contracts/telemetry_host_v1.json");
@@ -777,12 +776,10 @@ mod tests {
 
     #[test]
     fn shared_process_and_network_fixtures_deserialize_and_validate() {
-        let process = include_str!(
-            "../../../../tests/fixtures/contracts/telemetry_process_v1.json"
-        );
-        let network = include_str!(
-            "../../../../tests/fixtures/contracts/telemetry_network_v1.json"
-        );
+        let process =
+            include_str!("../../../../tests/fixtures/contracts/telemetry_process_v1.json");
+        let network =
+            include_str!("../../../../tests/fixtures/contracts/telemetry_network_v1.json");
         let process_event: TelemetryEvent = serde_json::from_str(process).unwrap();
         let network_event: TelemetryEvent = serde_json::from_str(network).unwrap();
         process_event.validate().unwrap();
