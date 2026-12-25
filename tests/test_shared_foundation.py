@@ -49,6 +49,12 @@ def test_log_redaction():
     assert json.loads(output)["fields"]["api_token"] == "[REDACTED]"
     assert "must-not-leak" not in output
 
+    record.msg = "authorization=Bearer abc123 password=hunter2 api_key=secret-value"
+    message_output = JSONFormatter().format(record)
+    assert "abc123" not in message_output
+    assert "hunter2" not in message_output
+    assert "secret-value" not in message_output
+
 
 def test_error_envelope_matches_shared_fixture():
     from pathlib import Path
