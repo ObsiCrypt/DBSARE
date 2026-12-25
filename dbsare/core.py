@@ -39,16 +39,22 @@ class DBSARECore:
         self.policy = PolicyEngine()
         self.audit: list[AuditEvent] = []
         self.service = DBSAREService()
+        self._owns_store = owns_store
+        self._closed = False
         if owns_store and store is not None:
             self.service.add_hook(lambda: None, store.close)
 
     def start(self) -> None:
         """Start Core-managed lifecycle hooks; repeated starts are idempotent."""
+        if self._closed:
+            raise RuntimeError("Core cannot restart after closing an owned store")
         self.service.start()
 
     def stop(self) -> None:
         """Stop Core-managed resources; externally owned stores remain open."""
         self.service.stop()
+        if self._owns_store and self.service.state.lifecycle.value == "stopped":
+            self._closed = True
 
     def ingest_evidence(self, source: str, kind: str, payload: dict) -> Evidence:
         with correlation_scope(current_correlation_id()):
@@ -84,7 +90,7 @@ class DBSARECore:
 
     def status(self) -> str:
         return (
-            "DBSARE core online; "
+            DBSARE core initialized; 
             f"lifecycle={self.service.state.lifecycle.value}; "
             f"mode={self.config.mode}; "
             f"brain={len(self.brain.entities)}; "

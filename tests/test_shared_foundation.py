@@ -233,6 +233,8 @@ def test_core_lifecycle_and_store_ownership():
     owned_core.start()
     owned_core.stop()
     assert owned_store.closed == 1
+    with pytest.raises(RuntimeError):
+        owned_core.start()
 
     with pytest.raises(ValueError):
         DBSARECore(owns_store=True)
