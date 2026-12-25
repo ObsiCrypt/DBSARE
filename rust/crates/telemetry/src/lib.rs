@@ -776,6 +776,22 @@ mod tests {
     }
 
     #[test]
+    fn shared_process_and_network_fixtures_deserialize_and_validate() {
+        let process = include_str!(
+            "../../../../tests/fixtures/contracts/telemetry_process_v1.json"
+        );
+        let network = include_str!(
+            "../../../../tests/fixtures/contracts/telemetry_network_v1.json"
+        );
+        let process_event: TelemetryEvent = serde_json::from_str(process).unwrap();
+        let network_event: TelemetryEvent = serde_json::from_str(network).unwrap();
+        process_event.validate().unwrap();
+        network_event.validate().unwrap();
+        assert_eq!(process_event.event_type, "process.snapshot");
+        assert_eq!(network_event.event_type, "network_interface.snapshot");
+    }
+
+    #[test]
     fn collector_emits_bounded_host_process_and_network_events() {
         let mut collector = TelemetryCollector::new();
         let batch = collector.collect(None).unwrap();
