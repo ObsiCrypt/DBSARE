@@ -186,9 +186,10 @@ impl IdempotencyCache {
 
         self.purge_expired();
         let fingerprint = serde_json::to_vec(request).map_err(IpcError::InvalidJson)?;
-        let entry_size = serde_json::to_vec(response)
+        let response_size = serde_json::to_vec(response)
             .map_err(IpcError::InvalidJson)?
             .len();
+        let entry_size = fingerprint.len().saturating_add(response_size);
         if entry_size > MAX_IDEMPOTENCY_CACHE_BYTES {
             return Err(IpcError::IdempotencyEntryTooLarge);
         }
