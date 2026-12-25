@@ -75,19 +75,14 @@ def test_modifying_action_denied_by_default():
     assert policy.authorize(ActionRequest("observe", "local", modifying=False))
 
 
-def test_modifying_action_requires_permission_scope_and_approval():
+def test_modifying_action_remains_denied_until_trusted_verifier_exists():
     policy = PolicyEngine()
-    request = ActionRequest(
+    claimed_approval = ActionRequest(
         "isolate", "host-1", modifying=True, actor="owner",
         permissions=("isolate",), resource_scope="host:host-1",
+        approval_id="unverified-claim",
     )
-    assert not policy.authorize(request)
-    approved = ActionRequest(
-        "isolate", "host-1", modifying=True, actor="owner",
-        permissions=("isolate",), resource_scope="host:host-1",
-        approval_id="approval-123",
-    )
-    assert policy.authorize(approved)
+    assert not policy.authorize(claimed_approval)
 
 
 def test_memory_sqlite_round_trip(tmp_path):
