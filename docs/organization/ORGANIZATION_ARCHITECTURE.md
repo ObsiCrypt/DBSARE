@@ -1,6 +1,6 @@
 # Organization Architecture
 
-**Status:** Proposed  
+**Status:** Approved target architecture; implementation planned  
 **Parent:** ../MASTER_ARCHITECTURE.md
 
 ## 1. Authority hierarchy
@@ -30,24 +30,11 @@ The policy authority validates grants. Markdown instructions and model output ca
 
 ## 4. Task handling
 
-When directly assigned a task, an employee may:
-1. Execute within role, capabilities, and current grants.
-2. Ask the Owner for clarification.
-3. Request assistance from another employee.
-4. Consult CEO for coordination.
-5. Escalate for approval.
-6. Refuse or report inability when outside scope or capability.
-
-Delegation preserves parent task ID, actor identity, provenance, deadlines, and permission boundaries. A delegated agent receives only the minimum task context and authority needed.
+When directly assigned a task, an employee may execute within role and grants, ask the Owner for clarification, request assistance, consult CEO for coordination, escalate for approval, or refuse work outside scope. Delegation preserves parent task ID, actor identity, provenance, deadlines, and permission boundaries.
 
 ## 5. CEO responsibilities
 
-- Intake and clarify Owner goals.
-- Decompose tasks and coordinate work.
-- Select suitable employees or model groups.
-- Track task status and reconcile results.
-- Escalate conflicts, uncertainty, and approval needs.
-- Propose new employee roles when a capability gap exists.
+CEO intakes and clarifies Owner goals, decomposes tasks, coordinates work, selects suitable employees or model groups, tracks task status, reconciles results, and escalates uncertainty or approval needs.
 
 Creating a new employee or granting sensitive permissions requires Owner authorization. CEO may draft a proposal but cannot silently create authority.
 
@@ -57,7 +44,7 @@ Agent conversations, memory, and task details are scoped. CEO does not automatic
 
 ## 7. Operating modes
 
-- Single-Model: CEO model handles all supported work. Do not fabricate multiple independent model instances. Task profiles can specialize workflows without claiming separate models.
+- Single-Model: CEO model handles all supported work. Do not fabricate multiple independent model instances.
 - Multi-Model: active employee agents may use dedicated or shared models.
 - Hybrid: CEO coordinates and selected specialists execute subtasks.
 
