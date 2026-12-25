@@ -15,7 +15,7 @@ The system observes environments, preserves evidence, models entities and relati
 
 - GitHub repository ObsiCrypt/DBSARE is the sole project source of truth.
 - Repository files, code, tests, and documented decisions define current project state.
-- Do not wait for or infer state from WSL, another local copy, an external folder, or an untracked research project.
+- Do not use external local state or untracked research projects as implementation evidence.
 - A component is Implemented only when implementation exists in this repository. File/interface presence does not mean production completeness.
 - A component is Validated only when relevant reproducible checks have passed and evidence is recorded.
 - This file is the execution source of truth. docs/MASTER_ARCHITECTURE.md is the architectural source of truth.
@@ -111,7 +111,7 @@ A model can serve multiple agents. Agent identity, job, permissions, memory scop
 ## 9. Immediate next actions
 
 1. Owner reviews and approves the proposed target architecture.
-2. Reconcile legacy Linux-only and WSL-specific documentation with the GitHub-only source-of-truth rule.
+2. Reconcile legacy Linux-only documentation with the Windows + Linux target.
 3. Finalize ADRs for Rust/Python boundaries, cross-platform contracts, and policy enforcement.
 4. Define initial schemas and contract tests.
 5. Select one narrow vertical slice: read-only host telemetry on Linux and Windows, normalized into the existing evidence pipeline.
