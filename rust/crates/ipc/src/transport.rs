@@ -3,12 +3,7 @@
 use std::io;
 use std::time::Duration;
 
-use interprocess::local_socket::{
-    prelude::*,
-    GenericFilePath,
-    GenericNamespaced,
-    ListenerOptions,
-};
+use interprocess::local_socket::{prelude::*, GenericFilePath, GenericNamespaced, ListenerOptions};
 
 #[cfg(unix)]
 use interprocess::os::unix::local_socket::ListenerOptionsExt as _;
@@ -138,7 +133,8 @@ mod tests {
     fn unix_listener_rejects_permissive_parent_directory() {
         use std::os::unix::fs::PermissionsExt;
 
-        let root = std::env::temp_dir().join(format!("dbsare-ipc-permissive-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("dbsare-ipc-permissive-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir(&root).unwrap();
         std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o755)).unwrap();
