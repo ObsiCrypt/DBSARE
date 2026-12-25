@@ -29,6 +29,7 @@ class RustRuntimeSupervisor:
         self.shutdown_timeout = shutdown_timeout
         self.process: subprocess.Popen[str] | None = None
         self.address: str | None = None
+        self._request_gate = threading.Lock()
 
     @property
     def is_running(self) -> bool:
@@ -128,13 +129,18 @@ class RustRuntimeSupervisor:
         process = self.process
         if process is None or process.poll() is not None or self.address is None:
             raise RuntimeError("Rust runtime is not running")
-        envelope = create_envelope(message_type, payload or {})
-        with LocalIpcClient(
-            self.address,
-            timeout=self.request_timeout,
-            expected_peer_pid=process.pid,
-        ) as client:
-            return client.request(envelope)
+        if not self._request_gate.acquire(blocking=False):
+            raise TimeoutError("Rust runtime request capacity is full")
+        try:
+            envelope = create_envelope(message_type, payload or {})
+            with LocalIpcClient(
+                self.address,
+                timeout=self.request_timeout,
+                expected_peer_pid=process.pid,
+            ) as client:
+                return client.request(envelope)
+        finally:
+            self._request_gate.release()
 
     def health(self) -> dict:
         return self.request("health_request", {"request": "status"})
