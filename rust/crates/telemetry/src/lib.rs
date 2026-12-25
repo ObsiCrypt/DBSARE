@@ -178,7 +178,7 @@ impl TelemetryCollector {
         interfaces.sort_by(|left, right| left.0.cmp(right.0));
         let network_truncated = interfaces.len() > MAX_NETWORK_INTERFACES;
         for (name, data) in interfaces.into_iter().take(MAX_NETWORK_INTERFACES) {
-            let interface_name: String = name.to_string_lossy().chars().take(128).collect();
+            let interface_name: String = name.chars().take(128).collect();
             let payload = json!({
                 "interface_name": interface_name,
                 "bytes_received_total": data.total_received(),
