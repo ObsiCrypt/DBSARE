@@ -20,8 +20,9 @@ pub const TELEMETRY_SCHEMA: &str = "dbsare.telemetry-event";
 pub const TELEMETRY_SCHEMA_VERSION: u32 = 1;
 pub const COLLECTOR_NAME: &str = "dbsare.telemetry";
 pub const COLLECTOR_VERSION: &str = "0.1.0";
-pub const MAX_PROCESS_EVENTS: usize = 512;
-pub const MAX_NETWORK_INTERFACES: usize = 64;
+pub const MAX_PROCESS_EVENTS: usize = 128;
+pub const MAX_NETWORK_INTERFACES: usize = 32;
+pub const MAX_TELEMETRY_BATCH_BYTES: usize = 48 * 1024;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct TelemetryEvent {
@@ -119,6 +120,7 @@ pub enum TelemetryError {
     InvalidEvent(String),
     RandomSource(String),
     Collection(String),
+    Serialization(String),
 }
 
 impl std::fmt::Display for TelemetryError {
@@ -131,6 +133,9 @@ impl std::fmt::Display for TelemetryError {
             }
             Self::Collection(message) => {
                 write!(formatter, "telemetry collection failed: {message}")
+            }
+            Self::Serialization(message) => {
+                write!(formatter, "telemetry serialization failed: {message}")
             }
         }
     }
@@ -229,11 +234,38 @@ impl TelemetryCollector {
             event.validate()?;
         }
 
-        Ok(TelemetryBatch {
+        let mut batch = TelemetryBatch {
             observed_at_unix_ms: observed_at,
             events,
             truncated: process_truncated || network_truncated,
-        })
+        };
+        loop {
+            let serialized_size = serde_json::to_vec(&batch)
+                .map_err(|error| TelemetryError::Serialization(error.to_string()))?
+                .len();
+            if serialized_size <= MAX_TELEMETRY_BATCH_BYTES {
+                break;
+            }
+            let removable = batch
+                .events
+                .iter()
+                .rposition(|event| event.event_type == "network_interface.snapshot")
+                .or_else(|| {
+                    batch
+                        .events
+                        .iter()
+                        .rposition(|event| event.event_type == "process.snapshot")
+                });
+            if let Some(index) = removable {
+                batch.events.remove(index);
+                batch.truncated = true;
+            } else {
+                return Err(TelemetryError::Serialization(
+                    "host telemetry event exceeds the batch byte budget".to_owned(),
+                ));
+            }
+        }
+        Ok(batch)
     }
 }
 
@@ -284,7 +316,7 @@ fn platform_process_snapshots() -> Result<(Vec<ProcessSnapshot>, bool), Telemetr
             .unwrap_or_default()
             .trim()
             .chars()
-            .take(256)
+            .take(128)
             .collect();
         let status_text = std::fs::read_to_string(process_dir.join("status")).unwrap_or_default();
         let mut parent_pid = None;
@@ -390,7 +422,7 @@ fn platform_process_snapshots() -> Result<(Vec<ProcessSnapshot>, bool), Telemetr
             .unwrap_or(entry.executable_name.len());
         let name: String = String::from_utf16_lossy(&entry.executable_name[..name_end])
             .chars()
-            .take(256)
+            .take(128)
             .collect();
         processes.push(ProcessSnapshot {
             pid: entry.process_id,
@@ -542,7 +574,7 @@ fn platform_network_samples() -> Result<Vec<NetworkSample>, TelemetryError> {
             continue;
         }
         samples.push(NetworkSample {
-            name: name.chars().take(128).collect(),
+            name: name.chars().take(64).collect(),
             received: values[0],
             transmitted: values[8],
             counter_bits: 64,
