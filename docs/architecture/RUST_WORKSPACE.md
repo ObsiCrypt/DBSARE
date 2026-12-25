@@ -16,4 +16,4 @@ Minimum Rust version: 1.85. CI currently installs the stable channel and validat
 
 ## Boundary
 
-The initial Rust crate contains shared error-code and envelope primitives only. It does not implement IPC, telemetry, OS integration, privileged actions, or a Python binding. Cross-language serialization and fixture parity remain Phase 1 acceptance work; these types are not yet a complete wire contract.
+The initial Rust crate contains shared error and audit-event contract primitives, UUIDv4 validation, and deterministic JSON serialization against shared fixtures. It does not implement IPC, telemetry, OS integration, privileged actions, or a Python binding. Cross-language fixture parity currently covers Error and Audit Event v1 only. Health remains produced by the Python runtime. These primitives are not a complete wire contract and do not implement IPC.
