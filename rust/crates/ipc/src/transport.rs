@@ -181,4 +181,60 @@ mod tests {
         let name = format!("dbsare-ipc-test-{}", std::process::id());
         let _server = LocalIpcServer::bind_windows(&name).unwrap();
     }
+
+    fn shared_fixture() -> crate::IpcEnvelope {
+        serde_json::from_str(include_str!(
+            "../../../../tests/fixtures/contracts/ipc_health_request_v1.json"
+        ))
+        .unwrap()
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn unix_transport_authenticates_peer_and_round_trips_frame() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let root =
+            std::env::temp_dir().join(format!("dbsare-ipc-roundtrip-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir(&root).unwrap();
+        std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o700)).unwrap();
+
+        let socket_path = root.join("server.sock");
+        let server = LocalIpcServer::bind_unix(&socket_path).unwrap();
+        let worker = std::thread::spawn(move || {
+            let mut stream = server.accept_authenticated().unwrap();
+            let request = crate::read_envelope(&mut stream).unwrap();
+            crate::write_envelope(&mut stream, &request).unwrap();
+        });
+
+        let name = socket_path.to_fs_name::<GenericFilePath>().unwrap();
+        let mut client = LocalSocketStream::connect(name).unwrap();
+        let request = shared_fixture();
+        crate::write_envelope(&mut client, &request).unwrap();
+        assert_eq!(crate::read_envelope(&mut client).unwrap(), request);
+        worker.join().unwrap();
+        drop(client);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_transport_applies_dacl_and_round_trips_frame() {
+        let pipe_name = format!("dbsare-ipc-roundtrip-{}", std::process::id());
+        let server = LocalIpcServer::bind_windows(&pipe_name).unwrap();
+        let worker = std::thread::spawn(move || {
+            let mut stream = server.accept_authenticated().unwrap();
+            let request = crate::read_envelope(&mut stream).unwrap();
+            crate::write_envelope(&mut stream, &request).unwrap();
+        });
+
+        let name = pipe_name.to_ns_name::<GenericNamespaced>().unwrap();
+        let mut client = LocalSocketStream::connect(name).unwrap();
+        let request = shared_fixture();
+        crate::write_envelope(&mut client, &request).unwrap();
+        assert_eq!(crate::read_envelope(&mut client).unwrap(), request);
+        worker.join().unwrap();
+    }
+
 }
