@@ -145,3 +145,47 @@ def test_core_investigation_uses_shared_identifier():
     assert is_valid_id(investigation.id)
     assert core.audit[-1].event == "investigation_created"
     assert core.audit[-1].correlation_id is not None
+
+def test_shared_schemas_validate_python_envelopes():
+    from pathlib import Path
+
+    from jsonschema import Draft202012Validator, FormatChecker
+
+    from dbsare.audit import AuditEvent
+    from dbsare.health import report
+
+    root = Path(__file__).parents[1]
+    schema_dir = root / "schemas" / "v1"
+
+    cases = [
+        ("error.schema.json", DBSAREError(ErrorCode.VALIDATION, "invalid").as_dict()),
+        ("health.schema.json", report()),
+        ("audit-event.schema.json", AuditEvent.create("core", "test", "target", "accepted").as_dict()),
+    ]
+    for schema_name, payload in cases:
+        schema = json.loads((schema_dir / schema_name).read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(schema)
+        Draft202012Validator(schema, format_checker=FormatChecker()).validate(payload)
+
+
+def test_shared_schema_rejects_invalid_error_version():
+    from pathlib import Path
+
+    from jsonschema import Draft202012Validator
+    from jsonschema.exceptions import ValidationError
+
+    schema = json.loads(
+        (Path(__file__).parents[1] / "schemas/v1/error.schema.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    with pytest.raises(ValidationError):
+        Draft202012Validator(schema).validate(
+            {
+                "schema": "dbsare.error",
+                "schema_version": 99,
+                "code": "validation_error",
+                "message": "invalid",
+                "retryable": False,
+            }
+        )
