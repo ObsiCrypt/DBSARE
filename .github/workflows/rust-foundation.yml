@@ -40,7 +40,7 @@ jobs:
         run: cargo fmt --all -- --check
       - name: Run Clippy
         working-directory: rust
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - name: Run tests
         working-directory: rust
-        run: cargo test --workspace
+        run: cargo test --locked --workspace
