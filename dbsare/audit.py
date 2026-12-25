@@ -31,11 +31,12 @@ class AuditEvent:
 
     def as_dict(self) -> dict:
         return {
+            "schema": "dbsare.audit-event",
+            "schema_version": self.schema_version,
             "actor": self.actor,
             "event": self.event,
             "target": self.target,
             "result": self.result,
             "timestamp": self.timestamp,
             "correlation_id": self.correlation_id,
-            "schema_version": self.schema_version,
         }
