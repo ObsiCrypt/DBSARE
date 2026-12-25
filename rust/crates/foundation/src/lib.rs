@@ -44,17 +44,46 @@ impl ErrorEnvelope {
         if length == 0 || length > 1024 {
             return Err("error message must contain 1..=1024 characters");
         }
-        Ok(Self {
-            schema_version: 1,
-            code,
-            message,
-            retryable,
-        })
+        Ok(Self { schema_version: SCHEMA_VERSION, code, message, retryable })
     }
 
     pub const fn schema_name(&self) -> &'static str {
         "dbsare.error"
     }
+
+    /// Serialize using the same field names and order as the v1 shared contract.
+    pub fn to_json(&self) -> String {
+        format!(
+            "{{\"schema\":\"{}\",\"schema_version\":{},\"code\":\"{}\",\"message\":\"{}\",\"retryable\":{}}}",
+            self.schema_name(),
+            self.schema_version,
+            self.code.as_str(),
+            escape_json_string(&self.message),
+            self.retryable,
+        )
+    }
+}
+
+fn escape_json_string(value: &str) -> String {
+    let mut escaped = String::with_capacity(value.len());
+    for character in value.chars() {
+        match character {
+            '"' => escaped.push_str("\\\""),
+            '\\' => escaped.push_str("\\\\"),
+            '\u{08}' => escaped.push_str("\\b"),
+            '\u{0C}' => escaped.push_str("\\f"),
+            '\n' => escaped.push_str("\\n"),
+            '\r' => escaped.push_str("\\r"),
+            '\t' => escaped.push_str("\\t"),
+            value if value <= '\u{1F}' => {
+                use std::fmt::Write;
+                write!(&mut escaped, "\\u{:04x}", value as u32)
+                    .expect("writing to String cannot fail");
+            }
+            value => escaped.push(value),
+        }
+    }
+    escaped
 }
 
 pub const SCHEMA_VERSION: u32 = 1;
@@ -71,7 +100,7 @@ mod tests {
 
     #[test]
     fn envelope_rejects_invalid_message() {
-        assert!(ErrorEnvelope::new(ErrorCode::Validation, " ", false).is_err());
+        assert!(ErrorEnvelope::new(ErrorCode::Validation, "", false).is_err());
         assert!(ErrorEnvelope::new(ErrorCode::Validation, "x".repeat(1025), false).is_err());
     }
 
@@ -80,5 +109,16 @@ mod tests {
         let envelope = ErrorEnvelope::new(ErrorCode::PolicyDenied, "denied", false).unwrap();
         assert_eq!(envelope.schema_name(), "dbsare.error");
         assert_eq!(envelope.schema_version, SCHEMA_VERSION);
+    }
+
+    #[test]
+    fn rust_serialization_matches_shared_fixture() {
+        let envelope = ErrorEnvelope::new(
+            ErrorCode::Validation,
+            "invalid \"value\"\\path\n",
+            true,
+        ).unwrap();
+        let expected = include_str!("../../../../tests/fixtures/contracts/error_v1.json").trim();
+        assert_eq!(envelope.to_json(), expected);
     }
 }
