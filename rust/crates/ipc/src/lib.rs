@@ -205,6 +205,10 @@ impl IdempotencyCache {
         self.entries.len()
     }
 
+    pub fn is_empty(&mut self) -> bool {
+        self.len() == 0
+    }
+
     fn purge_expired(&mut self) {
         let now = Instant::now();
         while let Some(oldest) = self.insertion_order.front() {
