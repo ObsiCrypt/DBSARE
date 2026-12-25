@@ -9,7 +9,7 @@
 ## Architecture and execution approval
 
 - Master architecture and execution baseline approved by the Owner on 2026-12-25.
-- ADR-007 through ADR-014 are accepted.
+- ADR-007 through ADR-015 are accepted.
 - `plan.md` is the execution authority; `docs/MASTER_ARCHITECTURE.md` is the architecture authority.
 - Owner authorized continued implementation without repeated approval for ordinary technical choices on 2026-12-25.
 - Destructive operations, production deployment, privileged OS modifications, and external account changes remain separately gated.
@@ -19,7 +19,7 @@
 **Phase 0 — Architecture consolidation: Complete.**  
 **Phase 1 — Shared foundation: Complete and CI-validated.**  
 **Phase 2 — Rust/Python boundary: Implemented and CI-validated on `phase-2/rust-python-boundary`.**  
-**Phase 3 — Multi-platform telemetry: Next; implementation not started.**
+**Phase 3 — Multi-platform telemetry: In progress on `phase-3/multi-platform-telemetry`.**
 
 ### Implemented foundation
 
@@ -86,7 +86,7 @@ The initial host/process/network collector and Python Evidence ingestion are imp
 
 ## Phase 2 exit record
 
-Phase 2 acceptance is recorded in [PHASE_2_RUST_PYTHON_BOUNDARY.md](roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md) and [ADR-014](architecture/ADR-014-LOCAL-IPC-TRANSPORT.md). The implementation is limited to the local observe-only boundary. No remote API, telemetry collector, or privileged execution path is included.
+Phase 2 acceptance is recorded in [PHASE_2_RUST_PYTHON_BOUNDARY.md](roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md) and [ADR-014](architecture/ADR-014-LOCAL-IPC-TRANSPORT.md). Phase 2 established the local observe-only IPC boundary; Phase 3 extends it with bounded read-only telemetry snapshots. No remote API or privileged execution path is included.
 
 ## Canonical references
 
@@ -96,4 +96,6 @@ Phase 2 acceptance is recorded in [PHASE_2_RUST_PYTHON_BOUNDARY.md](roadmap/PHAS
 - [Phase Status](roadmap/PHASE_STATUS.md)
 - [Phase 1 Implementation Status](roadmap/PHASE_1_IMPLEMENTATION_STATUS.md)
 - [Phase 2 Rust/Python Boundary](roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md)
+- [Phase 3 Multi-Platform Telemetry](roadmap/PHASE_3_MULTI_PLATFORM_TELEMETRY.md)
+- [ADR-015 Telemetry Event Contract](architecture/ADR-015-TELEMETRY-EVENT-CONTRACT.md)
 - [Repository Alignment Audit](review/REPOSITORY_ALIGNMENT_AUDIT_2026-12-25.md)
