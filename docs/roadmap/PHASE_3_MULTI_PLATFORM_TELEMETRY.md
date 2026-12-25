@@ -1,6 +1,6 @@
 # Phase 3 — Multi-Platform Telemetry
 
-**Status:** In progress — Telemetry Event v1 contract accepted; first Rust collector slice under implementation.  
+**Status:** In progress — initial host/process/network collector and Python Evidence ingestion implemented; Windows/Linux CI passed. Service discovery and remaining Phase 3 acceptance are open.  
 **Branch:** `phase-3/multi-platform-telemetry` (based on the validated Phase 2 baseline)  
 **Authority:** `plan.md` and ADR-015.
 
@@ -39,7 +39,7 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 
 ### P3.3 — IPC transport and Python Evidence ingestion
 
-**Status: Implemented; cross-platform CI validation pending.**
+**Status: Implemented and Windows/Linux CI-validated.**
 
 - Added typed telemetry snapshot request/response messages to the existing local IPC envelope.
 - Rust remains the collection owner; Python Core validates each event and ingests it into Evidence.
@@ -83,10 +83,10 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 - [ ] Windows and Linux process snapshots pass the shared v1 schema and data-minimization tests.
 - [ ] Windows and Linux network-interface counters pass the shared v1 schema.
 - [ ] Windows SCM and Linux systemd capability reporting is tested, including unsupported systemd environments.
-- [ ] Telemetry request/response messages pass Rust/Python contract tests.
-- [ ] Python Core ingests telemetry into Evidence with correlation and provenance preserved.
+- [x] Telemetry request/response messages pass Rust/Python contract tests.
+- [x] Python Core ingests telemetry into Evidence with correlation and provenance preserved.
 - [ ] Limits, timeouts, truncation, permission denial, and unsupported states are tested.
-- [ ] CI validates Rust and Python telemetry on Windows and Linux.
+- [x] CI validates the initial Rust and Python telemetry slice on Windows and Linux.
 - [ ] No modifying or privileged operation is available.
 
 Phase 3 must not be marked complete until every exit criterion is met.
