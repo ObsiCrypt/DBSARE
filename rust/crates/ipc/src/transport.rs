@@ -7,9 +7,7 @@ use std::time::{Duration, Instant};
 use interprocess::local_socket::GenericFilePath;
 #[cfg(windows)]
 use interprocess::local_socket::GenericNamespaced;
-use interprocess::local_socket::{
-    prelude::*, ListenerNonblockingMode, ListenerOptions,
-};
+use interprocess::local_socket::{prelude::*, ListenerNonblockingMode, ListenerOptions};
 
 #[cfg(unix)]
 use interprocess::os::unix::local_socket::ListenerOptionsExt as _;
@@ -109,10 +107,7 @@ impl LocalIpcServer {
         self.accept_authenticated_timeout(Duration::from_secs(5))
     }
 
-    pub fn accept_authenticated_timeout(
-        &self,
-        timeout: Duration,
-    ) -> io::Result<LocalSocketStream> {
+    pub fn accept_authenticated_timeout(&self, timeout: Duration) -> io::Result<LocalSocketStream> {
         let deadline = Instant::now() + timeout;
         let stream = loop {
             match self.listener.accept() {
