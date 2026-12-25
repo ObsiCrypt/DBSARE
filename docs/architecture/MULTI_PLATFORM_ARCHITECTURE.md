@@ -1,6 +1,6 @@
 # Multi-Platform Architecture: Windows and Linux
 
-**Status:** Approved target architecture; implementation planned  
+**Status:** Approved architecture; Phase 3 telemetry implementation active  
 **Parent:** ../MASTER_ARCHITECTURE.md
 
 ## 1. Goal
@@ -25,7 +25,7 @@ Potential sources include journald, procfs, process/service metadata, filesystem
 
 ## 5. Unified event envelope
 
-Every normalized event should include schema version and stable event ID; event type and source platform; host/asset identity; observed and ingested timestamps; collector identity and version; raw evidence reference and integrity metadata; normalized attributes; provenance and confidence where applicable; sensitivity and retention classification.
+Telemetry Event v1 is defined in [ADR-015](ADR-015-TELEMETRY-EVENT-CONTRACT.md) and `schemas/v1/telemetry-event.schema.json`. It includes schema version, UUIDv4 event/correlation IDs, observation time, event type, source platform, collector identity/version/method, sensitivity, and a typed payload. Stable host identity and raw evidence references remain later contract work.
 
 ## 6. Capability discovery
 
@@ -37,4 +37,4 @@ Parity means equivalent security meaning and usable evidence contracts, not iden
 
 ## 8. Safety
 
-Start with read-only collection. Modifying operations remain disabled unless policy and Rust enforcement explicitly authorize them.
+Start with read-only collection. The initial baseline excludes command lines, environment variables, usernames, executable paths, file contents, IP addresses, and MAC addresses. Modifying operations remain disabled unless policy and Rust enforcement explicitly authorize them.
