@@ -75,36 +75,39 @@ class DBSARECore:
             or self.runtime_address is None
         ):
             raise RuntimeError("Rust runtime configuration is incomplete")
-        pid = self.runtime_supervisor.start(
-            self._runtime_executable,
-            self.runtime_address,
-            runtime_dir=self.runtime_dir,
-            log_path=Path(self.config.data_dir).expanduser() / "logs" / "rust-runtime.log",
-        )
-        self.record_audit("core", "rust_runtime_started", str(pid), "accepted")
+        with correlation_scope(current_correlation_id()):
+            pid = self.runtime_supervisor.start(
+                self._runtime_executable,
+                self.runtime_address,
+                runtime_dir=self.runtime_dir,
+                log_path=Path(self.config.data_dir).expanduser() / "logs" / "rust-runtime.log",
+            )
+            self.record_audit("core", "rust_runtime_started", str(pid), "accepted")
 
     def _stop_rust_runtime(self) -> None:
         if self.runtime_supervisor is None:
             return
-        exit_code = self.runtime_supervisor.stop()
-        self.record_audit(
-            "core",
-            "rust_runtime_stopped",
-            "unknown" if exit_code is None else str(exit_code),
-            "accepted",
-        )
+        with correlation_scope(current_correlation_id()):
+            exit_code = self.runtime_supervisor.stop()
+            self.record_audit(
+                "core",
+                "rust_runtime_stopped",
+                "unknown" if exit_code is None else str(exit_code),
+                "accepted",
+            )
 
     def rust_health(self) -> dict:
         if self.runtime_supervisor is None or not self.runtime_supervisor.is_running:
             raise RuntimeError("Rust runtime is not running")
-        response = self.runtime_supervisor.health()
-        self.record_audit(
-            "core",
-            "rust_runtime_health_checked",
-            response["message_id"],
-            "accepted",
-        )
-        return response
+        with correlation_scope(current_correlation_id()):
+            response = self.runtime_supervisor.health()
+            self.record_audit(
+                "core",
+                "rust_runtime_health_checked",
+                response["message_id"],
+                "accepted",
+            )
+            return response
 
     def start(self) -> None:
         """Start Core-managed lifecycle hooks; repeated starts are idempotent."""
