@@ -90,7 +90,7 @@ class DBSARECore:
 
     def status(self) -> str:
         return (
-            DBSARE core initialized; 
+            "DBSARE core initialized; "
             f"lifecycle={self.service.state.lifecycle.value}; "
             f"mode={self.config.mode}; "
             f"brain={len(self.brain.entities)}; "
