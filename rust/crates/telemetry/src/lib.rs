@@ -391,7 +391,7 @@ fn platform_network_samples() -> Result<Vec<NetworkSample>, TelemetryError> {
         ));
     }
 
-    let word_count = (size as usize + 7) / 8;
+    let word_count = (size as usize).div_ceil(8);
     let mut buffer = vec![0_u64; word_count];
     let status = unsafe {
         GetIfTable(
@@ -612,6 +612,14 @@ mod tests {
             assert!(!payload.contains_key("environment"));
             assert!(!payload.contains_key("executable_path"));
             assert!(!payload.contains_key("username"));
+        }
+
+        for event in batch.events.iter().filter(|event| event.event_type == "network_interface.snapshot") {
+            let payload = event.payload.as_object().unwrap();
+            assert!(payload.contains_key("bytes_received_total"));
+            assert!(payload.contains_key("bytes_transmitted_total"));
+            assert!(!payload.contains_key("mac_address"));
+            assert!(!payload.contains_key("ip_addresses"));
         }
     }
 
