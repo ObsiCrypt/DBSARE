@@ -28,7 +28,7 @@
       ]
     },
     "message_type": {
-      "enum": ["health_request", "health_response", "shutdown_request", "shutdown_response", "error"]
+      "enum": ["health_request", "health_response", "shutdown_request", "shutdown_response", "telemetry_snapshot_request", "telemetry_snapshot_response", "error"]
     },
     "payload": { "type": "object" }
   }
