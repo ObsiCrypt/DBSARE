@@ -75,3 +75,14 @@ The SVG sources were updated, but no browser/rendering validation was performed.
 ## 7. Outcome
 
 The main known P0 data-contract and policy-boundary defects have been addressed in source, and regression tests have been added. Major documentation drift identified by the audit has been reconciled. The repository is **remediated but not yet validated**. CI and test execution must pass before the affected Python foundation can be marked validated.
+
+## 8. CI status update
+
+After this report was first committed, GitHub Actions began scheduling the new workflow. The latest branch-head run is:
+
+- Commit: 1f7a623e833dc9b2ba27193a11847c588220831a
+- Run: https://github.com/ObsiCrypt/DBSARE/actions/runs/51827971199
+- Matrix: Ubuntu and Windows, Python 3.10, 3.11, and 3.12
+- Observed status at last check: **queued** (six jobs queued; no conclusion yet).
+
+An earlier run on commit 698bf21eea5fac531bf2a8b562b4531f87b5bb6c completed successfully, but it predates later policy/test changes and is not evidence that the current branch head passes. Do not mark the current remediation validated until the branch-head run completes successfully.
