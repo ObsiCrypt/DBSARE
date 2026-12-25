@@ -189,3 +189,21 @@ def test_shared_schema_rejects_invalid_error_version():
                 "retryable": False,
             }
         )
+
+def test_audit_event_matches_shared_fixture():
+    from pathlib import Path
+    from dbsare.audit import AuditEvent
+
+    fixture_path = Path(__file__).parent / "fixtures/contracts/audit_event_v1.json"
+    fixture_text = fixture_path.read_text(encoding="utf-8").strip()
+    fixture = json.loads(fixture_text)
+    event = AuditEvent(
+        actor="core",
+        event="evidence_ingested",
+        target="evidence-123",
+        result="accepted",
+        timestamp="2026-12-25T00:00:00+00:00",
+        correlation_id="123e4567-e89b-42d3-a456-426614174000",
+    )
+    assert event.as_dict() == fixture
+    assert json.dumps(event.as_dict(), ensure_ascii=False, separators=(",", ":")) == fixture_text
