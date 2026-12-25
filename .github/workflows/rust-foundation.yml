@@ -10,6 +10,10 @@ on:
       - phase-1/shared-foundation
   workflow_dispatch:
 
+concurrency:
+  group: rust-foundation-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -27,6 +31,7 @@ jobs:
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
         with:
+          toolchain: 1.85.0
           components: rustfmt, clippy
       - name: Check formatting
         working-directory: rust

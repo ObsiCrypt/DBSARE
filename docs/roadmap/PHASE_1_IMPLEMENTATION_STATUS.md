@@ -23,7 +23,7 @@
 ## Validation state
 
 - Python CI passed on earlier commits, including the initial foundation matrix.
-- Rust CI previously exposed a message-validation mismatch and formatting differences; both were corrected in subsequent commits.
+- Rust CI previously exposed message-validation and formatting failures; the code was corrected. Ubuntu formatting, Clippy, and tests passed on commit `103968146aa525e21de552df88e9d153e3b69588`; Windows and latest-head confirmation remain pending.
 - Latest branch-head Python and Rust CI must be checked before validation is claimed.
 - No local test execution is claimed.
 - Rust/Python parity is implemented for Error and Audit Event fixtures only; Health is currently a Python-produced process-health report.
@@ -34,7 +34,7 @@
 2. Add Rust Health parity only when a Rust service-health producer is introduced; retain the current explicit Python-only producer boundary.
 3. Add configuration schema/validation and cross-platform path edge-case tests.
 4. Tighten timestamp and bounded-field validation for Audit Event v1 across languages.
-5. Complete toolchain pinning and reproducible developer setup.
+5. Validate the pinned Rust 1.85.0 toolchain and complete reproducible developer setup.
 6. Integrate service lifecycle into Core startup/shutdown without broad subsystem rewrites.
 7. Complete contract review and record exact passing run IDs against the final Phase 1 commit.
 

@@ -12,7 +12,7 @@ cargo clippy --manifest-path rust/Cargo.toml --workspace --all-targets -- -D war
 cargo test --manifest-path rust/Cargo.toml --workspace
 ```
 
-Minimum Rust version: 1.85. CI currently installs the stable channel and validates on Ubuntu and Windows. The crate has no third-party dependencies.
+Minimum and CI-pinned Rust version: 1.85.0 (`rust-version = "1.85"`). The CI workflow checks formatting, Clippy, and tests on Ubuntu and Windows. The crate has no third-party dependencies.
 
 ## Boundary
 
