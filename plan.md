@@ -1,6 +1,6 @@
 # DBSARE Master Plan
 
-**Status:** Proposed execution baseline — pending Owner approval  
+**Status:** Approved execution baseline — Owner approval recorded 2026-12-25  
 **Authority:** Single execution plan for this repository  
 **Target platforms:** Windows and Linux  
 **Languages:** Rust and Python
@@ -110,12 +110,14 @@ A model can serve multiple agents. Agent identity, job, permissions, memory scop
 
 ## 9. Immediate next actions
 
-1. Owner reviews and approves the proposed target architecture.
-2. Reconcile legacy Linux-only documentation with the Windows + Linux target.
-3. Finalize ADRs for Rust/Python boundaries, cross-platform contracts, and policy enforcement.
-4. Define initial schemas and contract tests.
+1. Phase 0 architecture approval is recorded; preserve the approved architecture and decision register as the baseline.
+2. Reconcile any remaining legacy documentation or implementation conflicts against the approved Windows + Linux target.
+3. Prepare Phase 1 shared-foundation work: inspect existing code and tests, identify gaps, and define a small reviewable implementation slice.
+4. Define initial versioned schemas and cross-language contract tests before introducing Rust/Python IPC.
 5. Select one narrow vertical slice: read-only host telemetry on Linux and Windows, normalized into the existing evidence pipeline.
 6. Benchmark and validate before expanding collectors or moving additional code to Rust.
+
+**Approval boundary:** Owner approval authorizes this architecture and plan as the project baseline. It does not by itself authorize destructive operations, production deployment, external changes, or every future implementation task. Each implementation slice must remain scoped and reviewable.
 
 ## 10. Open Architectural Observations
 
