@@ -5,7 +5,6 @@
 ## Status policy
 
 - This document describes the repository state only.
-- WSL, another local checkout, external folders, and separate research repositories are not competing implementation authorities.
 - A file, interface, diagram, or roadmap item does not prove production completeness.
 - Implemented means the relevant implementation exists in this repository.
 - Validated means reproducible tests/checks have passed and their evidence is recorded.
@@ -43,7 +42,6 @@ The reviewed baseline contains no Rust source files and no Cargo workspace. The 
 
 ## Current implementation discipline
 
-All new implementation claims must cite repository paths and tests. Update this document and docs/roadmap/PHASE_STATUS.md when the GitHub state changes. Do not use external local state to override repository evidence.
 
 ## Canonical documents
 
