@@ -25,11 +25,12 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 **Status: In progress.**
 
 - Dedicated `dbsare-telemetry` crate.
-- Host/process snapshots use pinned `sysinfo 0.36.1` (MSRV 1.75; compatible with Rust 1.85.0).
+- Host memory snapshots use pinned `sysinfo 0.36.1` (MSRV 1.75; compatible with Rust 1.85.0).
+- Process snapshots use bounded native enumeration: Linux `/proc` with a bounded PID heap; Windows Toolhelp32 with a 512-record cap. Metrics unavailable on a platform are explicitly `null`.
 - Network counters use Linux `/proc/net/dev` and Windows IP Helper `GetIfTable`; the adapter extracts only interface index/name and byte counters, not MAC/IP data.
 - Host snapshot, bounded process snapshots, and network-interface counters.
-- One long-lived collector state; `new_with_specifics` / `refresh_specifics` only.
-- Process refresh flags are limited to CPU and memory; command line, environment, executable path, working directory, user, and task/thread collection remain disabled by tests.
+- One long-lived host-memory collector state; `new_with_specifics` / `refresh_specifics` only. Process enumeration is independently bounded before event materialization.
+- No command line, environment, executable path, working directory, user, or task/thread metadata is read or emitted.
 - No optional multithread feature.
 - Limits: 512 process events and 64 interface events per snapshot; truncation is explicit.
 - No command-line, environment, user, executable-path, working-directory, task/thread, IP-address, or MAC-address collection or refresh.
