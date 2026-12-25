@@ -28,7 +28,7 @@
 - JSON diagnostic logging with bounded fields and sensitive-data redaction.
 - Stable error categories and versioned Error, Health, and Audit contracts.
 - Explicit service lifecycle with rollback, retryable shutdown, and Core/store ownership.
-- Rust 1.85.0 workspace with shared foundation primitives and cross-language fixtures.
+- Rust 1.85.0 workspace with shared foundation primitives, cross-language fixtures, and the initial read-only host/process/network telemetry collector.
 - Rust-owned local IPC listener: Linux Unix-domain sockets and Windows named pipes.
 - Python local IPC client: Linux standard-library sockets and Windows named-pipe API adapter implemented with standard-library `ctypes`.
 - OS-level peer controls: Linux private socket directory, socket mode, and peer effective-UID validation; Windows protected owner/System named-pipe DACL.
@@ -36,6 +36,7 @@
 - Rust bounded TTL idempotency cache; Python Core rejects concurrent requests beyond one in-flight request.
 - Core-managed Rust process startup/readiness, health request, correlation propagation, graceful shutdown, and bounded termination fallback.
 - Observe-only protocol surface; no privileged or modifying OS operation is exposed.
+- Telemetry Event v1 schema and fixture; strict Python validator; Rust host/process/network snapshots transported over IPC and ingested into Evidence.
 
 ## Validation state
 
@@ -54,11 +55,11 @@ Latest Phase 2 code commit: `db901227a9ea7ad8cd5e1eb34dc5d7b6545e71a9`.
 | Capability | Repository state | Qualification |
 |---|---|---|
 | Python foundation | Implemented; Phase 1 CI-validated | Not production-complete |
-| Rust workspace | Implemented; Windows/Linux CI-validated | Foundation + local IPC; no native telemetry or enforcement broker |
-| Cross-language contracts | Partial and CI-validated | Error/Audit fixtures and IPC envelope v1; not every future subsystem contract exists |
-| Rust/Python local IPC | Implemented; Windows/Linux CI-validated | Observe-only health/status and lifecycle messages |
-| Windows native telemetry | Not implemented | Phase 3 |
-| Linux native telemetry | Not implemented as a collector suite | Phase 3 |
+| Rust workspace | Foundation + local IPC validated; initial telemetry collector implemented, CI pending | Host/process/network slice only; service collector and enforcement broker not implemented |
+| Cross-language contracts | Error/Audit/IPC v1 validated; Telemetry Event v1 under CI validation | Not every future subsystem contract exists |
+| Rust/Python local IPC | Implemented; Windows/Linux CI-validated | Health/status, lifecycle, and telemetry snapshot messages; no privileged operation |
+| Windows native telemetry | Initial host/process/network slice implemented; CI pending | Service enumeration and capability reporting remain Phase 3 work |
+| Linux native telemetry | Initial host/process/network slice implemented; CI pending | Service enumeration and capability reporting remain Phase 3 work |
 | Evidence / Brain / Memory | Python foundation | Integrity and persistence lifecycle need further validation |
 | Reasoning / Correlation / Investigation | Python foundation | More evaluation and end-to-end validation required |
 | Policy / Audit | Fail-closed Python policy and audit foundation | Rust enforcement broker and trusted approval service not implemented |
@@ -73,11 +74,15 @@ Latest Phase 2 code commit: `db901227a9ea7ad8cd5e1eb34dc5d7b6545e71a9`.
 - Observe-only is the only supported operating mode.
 - Modifying operations remain denied by default.
 - Configuration, IDs, correlation metadata, model output, and IPC payloads cannot grant authority.
-- IPC supports only health/status and shutdown lifecycle messages.
+- IPC supports health/status, shutdown lifecycle, and read-only telemetry snapshot messages.
 - Rust enforcement remains the planned final gate for privileged OS actions; it is not implemented.
 - The IPC trust principal is the local OS user. Process-instance authentication beyond that principal is not implemented.
 - Windows CI validates protected DACL listener creation and owner-client interoperability; a separate cross-account DACL-denial test remains a hardening follow-up.
 - Protocol negotiation for future multi-version peers and load/latency benchmarks remain follow-up work.
+
+## Phase 3 progress record
+
+The initial host/process/network collector and Python Evidence ingestion are implemented on `phase-3/multi-platform-telemetry`; cross-platform CI is pending. Windows SCM and Linux systemd D-Bus service discovery, capability reporting, and bounded scheduling remain open. See [PHASE_3_MULTI_PLATFORM_TELEMETRY.md](roadmap/PHASE_3_MULTI_PLATFORM_TELEMETRY.md).
 
 ## Phase 2 exit record
 
