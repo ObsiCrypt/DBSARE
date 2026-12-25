@@ -44,7 +44,7 @@ Update this file only when repository evidence changes. Do not infer phase compl
 - Owner approval of the architecture and execution baseline: 2026-12-25.
 - Repository alignment remediation and canonical-document reconciliation are recorded in [the alignment audit](../review/REPOSITORY_ALIGNMENT_AUDIT_2026-12-25.md).
 - Latest branch-head CI: Push run [51828053188](https://github.com/ObsiCrypt/DBSARE/actions/runs/51828053188) and Pull Request run [51828061153](https://github.com/ObsiCrypt/DBSARE/actions/runs/51828061153); all six matrix jobs passed in each run.
-- Scope limitation: Rust foundation and local IPC integration are CI-validated on Windows/Linux. This does not establish full native telemetry coverage, privileged execution, or production integration readiness.
+- Scope limitation: Rust foundation and local IPC integration are CI-validated on Windows/Linux. Phase 3's initial host/process/network slice is separately CI-validated; this does not establish service discovery, privileged execution, or production integration readiness.
 - Visual QA limitation: SVG sources were committed, but browser-rendered appearance has not been independently checked.
 
 Phase 1 is complete and validated. Phase 2 is complete for the observe-only local IPC scope. Phase 3 is active; do not mark it complete until service discovery, capability reporting, scheduling/lifecycle, and Windows/Linux acceptance criteria pass.
