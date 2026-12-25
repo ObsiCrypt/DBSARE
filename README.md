@@ -384,7 +384,7 @@ Verification والتحقق
 - لا يمكن لـPython أو لأي Model تجاوز Rust Enforcement Broker عند تنفيذ العمليات ذات الصلاحيات المرتفعة.
 - لا يتم نقل أي مكوّن مستقر إلى Rust لمجرد تغيير اللغة؛ يجب إثبات التكافؤ والأمان والأداء بالاختبارات.
 
-وجود هذه المعمارية لا يعني أن Rust Runtime أو Windows Native Collectors قد تم تنفيذها بالفعل.
+تم تنفيذ Rust Runtime وLocal IPC وأول Host/Process/Network Telemetry slice على Windows وLinux والتحقق منها عبر CI. لا يعني ذلك اكتمال Service Discovery أو Enforcement Broker أو بقية مراحل المشروع.
 
 ## Organization Engine والـAgents
 
@@ -437,10 +437,10 @@ Verification والتحقق
 
 ## حالة التنفيذ الحالية
 
-**المعمارية والـPlan معتمدان، وPhase 1 قيد التنفيذ على فرع `phase-1/shared-foundation`.**
+**Phases 0–2 مكتملة ضمن نطاقها، والـInitial Telemetry slice من Phase 3 منفذ ومتحقق منه عبر CI على Windows وLinux. Phase 3 ما زالت قيد التنفيذ على `phase-3/multi-platform-telemetry`.**
 
 - توجد Python Foundation داخل المستودع.
-- تمت إضافة Rust Workspace أولي داخل `rust/`، ويحتوي حاليًا على Error Contract primitives فقط؛ لا يمثل بعد Telemetry أو IPC أو Enforcement Broker.
+- Rust Workspace داخل `rust/` يحتوي على Foundation وLocal IPC وأول Host/Process/Network Telemetry Collector. تم التحقق من هذه الشريحة عبر CI على Windows وLinux؛ Service Discovery وEnforcement Broker ما زالا غير مكتملين.
 - تم تنفيذ أول Windows Host/Process/Network Telemetry Collector والتحقق منه عبر CI؛ Windows SCM service discovery ما زال مفتوحًا.
 - تم تنفيذ أول Linux Host/Process/Network Telemetry Collector والتحقق منه عبر CI؛ systemd D-Bus service discovery ما زال مفتوحًا.
 - Brain وMemory وEvidence وReasoning وInvestigation لها أساسات Python تحتاج إلى تطوير واختبارات.
