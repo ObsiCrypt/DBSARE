@@ -115,7 +115,7 @@ Define a small initial set of shared envelopes, not the entire future DBSARE dom
 - health report;
 - platform capability report;
 - audit event;
-- telemetry/evidence reference envelope.
+- audit event envelope.\n\nHealth is currently emitted by the Python runtime; Rust/Python parity is required for Error and Audit Event v1. Platform capability and telemetry/evidence-reference envelopes are deferred to the phases that introduce their producers.
 
 Each schema must define:
 - schema name and version;
@@ -170,7 +170,7 @@ Phase 1 is complete only when all applicable criteria are met and evidence is re
 - [ ] Configuration precedence and validation are explicit and tested.
 - [ ] IDs are generated, validated, and propagated across the Python foundation.
 - [ ] Shared schemas are versioned and reject malformed or unsupported security-sensitive inputs.
-- [ ] Rust/Python contract fixtures agree for all selected Phase 1 envelopes.
+- [ ] Rust/Python contract fixtures agree for selected Error and Audit Event v1 envelopes; Python validates the Error, Health, and Audit JSON Schemas.
 - [ ] Structured logs are machine-readable and redaction tests pass.
 - [ ] Audit events remain distinct from diagnostic logs.
 - [ ] Health/readiness and error envelopes have stable semantics.
