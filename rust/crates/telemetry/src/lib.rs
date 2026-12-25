@@ -22,7 +22,7 @@ pub const COLLECTOR_NAME: &str = "dbsare.telemetry";
 pub const COLLECTOR_VERSION: &str = "0.1.0";
 pub const MAX_PROCESS_EVENTS: usize = 128;
 pub const MAX_NETWORK_INTERFACES: usize = 32;
-pub const MAX_TELEMETRY_BATCH_BYTES: usize = 48 * 1024;
+pub const MAX_TELEMETRY_BATCH_BYTES: usize = 40 * 1024;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct TelemetryEvent {
