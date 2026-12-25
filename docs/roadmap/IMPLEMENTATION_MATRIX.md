@@ -5,9 +5,9 @@
 | Capability | Current repository evidence | Target / next step |
 |---|---|---|
 | Python Core | dbsare/core.py and related modules | Validate lifecycle, boundaries, and integration |
-| Rust foundation workspace | `rust/` with pinned 1.85.0, UUIDv4 validation, Error/Audit serializers and CI | Extend for authenticated IPC in Phase 2; telemetry/enforcement later |
-| Windows platform | No complete native adapter | Define and implement read-only adapter |
-| Linux platform | Linux architecture documentation and limited collector foundation | Implement and validate native read-only telemetry |
+| Rust foundation and IPC workspace | `rust/` with pinned 1.85.0, shared contracts, local IPC listener/runtime, Windows/Linux CI | Phase 2 observe-only IPC validated; telemetry/enforcement later |
+| Windows platform | Named-pipe IPC adapter implemented; no native telemetry collector suite | Phase 3 read-only telemetry |
+| Linux platform | Unix-domain-socket IPC adapter implemented; no native telemetry collector suite | Phase 3 read-only telemetry |
 | CLI | dbsare/cli.py | Harden safe entry points |
 | Evidence | Evidence modules and JSON collector | Strengthen provenance, integrity, schema versioning |
 | Normalization | Normalization foundation | Define canonical event contracts |
@@ -26,7 +26,7 @@
 | GUI | Static dashboard placeholder | Workforce and operations dashboard |
 | Voice | Contract foundation | STT/TTS adapters and policy-safe interaction |
 | Lab | Synthetic scenario foundation | Isolated reproducible deployment |
-| Tests | Python suite and Rust contract tests pass on Windows/Linux | Expand IPC, telemetry, security, and E2E coverage in later phases |
+| Tests | Python, Rust, and Rust–Python IPC CI pass on Windows/Linux | Expand telemetry, security, and E2E coverage in later phases |
 | Qwen3 research | Separate research direction | Keep separate from production runtime |
 
 ## Status definitions
