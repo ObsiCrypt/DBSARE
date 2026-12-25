@@ -72,7 +72,7 @@ impl LocalIpcServer {
         let listener = ListenerOptions::new()
             .name(name)
             .mode(0o600)
-            .nonblocking(ListenerNonblockingMode::Accept)
+            .nonblocking(ListenerNonblockingMode::Both)
             .max_spin_time(Duration::from_millis(250))
             .create_sync()?;
 
@@ -142,8 +142,6 @@ impl LocalIpcServer {
             ));
         }
 
-        stream.set_recv_timeout(Some(timeout))?;
-        stream.set_send_timeout(Some(timeout))?;
         Ok(stream)
     }
 }
@@ -223,8 +221,8 @@ mod tests {
         let server = LocalIpcServer::bind_unix(&socket_path).unwrap();
         let worker = std::thread::spawn(move || {
             let mut stream = server.accept_authenticated().unwrap();
-            let request = crate::read_envelope(&mut stream).unwrap();
-            crate::write_envelope(&mut stream, &request).unwrap();
+            let request = crate::read_envelope_timeout(&mut stream, Duration::from_secs(1)).unwrap();
+            crate::write_envelope_timeout(&mut stream, &request, Duration::from_secs(1)).unwrap();
         });
 
         let name = socket_path.to_fs_name::<GenericFilePath>().unwrap();

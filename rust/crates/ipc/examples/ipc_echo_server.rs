@@ -6,7 +6,8 @@ use std::path::Path;
 
 use dbsare_ipc::transport::LocalIpcServer;
 use dbsare_ipc::{
-    read_envelope, write_envelope, IpcEnvelope, MessageType, ENVELOPE_SCHEMA, SCHEMA_VERSION,
+    read_envelope_timeout, write_envelope_timeout, IpcEnvelope, MessageType, ENVELOPE_SCHEMA,
+    SCHEMA_VERSION,
 };
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -23,7 +24,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     io::stdout().flush()?;
 
     let mut stream = server.accept_authenticated()?;
-    let request = read_envelope(&mut stream)?;
+    let request = read_envelope_timeout(&mut stream, std::time::Duration::from_secs(5))?;
     let response = IpcEnvelope {
         schema: ENVELOPE_SCHEMA.to_owned(),
         schema_version: SCHEMA_VERSION,
@@ -32,6 +33,6 @@ fn main() -> Result<(), Box<dyn Error>> {
         message_type: MessageType::HealthResponse,
         payload: serde_json::json!({"status": "ok"}),
     };
-    write_envelope(&mut stream, &response)?;
+    write_envelope_timeout(&mut stream, &response, std::time::Duration::from_secs(5))?;
     Ok(())
 }
