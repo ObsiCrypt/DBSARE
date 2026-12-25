@@ -15,7 +15,7 @@ The existing Rust toolchain is pinned to 1.85.0. The telemetry dependency must r
 
 1. Add a dedicated Rust workspace crate, `dbsare-telemetry`, for read-only collection and normalized event production.
 2. Pin `sysinfo = 0.36.1` with default features disabled and only the `system` feature enabled. This release supports Windows and Linux and has an MSRV below the pinned Rust 1.85.0 toolchain.
-3. Use one long-lived `sysinfo::System` for host memory only, initialized with `System::new_with_specifics` and refreshed with `refresh_specifics`; never use `new_all` or `refresh_all`. Process enumeration is implemented separately with bounded native APIs: Linux `/proc` selects at most 512 PIDs using a bounded heap; Windows Toolhelp32 enumerates at most 512 process records. Do not enable sysinfo's optional multithread feature.
+3. Use one long-lived `sysinfo::System` for host memory only, initialized with `System::new_with_specifics` and refreshed with `refresh_specifics`; never use `new_all` or `refresh_all`. Process enumeration is implemented separately with bounded native APIs: Linux `/proc` selects at most 128 PIDs using a bounded heap; Windows Toolhelp32 enumerates at most 128 process records. Do not enable sysinfo's optional multithread feature.
 4. Define Telemetry Event v1 in `schemas/v1/telemetry-event.schema.json`:
    - UUIDv4 event ID and optional UUIDv4 correlation ID.
    - Unix epoch milliseconds for observation time.
@@ -23,8 +23,8 @@ The existing Rust toolchain is pinned to 1.85.0. The telemetry dependency must r
    - Collector name, version, and collection method.
    - Sensitivity label and a typed event payload.
 5. The initial collector slice emits host snapshots and bounded process snapshots through native platform adapters; network-interface byte counters are read separately from Linux `/proc/net/dev` and the Windows IP Helper `GetIfTable` API. Only interface index and byte counters are extracted; MAC/IP fields are never read into DBSARE structures or emitted. Keep each serialized telemetry batch at or below 48 KiB so Windows named-pipe response draining remains reliable; the existing Phase 2 local IPC request/response channel transports events to Python Core.
-6. Bound each collection response to at most 512 process records and 64 network interfaces. Mark the response truncated when limits are reached; never silently imply completeness.
-7. Do not read or emit process command lines, environment variables, usernames, executable paths, working directories, file contents, IP addresses, or MAC addresses in the initial baseline. Tests assert that sysinfo's corresponding refresh flags remain disabled. These fields require a separate privacy and authorization review.
+6. Bound each collection response to at most 128 process records and 32 network interfaces, with a 48 KiB serialized batch cap. Mark the response truncated when limits are reached; never silently imply completeness.
+7. Do not read or emit process command lines, environment variables, usernames, executable paths, working directories, task/thread metadata, file contents, IP addresses, or MAC addresses in the initial baseline. Tests assert that event payloads contain only the approved fields. These fields require a separate privacy and authorization review.
 8. Service enumeration remains a platform-specific Phase 3 work package: Windows Service Control Manager APIs and Linux systemd D-Bus where available. Do not invoke a shell or arbitrary external command for service discovery. Report unsupported service managers through capability status.
 9. Collectors run without elevation by default. Permission-denied, unsupported, unavailable, and unhealthy states must be represented explicitly; missing data is never fabricated.
 10. Telemetry is untrusted evidence, not instructions. Collection is read-only and cannot trigger OS modifications or privileged actions.
