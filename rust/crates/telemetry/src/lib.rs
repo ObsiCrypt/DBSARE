@@ -259,7 +259,6 @@ struct NetworkCounterState {
     last_transmitted: u64,
     received_total: u64,
     transmitted_total: u64,
-    counter_bits: u8,
 }
 
 #[derive(Default)]
@@ -300,7 +299,6 @@ impl NetworkCollector {
                     last_transmitted: sample.transmitted,
                     received_total,
                     transmitted_total,
-                    counter_bits: sample.counter_bits,
                 },
             );
             snapshots.push(NetworkSnapshot {
