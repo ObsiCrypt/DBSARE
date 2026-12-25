@@ -1,7 +1,8 @@
 # Architectural Decision Register
 
 **Status:** Living register  
-**Authority:** Accepted decisions are constraints. Proposed items require Owner approval.
+**Authority:** Accepted decisions are constraints. Proposed items require Owner approval.  
+**Owner approval:** Master target architecture approved on 2026-12-25.
 
 ## Accepted decisions
 
@@ -23,25 +24,27 @@
 ### ADR-006 — GitHub is the sole project source of truth
 **Status:** Accepted. Project state and implementation claims are derived from the GitHub repository. No external local copy is a competing source of truth.
 
-## Proposed target decisions
+## Accepted target decisions
+
+The following target decisions were explicitly approved by the Owner on 2026-12-25 and are now architectural constraints.
 
 ### ADR-007 — Windows and Linux are first-class targets
-Platform-specific adapters emit shared contracts; feature parity is capability-reported rather than assumed.
+**Status:** Accepted — Owner approved 2026-12-25. Platform-specific adapters emit shared contracts; feature parity is capability-reported rather than assumed.
 
 ### ADR-008 — Hybrid Rust/Python architecture
-Rust owns native/performance/security-enforcement components; Python owns AI, agents, models, reasoning, and application workflows. No blanket rewrite.
+**Status:** Accepted — Owner approved 2026-12-25. Rust owns native/performance/security-enforcement components; Python owns AI, agents, models, reasoning, and application workflows. No blanket rewrite.
 
 ### ADR-009 — Owner is ultimate authority; CEO is an Agent
-CEO coordinates but cannot grant privileges or become a mandatory interaction gateway.
+**Status:** Accepted — Owner approved 2026-12-25. CEO coordinates but cannot grant privileges or become a mandatory interaction gateway.
 
 ### ADR-010 — Agent identity is independent of model
-Model replacement does not alter Agent identity, role, permissions, or audit identity.
+**Status:** Accepted — Owner approved 2026-12-25. Model replacement does not alter Agent identity, role, permissions, or audit identity.
 
 ### ADR-011 — Universal model integration is adapter-based
-Provider, model, runtime, adapter, capability, group, and assignment are separate concepts. Compatibility is tested, not assumed.
+**Status:** Accepted — Owner approved 2026-12-25. Provider, model, runtime, adapter, capability, group, and assignment are separate concepts. Compatibility is tested, not assumed.
 
 ### ADR-012 — One-model operation is first-class
-One available model may be assigned to CEO, who handles all supported work; the system does not invent independent models.
+**Status:** Accepted — Owner approved 2026-12-25. One available model may be assigned to CEO, who handles all supported work; the system does not invent independent models.
 
 ## Open decisions
 
