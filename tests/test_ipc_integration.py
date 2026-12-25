@@ -62,6 +62,12 @@ def test_dbsare_core_manages_rust_runtime_lifecycle(tmp_path):
     assert response["payload"] == {"status": "ok"}
     assert response["correlation_id"] == core.audit[-1].correlation_id
 
+    telemetry = core.collect_telemetry()
+    assert telemetry
+    assert telemetry[0].kind == "host.snapshot"
+    assert telemetry[0].payload["schema"] == "dbsare.telemetry-event"
+    assert all(item.source == "dbsare.sysinfo" for item in telemetry)
+
     core.stop()
     core.stop()
     assert core.service.state.lifecycle.value == "stopped"
