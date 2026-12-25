@@ -96,8 +96,13 @@ impl std::fmt::Display for IpcError {
                 write!(formatter, "correlation_id must be a canonical UUIDv4")
             }
             Self::PayloadMustBeObject => write!(formatter, "IPC payload must be a JSON object"),
-            Self::IdempotencyConflict => write!(formatter, "message_id was reused with a different request"),
-            Self::IdempotencyCacheDisabled => write!(formatter, "idempotency cache capacity must be greater than zero"),
+            Self::IdempotencyConflict => {
+                write!(formatter, "message_id was reused with a different request")
+            }
+            Self::IdempotencyCacheDisabled => write!(
+                formatter,
+                "idempotency cache capacity must be greater than zero"
+            ),
         }
     }
 }
@@ -117,7 +122,6 @@ impl From<io::Error> for IpcError {
         Self::Io(error)
     }
 }
-
 
 struct CacheEntry {
     request_fingerprint: Vec<u8>,
@@ -156,11 +160,7 @@ impl IdempotencyCache {
         }
     }
 
-    pub fn store(
-        &mut self,
-        request: &IpcEnvelope,
-        response: &IpcEnvelope,
-    ) -> Result<(), IpcError> {
+    pub fn store(&mut self, request: &IpcEnvelope, response: &IpcEnvelope) -> Result<(), IpcError> {
         request.validate()?;
         response.validate()?;
         if self.capacity == 0 {
@@ -575,5 +575,4 @@ mod tests {
         std::thread::sleep(Duration::from_millis(15));
         assert_eq!(cache.len(), 0);
     }
-
 }
