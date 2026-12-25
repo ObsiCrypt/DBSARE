@@ -155,3 +155,9 @@ def test_python_ipc_envelope_factory_supports_telemetry_snapshot():
     envelope = create_envelope("telemetry_snapshot_request", {})
     validate_envelope(envelope)
     assert envelope["message_type"] == "telemetry_snapshot_request"
+
+
+def test_python_ipc_envelope_factory_supports_response_ack():
+    envelope = create_envelope("response_ack", {})
+    validate_envelope(envelope)
+    assert envelope["message_type"] == "response_ack"
