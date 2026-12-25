@@ -428,6 +428,18 @@ mod tests {
     }
 
     #[test]
+    fn telemetry_message_types_use_stable_snake_case_names() {
+        assert_eq!(
+            serde_json::to_string(&MessageType::TelemetrySnapshotRequest).unwrap(),
+            "\"telemetry_snapshot_request\""
+        );
+        assert_eq!(
+            serde_json::to_string(&MessageType::TelemetrySnapshotResponse).unwrap(),
+            "\"telemetry_snapshot_response\""
+        );
+    }
+
+    #[test]
     fn shared_fixture_validates_and_round_trips() {
         let expected = fixture();
         let mut stream = Cursor::new(Vec::new());
