@@ -7,6 +7,8 @@
 This file is a phase-oriented companion to the master plan. It does not create a second implementation-status authority.
 
 ## Phase 0 — Architecture Consolidation
+**Status:** Complete — Owner-approved architecture and repository/documentation alignment closed on 2026-12-25.
+
 **Target:** Complete the architecture package and reconcile legacy documents.
 
 Deliverables:
@@ -20,10 +22,12 @@ Deliverables:
 - Dashboard requirements.
 - Decision register and testing strategy.
 
-Exit: Owner-approved target architecture; no contradictory canonical documents.
+Exit: Owner-approved target architecture; canonical documents reconciled; repository alignment remediation recorded; Python foundation CI matrix passed on Ubuntu/Windows with Python 3.10–3.12. SVG browser-rendered visual QA remains a non-blocking follow-up.
 
 ## Phase 1 — Shared Foundation
-Create reproducible build/test conventions, structured configuration, logging, IDs/correlation, schema versioning, health and error models.
+**Status:** Preparation approved; implementation not started.
+
+Create reproducible build/test conventions, structured configuration, logging, IDs/correlation, schema versioning, health and error models. First inventory and reuse the existing Python foundations in `config.py`, `audit.py`, `health.py`, `service.py`, and `core.py`; do not duplicate or replace them without a parity plan.
 
 ## Phase 2 — Rust/Python Boundary
 Define contracts and select IPC based on trust boundaries, topology, and streaming needs. Add authentication, timeouts, backpressure, idempotency, and contract tests.
