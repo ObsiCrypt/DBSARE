@@ -1,6 +1,6 @@
 # Rust / Python Responsibility Boundaries
 
-**Status:** Approved target architecture; implementation planned  
+**Status:** Approved architecture; Phase 1 Rust foundation implemented, remaining native components planned  
 **Parent:** ../MASTER_ARCHITECTURE.md
 
 ## 1. Decision principle
