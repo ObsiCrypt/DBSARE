@@ -6,8 +6,11 @@
 #[cfg(not(any(target_os = "windows", target_os = "linux")))]
 compile_error!("DBSARE telemetry currently supports Windows and Linux only");
 
+#[cfg(target_os = "linux")]
 use std::cmp::Reverse;
-use std::collections::{BinaryHeap, HashMap};
+#[cfg(target_os = "linux")]
+use std::collections::BinaryHeap;
+use std::collections::HashMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use dbsare_foundation::is_uuid_v4;
@@ -255,7 +258,7 @@ fn platform_process_snapshots() -> Result<(Vec<ProcessSnapshot>, bool), Telemetr
     let mut total_seen = 0_usize;
 
     for entry in entries.flatten() {
-        if !entry.file_type().map(|kind| kind.is_dir()).unwrap_or(false) {
+        if !entry.file_type().is_ok_and(|kind| kind.is_dir()) {
             continue;
         }
         let Some(pid) = entry
