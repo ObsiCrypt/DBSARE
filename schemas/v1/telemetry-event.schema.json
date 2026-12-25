@@ -131,7 +131,7 @@
               "bytes_transmitted_delta"
             ],
             "properties": {
-              "interface_name": { "type": "string", "minLength": 1, "maxLength": 128 },
+              "interface_name": { "type": "string", "minLength": 1, "maxLength": 64 },
               "bytes_received_total": { "type": "integer", "minimum": 0 },
               "bytes_transmitted_total": { "type": "integer", "minimum": 0 },
               "bytes_received_delta": { "type": "integer", "minimum": 0 },
