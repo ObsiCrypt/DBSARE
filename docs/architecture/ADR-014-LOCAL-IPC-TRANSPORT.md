@@ -1,6 +1,6 @@
 # ADR-014 — Local IPC Transport
 
-**Status:** Accepted for Phase 2 implementation  
+**Status:** Accepted and implemented for the Phase 2 observe-only boundary  
 **Date:** 2026-12-25  
 **Owner:** ObsiCrypt  
 **Scope:** Windows + Linux local Rust/Python communication
@@ -18,7 +18,7 @@ The Rust `interprocess` crate currently provides cross-platform local sockets: U
 3. Use the Rust `interprocess` crate, pinned to `=2.4.11`, behind a DBSARE-owned transport adapter. Do not expose crate-specific types to Core contracts.
 4. Use a Python transport adapter:
    - Linux: Python standard-library `socket.AF_UNIX`.
-   - Windows: a Windows named-pipe client adapter using pywin32, isolated behind the same interface.
+   - Windows: a Windows named-pipe client implemented with the Python standard library plus `ctypes` calls to the Windows API, isolated behind the same interface.
 5. Use a custom, versioned, length-prefixed UTF-8 JSON protocol:
    - 4-byte unsigned big-endian frame length.
    - Initial maximum frame size: 1 MiB.
@@ -41,7 +41,7 @@ The Rust `interprocess` crate currently provides cross-platform local sockets: U
 ## Consequences
 
 - Phase 2 introduces a small Rust transport dependency and a Windows-only Python adapter dependency.
-- The exact DACL construction and socket directory lifecycle must be tested on their target operating systems.
+- The protected DACL is constructed in the Rust listener; Windows CI validates listener creation and owner-client round trips. A separate cross-account denial test is not currently part of the automated runner. Linux CI validates private-directory/socket permissions and peer-UID checks.
 - Python and Rust must share frame fixtures and negative tests; a passing unit test in one language is not sufficient.
 - IPC is observe-only in Phase 2. The Rust enforcement broker and modifying operations remain Phase 5 work.
 
