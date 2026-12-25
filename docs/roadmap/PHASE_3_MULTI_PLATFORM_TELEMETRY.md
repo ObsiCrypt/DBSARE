@@ -16,13 +16,13 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 
 - ADR-015 accepted.
 - JSON Schema Draft 2020-12: `schemas/v1/telemetry-event.schema.json`.
-- Shared host snapshot fixture: `tests/fixtures/contracts/telemetry_host_v1.json`.
-- Python schema tests cover valid host event, malformed UUID, unknown envelope fields, and prohibited process fields.
+- Shared fixtures: `telemetry_host_v1.json`, `telemetry_process_v1.json`, and `telemetry_network_v1.json` under `tests/fixtures/contracts/`.
+- Python schema tests cover all three event types, malformed UUIDs, unknown envelope fields, prohibited process fields, and prohibited network address metadata.
 - Initial data-minimization baseline excludes command lines, environment variables, usernames, executable paths, working directories, task/thread metadata, file contents, IP addresses, and MAC addresses.
 
 ### P3.2 — Rust host/process/network collectors
 
-**Status: In progress.**
+**Status: Initial slice implemented; Windows/Linux CI passed.**
 
 - Dedicated `dbsare-telemetry` crate.
 - Host memory snapshots use pinned `sysinfo 0.36.1` (MSRV 1.75; compatible with Rust 1.85.0).
@@ -79,14 +79,14 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 
 ## Exit criteria
 
-- [ ] Windows and Linux host snapshots pass the shared v1 schema.
-- [ ] Windows and Linux process snapshots pass the shared v1 schema and data-minimization tests.
-- [ ] Windows and Linux network-interface counters pass the shared v1 schema.
+- [x] Windows and Linux host snapshots pass the shared v1 schema.
+- [x] Windows and Linux process snapshots pass the shared v1 schema and data-minimization tests.
+- [x] Windows and Linux network-interface counters pass the shared v1 schema.
 - [ ] Windows SCM and Linux systemd capability reporting is tested, including unsupported systemd environments.
 - [x] Telemetry request/response messages pass Rust/Python contract tests.
 - [x] Python Core ingests telemetry into Evidence with correlation and provenance preserved.
 - [ ] Limits, timeouts, truncation, permission denial, and unsupported states are tested.
 - [x] CI validates the initial Rust and Python telemetry slice on Windows and Linux.
-- [ ] No modifying or privileged operation is available.
+- [x] No modifying or privileged operation is available in the Phase 3 collector/runtime surface.
 
 Phase 3 must not be marked complete until every exit criterion is met.
