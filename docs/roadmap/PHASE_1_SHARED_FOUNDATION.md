@@ -109,13 +109,12 @@ Requirements:
 
 ### P1.5 — Versioned shared schemas
 
-Define a small initial set of shared envelopes, not the entire future DBSARE domain model:
-- common metadata envelope;
-- error envelope;
-- health report;
-- platform capability report;
-- audit event;
-- audit event envelope.\n\nHealth is currently emitted by the Python runtime; Rust/Python parity is required for Error and Audit Event v1. Platform capability and telemetry/evidence-reference envelopes are deferred to the phases that introduce their producers.
+Define the selected Phase 1 v1 contracts, not the entire future DBSARE domain model:
+- Error Envelope v1 — Python and Rust implementations share one fixture.
+- Audit Event v1 — Python and Rust implementations share one fixture.
+- Health Report v1 — Python process-health producer and JSON Schema validation.
+
+Platform capability, common metadata, and telemetry/evidence-reference envelopes are deferred until their producing subsystems are introduced. Health remains Python-produced until a Rust service-health producer exists.
 
 Each schema must define:
 - schema name and version;
