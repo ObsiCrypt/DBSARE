@@ -4,8 +4,8 @@
 
 | Phase | Approved name | Repository status | Evidence / qualification |
 |---:|---|---|---|
-| 0 | Architecture consolidation | Approved baseline; alignment remediation in progress | Master Architecture, ADRs, contracts, plan, status and roadmap exist. Remaining legacy documentation and implementation conflicts are being reconciled. |
-| 1 | Shared foundation | Partial foundation | Python package, configuration, IDs, logging/audit primitives and tests exist. Shared build conventions, schemas and runtime lifecycle need validation and completion. |
+| 0 | Architecture consolidation | **Complete — approved baseline and repository alignment closed** | Canonical architecture, accepted ADRs, contracts, plan, status and roadmap are reconciled. Alignment remediation is committed. Latest branch-head CI passed on Ubuntu/Windows with Python 3.10–3.12. SVG source updates are committed; rendered visual QA remains a follow-up. |
+| 1 | Shared foundation | **Preparation approved; implementation not started** | Existing Python package/configuration/ID/logging/audit primitives must be assessed before extension. Define shared schemas, health/error models, runtime lifecycle, and reproducible Python/Rust build conventions; avoid duplicate subsystems. |
 | 2 | Rust/Python boundary | Not started | No Rust workspace, IPC contract implementation, or cross-language contract tests. |
 | 3 | Multi-platform telemetry | Not started / limited research foundation | No verified Windows and Linux native collector pair emitting the approved shared contract. |
 | 4 | Evidence and environment | Partial Python foundation | Evidence, normalization, Brain, storage and correlation modules exist; integrity and correlation fixes are being introduced and require tests. |
@@ -28,3 +28,13 @@
 - **Approved:** Owner accepted a design or baseline; this does not imply implementation.
 
 Update this file only when repository evidence changes. Do not infer phase completion from documentation, filenames, interfaces, or placeholders.
+
+## Phase 0 closure evidence
+
+- Owner approval of the architecture and execution baseline: 2026-12-25.
+- Repository alignment remediation and canonical-document reconciliation are recorded in [the alignment audit](../review/REPOSITORY_ALIGNMENT_AUDIT_2026-12-25.md).
+- Latest branch-head CI: Push run [51828053188](https://github.com/ObsiCrypt/DBSARE/actions/runs/51828053188) and Pull Request run [51828061153](https://github.com/ObsiCrypt/DBSARE/actions/runs/51828061153); all six matrix jobs passed in each run.
+- Scope limitation: CI validates the Python test suite only. It does not establish Rust, native telemetry, privileged execution, or production integration readiness.
+- Visual QA limitation: SVG sources were committed, but browser-rendered appearance has not been independently checked.
+
+Phase 1 is now the next implementation phase. Its detailed scope and acceptance criteria must be reviewed before code changes begin.
