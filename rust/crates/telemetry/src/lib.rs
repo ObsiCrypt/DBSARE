@@ -8,7 +8,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use dbsare_foundation::is_uuid_v4;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sysinfo::{MemoryRefreshKind, Networks, ProcessRefreshKind, RefreshKind, System, UpdateKind};
+use sysinfo::{MemoryRefreshKind, Networks, ProcessRefreshKind, RefreshKind, System};
 
 pub const TELEMETRY_SCHEMA: &str = "dbsare.telemetry-event";
 pub const TELEMETRY_SCHEMA_VERSION: u32 = 1;
@@ -324,6 +324,7 @@ fn fill_random_bytes(bytes: &mut [u8]) -> Result<(), TelemetryError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sysinfo::UpdateKind;
 
     #[test]
     fn process_refresh_never_reads_command_line_environment_executable_path_or_user() {
