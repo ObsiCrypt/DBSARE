@@ -1,5 +1,8 @@
 # Contributing to DBSARE
 
+**Project Owner and Maintainer:** [ObsiCrypt](https://github.com/ObsiCrypt)  
+All project direction, architecture approval, and release authority remain with the Owner.
+
 ## Documentation-first workflow
 
 ```
