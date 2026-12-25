@@ -2,8 +2,15 @@
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ErrorCode {
-    Configuration, Validation, NotFound, Conflict, Unavailable, Internal, PolicyDenied,
+    Configuration,
+    Validation,
+    NotFound,
+    Conflict,
+    Unavailable,
+    Internal,
+    PolicyDenied,
 }
+
 impl ErrorCode {
     pub const fn as_str(self) -> &'static str {
         match self {
@@ -25,18 +32,35 @@ pub struct ErrorEnvelope {
     pub message: String,
     pub retryable: bool,
 }
+
 impl ErrorEnvelope {
-    pub fn new(code: ErrorCode, message: impl Into<String>, retryable: bool) -> Result<Self, &'static str> {
+    pub fn new(
+        code: ErrorCode,
+        message: impl Into<String>,
+        retryable: bool,
+    ) -> Result<Self, &'static str> {
         let message = message.into();
         validate_bounded_text(&message, 1024, "error message")?;
-        Ok(Self { schema_version: SCHEMA_VERSION, code, message, retryable })
+        Ok(Self {
+            schema_version: SCHEMA_VERSION,
+            code,
+            message,
+            retryable,
+        })
     }
-    pub const fn schema_name(&self) -> &'static str { "dbsare.error" }
+
+    pub const fn schema_name(&self) -> &'static str {
+        "dbsare.error"
+    }
+
     pub fn to_json(&self) -> String {
         format!(
             "{{\"schema\":\"{}\",\"schema_version\":{},\"code\":\"{}\",\"message\":\"{}\",\"retryable\":{}}}",
-            self.schema_name(), self.schema_version, self.code.as_str(),
-            escape_json_string(&self.message), self.retryable,
+            self.schema_name(),
+            self.schema_version,
+            self.code.as_str(),
+            escape_json_string(&self.message),
+            self.retryable,
         )
     }
 }
@@ -51,10 +75,15 @@ pub struct AuditEvent {
     pub timestamp: String,
     pub correlation_id: Option<String>,
 }
+
 impl AuditEvent {
     pub fn new(
-        actor: impl Into<String>, event: impl Into<String>, target: impl Into<String>,
-        result: impl Into<String>, timestamp: impl Into<String>, correlation_id: Option<String>,
+        actor: impl Into<String>,
+        event: impl Into<String>,
+        target: impl Into<String>,
+        result: impl Into<String>,
+        timestamp: impl Into<String>,
+        correlation_id: Option<String>,
     ) -> Result<Self, &'static str> {
         let actor = actor.into();
         let event = event.into();
@@ -69,36 +98,65 @@ impl AuditEvent {
         if correlation_id.as_deref().is_some_and(|id| !is_uuid_v4(id)) {
             return Err("correlation_id must be a canonical UUIDv4");
         }
-        Ok(Self { schema_version: SCHEMA_VERSION, actor, event, target, result, timestamp, correlation_id })
+        Ok(Self {
+            schema_version: SCHEMA_VERSION,
+            actor,
+            event,
+            target,
+            result,
+            timestamp,
+            correlation_id,
+        })
     }
-    pub const fn schema_name(&self) -> &'static str { "dbsare.audit-event" }
+
+    pub const fn schema_name(&self) -> &'static str {
+        "dbsare.audit-event"
+    }
+
     pub fn to_json(&self) -> String {
-        let correlation = self.correlation_id.as_deref()
+        let correlation = self
+            .correlation_id
+            .as_deref()
             .map(|id| format!("\"{}\"", escape_json_string(id)))
             .unwrap_or_else(|| "null".to_owned());
         format!(
             "{{\"schema\":\"{}\",\"schema_version\":{},\"actor\":\"{}\",\"event\":\"{}\",\"target\":\"{}\",\"result\":\"{}\",\"timestamp\":\"{}\",\"correlation_id\":{}}}",
-            self.schema_name(), self.schema_version,
-            escape_json_string(&self.actor), escape_json_string(&self.event),
-            escape_json_string(&self.target), escape_json_string(&self.result),
-            escape_json_string(&self.timestamp), correlation,
+            self.schema_name(),
+            self.schema_version,
+            escape_json_string(&self.actor),
+            escape_json_string(&self.event),
+            escape_json_string(&self.target),
+            escape_json_string(&self.result),
+            escape_json_string(&self.timestamp),
+            correlation,
         )
     }
 }
 
-fn validate_bounded_text(value: &str, max_chars: usize, field: &'static str) -> Result<(), &'static str> {
+fn validate_bounded_text(
+    value: &str,
+    max_chars: usize,
+    field: &'static str,
+) -> Result<(), &'static str> {
     let length = value.chars().count();
-    if length == 0 || length > max_chars { return Err(field); }
+    if length == 0 || length > max_chars {
+        return Err(field);
+    }
     Ok(())
 }
 
+/// Validate the canonical lowercase UUIDv4 representation used by Python.
 pub fn is_uuid_v4(value: &str) -> bool {
     let bytes = value.as_bytes();
     bytes.len() == 36
-        && bytes[8] == b'-' && bytes[13] == b'-'
-        && bytes[18] == b'-' && bytes[23] == b'-'
+        && bytes[8] == b'-'
+        && bytes[13] == b'-'
+        && bytes[18] == b'-'
+        && bytes[23] == b'-'
         && bytes.iter().enumerate().all(|(index, byte)| {
-            if [8, 13, 18, 23].contains(&index) { return *byte == b'-'; }
+            if [8, 13, 18, 23].contains(&index) {
+                return *byte == b'-';
+            }
             byte.is_ascii_digit() || (b'a'..=b'f').contains(byte)
         })
         && bytes[14] == b'4'
@@ -118,7 +176,8 @@ fn escape_json_string(value: &str) -> String {
             '\t' => escaped.push_str("\\t"),
             value if value <= '\u{1F}' => {
                 use std::fmt::Write;
-                write!(&mut escaped, "\\u{:04x}", value as u32).expect("String write cannot fail");
+                write!(&mut escaped, "\\u{:04x}", value as u32)
+                    .expect("String write cannot fail");
             }
             value => escaped.push(value),
         }
@@ -135,7 +194,10 @@ mod tests {
     #[test]
     fn error_codes_match_shared_schema() {
         assert_eq!(ErrorCode::PolicyDenied.as_str(), "policy_denied");
-        assert_eq!(ErrorCode::Configuration.as_str(), "configuration_error");
+        assert_eq!(
+            ErrorCode::Configuration.as_str(),
+            "configuration_error"
+        );
     }
 
     #[test]
@@ -146,9 +208,8 @@ mod tests {
 
     #[test]
     fn error_serialization_matches_python_fixture() {
-        let envelope = ErrorEnvelope::new(
-            ErrorCode::Validation, "invalid \"value\"\\path\n", true,
-        ).unwrap();
+        let envelope =
+            ErrorEnvelope::new(ErrorCode::Validation, "invalid \"value\"\\path\n", true).unwrap();
         let expected = include_str!("../../../../tests/fixtures/contracts/error_v1.json").trim();
         assert_eq!(envelope.to_json(), expected);
     }
@@ -163,19 +224,29 @@ mod tests {
     #[test]
     fn audit_serialization_matches_python_fixture() {
         let event = AuditEvent::new(
-            "core", "evidence_ingested", "evidence-123", "accepted",
+            "core",
+            "evidence_ingested",
+            "evidence-123",
+            "accepted",
             "2026-12-25T00:00:00+00:00",
             Some("123e4567-e89b-42d3-a456-426614174000".to_owned()),
-        ).unwrap();
-        let expected = include_str!("../../../../tests/fixtures/contracts/audit_event_v1.json").trim();
+        )
+        .unwrap();
+        let expected =
+            include_str!("../../../../tests/fixtures/contracts/audit_event_v1.json").trim();
         assert_eq!(event.to_json(), expected);
     }
 
     #[test]
     fn audit_rejects_invalid_correlation_id() {
         assert!(AuditEvent::new(
-            "core", "event", "target", "ok", "2026-12-25T00:00:00Z",
+            "core",
+            "event",
+            "target",
+            "ok",
+            "2026-12-25T00:00:00Z",
             Some("not-an-id".to_owned()),
-        ).is_err());
+        )
+        .is_err());
     }
 }
