@@ -11,7 +11,7 @@
 [![Owner](https://img.shields.io/badge/Owner-ObsiCrypt-111827)](https://github.com/ObsiCrypt)
 [![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux-2563eb)](#platforms-and-runtime)
 [![Architecture](https://img.shields.io/badge/Architecture-Rust%20%2B%20Python-7c3aed)](#rust--python-architecture)
-[![Status](https://img.shields.io/badge/Status-Phase%202%20Complete-16a34a)](docs/STATUS.md)
+[![Status](https://img.shields.io/badge/Status-Phase%203%20In%20Progress-0ea5e9)](docs/STATUS.md)
 
 **English · العربية**
 
@@ -214,9 +214,9 @@ DBSARE is evaluated in an isolated, authorized environment containing attacker s
 | Area | Current repository status |
 |---|---|
 | Python foundation | Phase 1 complete and CI-validated; Core now supervises the Rust runtime through the Phase 2 client adapter |
-| Rust runtime / Cargo workspace | Pinned Rust 1.85.0 workspace with shared contracts and local IPC runtime; Windows/Linux CI passed; not telemetry or enforcement |
-| Windows native telemetry | Not implemented; Phase 3 |
-| Linux telemetry | Native collector suite not implemented; Phase 3 |
+| Rust runtime / Cargo workspace | Pinned Rust 1.85.0 workspace with shared contracts, local IPC, and initial host/process/network telemetry collector; Phase 3 CI pending; no enforcement broker |
+| Windows native telemetry | Initial host/process/network snapshot collector implemented; service discovery and CI validation pending |
+| Linux telemetry | Initial host/process/network snapshot collector implemented; service discovery and CI validation pending |
 | Evidence, Brain, Memory, Reasoning, Investigation | Python foundations present; require further validation and development |
 | Policy / Audit | Foundation present; final enforcement architecture remains planned |
 | Model adapters | Limited existing adapter foundation; not a universal registry |
