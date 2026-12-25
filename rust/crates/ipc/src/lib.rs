@@ -144,7 +144,6 @@ pub fn write_envelope<W: Write>(writer: &mut W, envelope: &IpcEnvelope) -> Resul
     write_frame(writer, &payload)
 }
 
-
 pub fn read_frame_timeout<R: Read>(reader: &mut R, timeout: Duration) -> Result<Vec<u8>, IpcError> {
     let deadline = Instant::now() + timeout;
     let mut header = [0_u8; FRAME_HEADER_BYTES];
