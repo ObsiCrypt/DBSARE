@@ -255,4 +255,42 @@ mod tests {
         assert_eq!(crate::read_envelope(&mut client).unwrap(), request);
         worker.join().unwrap();
     }
+
+    #[cfg(unix)]
+    #[test]
+    fn unix_accept_times_out_without_a_peer() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let root =
+            std::env::temp_dir().join(format!("dbsare-ipc-accept-timeout-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir(&root).unwrap();
+        std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o700)).unwrap();
+
+        let server = LocalIpcServer::bind_unix(&root.join("server.sock")).unwrap();
+        let started = Instant::now();
+        let error = match server.accept_authenticated_timeout(Duration::from_millis(40)) {
+            Err(error) => error,
+            Ok(_) => panic!("accept unexpectedly succeeded without a peer"),
+        };
+        assert_eq!(error.kind(), io::ErrorKind::TimedOut);
+        assert!(started.elapsed() < Duration::from_secs(1));
+        drop(server);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_accept_times_out_without_a_peer() {
+        let name = format!("dbsare-ipc-accept-timeout-{}", std::process::id());
+        let server = LocalIpcServer::bind_windows(&name).unwrap();
+        let started = Instant::now();
+        let error = match server.accept_authenticated_timeout(Duration::from_millis(40)) {
+            Err(error) => error,
+            Ok(_) => panic!("accept unexpectedly succeeded without a peer"),
+        };
+        assert_eq!(error.kind(), io::ErrorKind::TimedOut);
+        assert!(started.elapsed() < Duration::from_secs(1));
+    }
+
 }
