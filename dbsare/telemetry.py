@@ -5,10 +5,11 @@ import math
 import uuid
 from typing import Any
 
-MAX_PROCESS_EVENTS = 512
-MAX_NETWORK_INTERFACES = 64
+MAX_PROCESS_EVENTS = 128
+MAX_NETWORK_INTERFACES = 32
 MAX_SERVICE_EVENTS = 256
 MAX_BATCH_EVENTS = 1 + MAX_PROCESS_EVENTS + MAX_NETWORK_INTERFACES + MAX_SERVICE_EVENTS
+MAX_BATCH_BYTES = 48 * 1024
 
 _EVENT_FIELDS = {
     "schema",
@@ -126,7 +127,7 @@ def validate_telemetry_event(
             raise TelemetryValidationError("process snapshot payload fields do not match schema")
         _integer(payload["pid"], "payload.pid")
         _integer(payload["parent_pid"], "payload.parent_pid", nullable=True)
-        _bounded_text(payload["name"], "payload.name", 256, allow_empty=True)
+        _bounded_text(payload["name"], "payload.name", 128, allow_empty=True)
         _bounded_text(payload["status"], "payload.status", 64)
         _number(payload["cpu_usage_percent"], "payload.cpu_usage_percent", nullable=True)
         _integer(payload["memory_bytes"], "payload.memory_bytes", nullable=True)
@@ -139,7 +140,7 @@ def validate_telemetry_event(
         }
         if set(payload) != required:
             raise TelemetryValidationError("network snapshot payload fields do not match schema")
-        _bounded_text(payload["interface_name"], "payload.interface_name", 128)
+        _bounded_text(payload["interface_name"], "payload.interface_name", 64)
         for key in (
             "bytes_received_total", "bytes_transmitted_total",
             "bytes_received_delta", "bytes_transmitted_delta",
@@ -164,6 +165,10 @@ def validate_telemetry_batch(
         "observed_at_unix_ms", "events", "truncated"
     }:
         raise TelemetryValidationError("telemetry batch fields do not match schema v1")
+    import json
+
+    if len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")) > MAX_BATCH_BYTES:
+        raise TelemetryValidationError("telemetry batch exceeds the bounded response byte budget")
     _integer(payload["observed_at_unix_ms"], "batch.observed_at_unix_ms")
     if type(payload["truncated"]) is not bool:
         raise TelemetryValidationError("batch.truncated must be a boolean")
