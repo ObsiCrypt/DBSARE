@@ -6,17 +6,18 @@
 #[cfg(not(any(target_os = "windows", target_os = "linux")))]
 compile_error!("DBSARE telemetry currently supports Windows and Linux only");
 
-use std::collections::HashMap;
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use dbsare_foundation::is_uuid_v4;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sysinfo::{MemoryRefreshKind, ProcessRefreshKind, RefreshKind, System};
+use sysinfo::{MemoryRefreshKind, RefreshKind, System};
 
 pub const TELEMETRY_SCHEMA: &str = "dbsare.telemetry-event";
 pub const TELEMETRY_SCHEMA_VERSION: u32 = 1;
-pub const COLLECTOR_NAME: &str = "dbsare.sysinfo";
+pub const COLLECTOR_NAME: &str = "dbsare.telemetry";
 pub const COLLECTOR_VERSION: &str = "0.1.0";
 pub const MAX_PROCESS_EVENTS: usize = 512;
 pub const MAX_NETWORK_INTERFACES: usize = 64;
@@ -136,8 +137,8 @@ impl std::fmt::Display for TelemetryError {
 
 impl std::error::Error for TelemetryError {}
 
-/// A long-lived collector. Keep the sysinfo state between snapshots so delta
-/// counters and CPU measurements are based on successive refreshes.
+/// A long-lived collector. Host memory and network counters retain refresh state;
+/// process enumeration uses bounded platform-native metadata snapshots.
 pub struct TelemetryCollector {
     system: System,
     network: NetworkCollector,
@@ -182,28 +183,26 @@ impl TelemetryCollector {
             host_payload(&self.system),
             observed_at,
             correlation.clone(),
+            "sysinfo.system",
         )?);
 
-        let mut processes: Vec<_> = self.system.processes().iter().collect();
-        processes.sort_by_key(|(pid, _)| pid.as_u32());
-        let process_truncated = processes.len() > MAX_PROCESS_EVENTS;
-        for (pid, process) in processes.into_iter().take(MAX_PROCESS_EVENTS) {
-            let name: String = process.name().to_string_lossy().chars().take(256).collect();
-            let cpu = process.cpu_usage();
+        let (processes, process_truncated) = platform_process_snapshots()?;
+        for process in processes {
             let payload = json!({
-                "pid": pid.as_u32(),
-                "parent_pid": process.parent().map(|parent| parent.as_u32()),
-                "name": name,
-                "status": format!("{:?}", process.status()),
-                "cpu_usage_percent": if cpu.is_finite() { Some(cpu.max(0.0)) } else { None },
-                "memory_bytes": process.memory(),
-                "start_time_unix_seconds": process.start_time(),
+                "pid": process.pid,
+                "parent_pid": process.parent_pid,
+                "name": process.name,
+                "status": process.status,
+                "cpu_usage_percent": process.cpu_usage_percent,
+                "memory_bytes": process.memory_bytes,
+                "start_time_unix_seconds": process.start_time_unix_seconds,
             });
             events.push(build_event(
                 "process.snapshot",
                 payload,
                 observed_at,
                 correlation.clone(),
+                process_collection_method(),
             )?);
         }
 
@@ -221,6 +220,7 @@ impl TelemetryCollector {
                 payload,
                 observed_at,
                 correlation.clone(),
+                network_collection_method(),
             )?);
         }
 
@@ -233,6 +233,202 @@ impl TelemetryCollector {
             events,
             truncated: process_truncated || network_truncated,
         })
+    }
+}
+
+
+#[derive(Debug, Clone)]
+struct ProcessSnapshot {
+    pid: u32,
+    parent_pid: Option<u32>,
+    name: String,
+    status: String,
+    cpu_usage_percent: Option<f64>,
+    memory_bytes: Option<u64>,
+    start_time_unix_seconds: Option<u64>,
+}
+
+#[cfg(target_os = "linux")]
+fn platform_process_snapshots() -> Result<(Vec<ProcessSnapshot>, bool), TelemetryError> {
+    let entries = std::fs::read_dir("/proc")
+        .map_err(|error| TelemetryError::Collection(error.to_string()))?;
+    let mut selected = BinaryHeap::<Reverse<u32>>::new();
+    let mut total_seen = 0_usize;
+
+    for entry in entries.flatten() {
+        if !entry.file_type().map(|kind| kind.is_dir()).unwrap_or(false) {
+            continue;
+        }
+        let Some(pid) = entry.file_name().to_str().and_then(|name| name.parse::<u32>().ok()) else {
+            continue;
+        };
+        total_seen = total_seen.saturating_add(1);
+        selected.push(Reverse(pid));
+        if selected.len() > MAX_PROCESS_EVENTS {
+            selected.pop();
+        }
+    }
+
+    let truncated = total_seen > MAX_PROCESS_EVENTS;
+    let mut pids: Vec<u32> = selected.into_iter().map(|Reverse(pid)| pid).collect();
+    pids.sort_unstable();
+
+    let mut processes = Vec::with_capacity(pids.len());
+    for pid in pids {
+        let process_dir = std::path::Path::new("/proc").join(pid.to_string());
+        let name = std::fs::read_to_string(process_dir.join("comm"))
+            .unwrap_or_default()
+            .trim()
+            .chars()
+            .take(256)
+            .collect();
+        let status_text = std::fs::read_to_string(process_dir.join("status")).unwrap_or_default();
+        let mut parent_pid = None;
+        let mut status = "unknown".to_owned();
+        let mut memory_bytes = None;
+
+        for line in status_text.lines() {
+            if let Some(value) = line.strip_prefix("PPid:") {
+                parent_pid = value.trim().parse::<u32>().ok();
+            } else if let Some(value) = line.strip_prefix("State:") {
+                status = value.trim().chars().take(64).collect();
+            } else if let Some(value) = line.strip_prefix("VmRSS:") {
+                let kib = value.split_whitespace().next().and_then(|raw| raw.parse::<u64>().ok());
+                memory_bytes = kib.map(|amount| amount.saturating_mul(1024));
+            }
+        }
+
+        processes.push(ProcessSnapshot {
+            pid,
+            parent_pid,
+            name,
+            status,
+            cpu_usage_percent: None,
+            memory_bytes,
+            start_time_unix_seconds: None,
+        });
+    }
+    Ok((processes, truncated))
+}
+
+#[cfg(windows)]
+#[repr(C)]
+#[allow(dead_code)]
+struct ProcessEntry32W {
+    size: u32,
+    usage_count: u32,
+    process_id: u32,
+    default_heap_id: usize,
+    module_id: u32,
+    thread_count: u32,
+    parent_process_id: u32,
+    base_priority: i32,
+    flags: u32,
+    executable_name: [u16; 260],
+}
+
+#[cfg(windows)]
+#[link(name = "kernel32")]
+extern "system" {
+    fn CreateToolhelp32Snapshot(flags: u32, process_id: u32) -> *mut std::ffi::c_void;
+    fn Process32FirstW(
+        snapshot: *mut std::ffi::c_void,
+        entry: *mut ProcessEntry32W,
+    ) -> i32;
+    fn Process32NextW(
+        snapshot: *mut std::ffi::c_void,
+        entry: *mut ProcessEntry32W,
+    ) -> i32;
+    fn CloseHandle(handle: *mut std::ffi::c_void) -> i32;
+}
+
+#[cfg(windows)]
+struct ProcessSnapshotHandle(*mut std::ffi::c_void);
+
+#[cfg(windows)]
+impl Drop for ProcessSnapshotHandle {
+    fn drop(&mut self) {
+        unsafe {
+            CloseHandle(self.0);
+        }
+    }
+}
+
+#[cfg(windows)]
+fn platform_process_snapshots() -> Result<(Vec<ProcessSnapshot>, bool), TelemetryError> {
+    use std::ffi::c_void;
+    use std::mem::{size_of, zeroed};
+
+    const TH32CS_SNAPPROCESS: u32 = 0x0000_0002;
+    let invalid_handle = -1_isize as *mut c_void;
+    let raw_handle = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) };
+    if raw_handle == invalid_handle {
+        return Err(TelemetryError::Collection(
+            "CreateToolhelp32Snapshot failed".to_owned(),
+        ));
+    }
+    let _handle = ProcessSnapshotHandle(raw_handle);
+
+    let mut entry: ProcessEntry32W = unsafe { zeroed() };
+    entry.size = size_of::<ProcessEntry32W>() as u32;
+    if unsafe { Process32FirstW(raw_handle, &mut entry) } == 0 {
+        return Ok((Vec::new(), false));
+    }
+
+    let mut processes = Vec::with_capacity(MAX_PROCESS_EVENTS);
+    let mut truncated = false;
+    loop {
+        if processes.len() == MAX_PROCESS_EVENTS {
+            truncated = true;
+            break;
+        }
+        let name_end = entry
+            .executable_name
+            .iter()
+            .position(|character| *character == 0)
+            .unwrap_or(entry.executable_name.len());
+        let name: String = String::from_utf16_lossy(&entry.executable_name[..name_end])
+            .chars()
+            .take(256)
+            .collect();
+        processes.push(ProcessSnapshot {
+            pid: entry.process_id,
+            parent_pid: (entry.parent_process_id != 0).then_some(entry.parent_process_id),
+            name,
+            status: "running".to_owned(),
+            cpu_usage_percent: None,
+            memory_bytes: None,
+            start_time_unix_seconds: None,
+        });
+        entry.size = size_of::<ProcessEntry32W>() as u32;
+        if unsafe { Process32NextW(raw_handle, &mut entry) } == 0 {
+            break;
+        }
+    }
+    processes.sort_by_key(|process| process.pid);
+    Ok((processes, truncated))
+}
+
+#[cfg(not(any(target_os = "linux", windows)))]
+fn platform_process_snapshots() -> Result<(Vec<ProcessSnapshot>, bool), TelemetryError> {
+    Err(TelemetryError::UnsupportedPlatform)
+}
+
+#[cfg(target_os = "linux")]
+fn process_collection_method() -> &'static str {
+    "linux.procfs"
+}
+
+#[cfg(windows)]
+fn process_collection_method() -> &'static str {
+    "windows.toolhelp32"
+}
+
+fn network_collection_method() -> &'static str {
+    if cfg!(windows) {
+        "windows.iphlpapi.getiftable"
+    } else {
+        "linux.procfs.net_dev"
     }
 }
 
@@ -456,14 +652,7 @@ fn platform_network_samples() -> Result<Vec<NetworkSample>, TelemetryError> {
 }
 
 fn refresh_kind() -> RefreshKind {
-    RefreshKind::nothing()
-        .with_memory(MemoryRefreshKind::everything())
-        .with_processes(
-            ProcessRefreshKind::nothing()
-                .with_cpu()
-                .with_memory()
-                .without_tasks(),
-        )
+    RefreshKind::nothing().with_memory(MemoryRefreshKind::everything())
 }
 
 fn host_payload(system: &System) -> Value {
@@ -484,6 +673,7 @@ fn build_event(
     payload: Value,
     observed_at_unix_ms: u64,
     correlation_id: Option<String>,
+    method: &str,
 ) -> Result<TelemetryEvent, TelemetryError> {
     let event = TelemetryEvent {
         schema: TELEMETRY_SCHEMA.to_owned(),
@@ -496,7 +686,7 @@ fn build_event(
         collector: CollectorMetadata {
             name: COLLECTOR_NAME.to_owned(),
             version: COLLECTOR_VERSION.to_owned(),
-            method: "sysinfo".to_owned(),
+            method: method.to_owned(),
         },
         sensitivity: "internal".to_owned(),
         payload,
@@ -568,7 +758,6 @@ fn fill_random_bytes(bytes: &mut [u8]) -> Result<(), TelemetryError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sysinfo::UpdateKind;
 
     #[test]
     fn network_counter_deltas_handle_wrap_and_reset() {
@@ -577,19 +766,6 @@ mod tests {
         assert_eq!(counter_delta(u32::MAX as u64 - 2, 3, 32), 6);
     }
 
-    #[test]
-    fn process_refresh_never_reads_command_line_environment_executable_path_or_user() {
-        let refresh = ProcessRefreshKind::nothing()
-            .with_cpu()
-            .with_memory()
-            .without_tasks();
-        assert_eq!(refresh.cmd(), UpdateKind::Never);
-        assert_eq!(refresh.environ(), UpdateKind::Never);
-        assert_eq!(refresh.exe(), UpdateKind::Never);
-        assert_eq!(refresh.cwd(), UpdateKind::Never);
-        assert_eq!(refresh.user(), UpdateKind::Never);
-        assert!(!refresh.tasks());
-    }
 
     #[test]
     fn shared_host_fixture_deserializes_and_validates() {
