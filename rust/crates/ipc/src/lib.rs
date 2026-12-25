@@ -1,6 +1,7 @@
 //! Versioned, bounded local IPC protocol primitives.
 
 use std::io::{self, Read, Write};
+use std::time::{Duration, Instant};
 
 use dbsare_foundation::is_uuid_v4;
 use serde::{Deserialize, Serialize};
@@ -143,6 +144,127 @@ pub fn write_envelope<W: Write>(writer: &mut W, envelope: &IpcEnvelope) -> Resul
     write_frame(writer, &payload)
 }
 
+
+pub fn read_frame_timeout<R: Read>(
+    reader: &mut R,
+    timeout: Duration,
+) -> Result<Vec<u8>, IpcError> {
+    let deadline = Instant::now() + timeout;
+    let mut header = [0_u8; FRAME_HEADER_BYTES];
+    read_exact_until(reader, &mut header, deadline)?;
+    let length = u32::from_be_bytes(header) as usize;
+    validate_frame_length(length)?;
+    let mut payload = vec![0_u8; length];
+    read_exact_until(reader, &mut payload, deadline)?;
+    Ok(payload)
+}
+
+pub fn write_frame_timeout<W: Write>(
+    writer: &mut W,
+    payload: &[u8],
+    timeout: Duration,
+) -> Result<(), IpcError> {
+    validate_frame_length(payload.len())?;
+    let deadline = Instant::now() + timeout;
+    let length =
+        u32::try_from(payload.len()).map_err(|_| IpcError::FrameTooLarge(payload.len()))?;
+    write_all_until(writer, &length.to_be_bytes(), deadline)?;
+    write_all_until(writer, payload, deadline)?;
+    writer.flush()?;
+    Ok(())
+}
+
+pub fn read_envelope_timeout<R: Read>(
+    reader: &mut R,
+    timeout: Duration,
+) -> Result<IpcEnvelope, IpcError> {
+    let payload = read_frame_timeout(reader, timeout)?;
+    let envelope: IpcEnvelope =
+        serde_json::from_slice(&payload).map_err(IpcError::InvalidJson)?;
+    envelope.validate()?;
+    Ok(envelope)
+}
+
+pub fn write_envelope_timeout<W: Write>(
+    writer: &mut W,
+    envelope: &IpcEnvelope,
+    timeout: Duration,
+) -> Result<(), IpcError> {
+    envelope.validate()?;
+    let payload = serde_json::to_vec(envelope).map_err(IpcError::InvalidJson)?;
+    write_frame_timeout(writer, &payload, timeout)
+}
+
+fn read_exact_until<R: Read>(
+    reader: &mut R,
+    buffer: &mut [u8],
+    deadline: Instant,
+) -> Result<(), IpcError> {
+    let mut offset = 0;
+    while offset < buffer.len() {
+        match reader.read(&mut buffer[offset..]) {
+            Ok(0) => {
+                return Err(IpcError::Io(io::Error::new(
+                    io::ErrorKind::UnexpectedEof,
+                    "IPC peer disconnected during a frame",
+                )));
+            }
+            Ok(read) => offset += read,
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted
+                ) =>
+            {
+                if Instant::now() >= deadline {
+                    return Err(IpcError::Io(io::Error::new(
+                        io::ErrorKind::TimedOut,
+                        "IPC frame read timed out",
+                    )));
+                }
+                std::thread::sleep(Duration::from_millis(2));
+            }
+            Err(error) => return Err(IpcError::Io(error)),
+        }
+    }
+    Ok(())
+}
+
+fn write_all_until<W: Write>(
+    writer: &mut W,
+    buffer: &[u8],
+    deadline: Instant,
+) -> Result<(), IpcError> {
+    let mut offset = 0;
+    while offset < buffer.len() {
+        match writer.write(&buffer[offset..]) {
+            Ok(0) => {
+                return Err(IpcError::Io(io::Error::new(
+                    io::ErrorKind::WriteZero,
+                    "IPC peer stopped accepting frame bytes",
+                )));
+            }
+            Ok(written) => offset += written,
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted
+                ) =>
+            {
+                if Instant::now() >= deadline {
+                    return Err(IpcError::Io(io::Error::new(
+                        io::ErrorKind::TimedOut,
+                        "IPC frame write timed out",
+                    )));
+                }
+                std::thread::sleep(Duration::from_millis(2));
+            }
+            Err(error) => return Err(IpcError::Io(error)),
+        }
+    }
+    Ok(())
+}
+
 fn validate_frame_length(length: usize) -> Result<(), IpcError> {
     if length == 0 {
         return Err(IpcError::EmptyFrame);
@@ -229,4 +351,49 @@ mod tests {
             Err(IpcError::PayloadMustBeObject)
         ));
     }
+
+    struct WouldBlockReader;
+
+    impl Read for WouldBlockReader {
+        fn read(&mut self, _buffer: &mut [u8]) -> io::Result<usize> {
+            Err(io::Error::from(io::ErrorKind::WouldBlock))
+        }
+    }
+
+    struct WouldBlockWriter;
+
+    impl Write for WouldBlockWriter {
+        fn write(&mut self, _buffer: &[u8]) -> io::Result<usize> {
+            Err(io::Error::from(io::ErrorKind::WouldBlock))
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn nonblocking_frame_io_obeys_absolute_deadlines() {
+        let read_error = read_frame_timeout(
+            &mut WouldBlockReader,
+            Duration::from_millis(20),
+        )
+        .unwrap_err();
+        assert!(matches!(
+            read_error,
+            IpcError::Io(ref error) if error.kind() == io::ErrorKind::TimedOut
+        ));
+
+        let write_error = write_frame_timeout(
+            &mut WouldBlockWriter,
+            b"{}",
+            Duration::from_millis(20),
+        )
+        .unwrap_err();
+        assert!(matches!(
+            write_error,
+            IpcError::Io(ref error) if error.kind() == io::ErrorKind::TimedOut
+        ));
+    }
+
 }
