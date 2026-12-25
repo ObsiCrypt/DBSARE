@@ -3,6 +3,9 @@
 //! The collector intentionally excludes command lines, environment variables,
 //! usernames, executable paths, file contents, IP addresses, and MAC addresses.
 
+#[cfg(not(any(target_os = "windows", target_os = "linux")))]
+compile_error!("DBSARE telemetry currently supports Windows and Linux only");
+
 use std::collections::HashMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -343,6 +346,7 @@ fn platform_network_samples() -> Result<Vec<NetworkSample>, TelemetryError> {
     // interface index and byte counters are read; physical-address bytes are
     // deliberately never accessed or copied into DBSARE data structures.
     #[repr(C)]
+    #[allow(dead_code)]
     struct MibIfRow {
         name: [u16; 256],
         index: u32,
