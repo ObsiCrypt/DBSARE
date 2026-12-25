@@ -96,3 +96,39 @@ def test_python_ipc_rejects_malformed_json():
     connection = MemoryConnection(struct.pack(">I", 1) + b"{")
     with pytest.raises(IpcProtocolError):
         read_frame(connection)
+
+@pytest.mark.skipif(__import__("os").name == "nt", reason="Unix-domain-socket integration test")
+def test_local_ipc_client_authenticates_same_user_server(tmp_path):
+    import os
+    import socket
+    import threading
+
+    from dbsare.ipc import LocalIpcClient, encode_frame, read_frame
+
+    socket_path = tmp_path / "dbsare-test.sock"
+    listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    listener.bind(str(socket_path))
+    os.chmod(socket_path, 0o600)
+    listener.listen(1)
+
+    def serve_once():
+        connection, _ = listener.accept()
+        with connection:
+            request = read_frame(connection)
+            response = dict(
+                request,
+                message_type="health_response",
+                payload={"status": "ok"},
+            )
+            connection.sendall(encode_frame(response))
+        listener.close()
+
+    worker = threading.Thread(target=serve_once, daemon=True)
+    worker.start()
+    with LocalIpcClient(str(socket_path), expected_peer_pid=os.getpid()) as client:
+        response = client.request(FIXTURE)
+        assert client.peer_pid == os.getpid()
+        assert response["message_type"] == "health_response"
+        assert response["payload"] == {"status": "ok"}
+    worker.join(timeout=2)
+    assert not worker.is_alive()

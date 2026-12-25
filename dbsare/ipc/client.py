@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import socket
+import stat
 import struct
 from typing import Any
 
@@ -142,6 +143,8 @@ class _WindowsNamedPipe:
             wintypes.LPVOID,
         ]
         kernel32.WriteFile.restype = wintypes.BOOL
+        kernel32.GetNamedPipeServerProcessId.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+        kernel32.GetNamedPipeServerProcessId.restype = wintypes.BOOL
         kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
         kernel32.CloseHandle.restype = wintypes.BOOL
 
@@ -166,6 +169,13 @@ class _WindowsNamedPipe:
             error = ctypes.WinError(ctypes.get_last_error())
             self.close()
             raise error
+
+        server_pid = wintypes.DWORD()
+        if not kernel32.GetNamedPipeServerProcessId(handle, ctypes.byref(server_pid)):
+            error = ctypes.WinError(ctypes.get_last_error())
+            self.close()
+            raise error
+        self.server_pid = server_pid.value
 
     def sendall(self, payload: bytes) -> None:
         offset = 0
@@ -209,9 +219,16 @@ class _WindowsNamedPipe:
 class LocalIpcClient:
     """Request/response client; OS-level socket/pipe ACLs authenticate the peer."""
 
-    def __init__(self, address: str, timeout: float = 5.0) -> None:
+    def __init__(
+        self,
+        address: str,
+        timeout: float = 5.0,
+        expected_peer_pid: int | None = None,
+    ) -> None:
         self.address = address
         self.timeout = timeout
+        self.expected_peer_pid = expected_peer_pid
+        self.peer_pid: int | None = None
         self._connection = None
 
     def connect(self) -> None:
@@ -222,12 +239,43 @@ class LocalIpcClient:
             prefix = "\\\\.\\pipe\\"
             if not pipe.startswith(prefix):
                 pipe = prefix + pipe
-            self._connection = _WindowsNamedPipe(pipe, self.timeout)
+            connection = _WindowsNamedPipe(pipe, self.timeout)
+            if (
+                self.expected_peer_pid is not None
+                and connection.server_pid != self.expected_peer_pid
+            ):
+                connection.close()
+                raise PermissionError("named-pipe server PID does not match expected peer")
+            self.peer_pid = connection.server_pid
+            self._connection = connection
         else:
+            socket_path = os.fspath(self.address)
+            metadata = os.stat(socket_path, follow_symlinks=False)
+            if (
+                not stat.S_ISSOCK(metadata.st_mode)
+                or metadata.st_uid != os.geteuid()
+                or stat.S_IMODE(metadata.st_mode) & 0o077
+            ):
+                raise PermissionError("IPC socket must be a private socket owned by this user")
             connection = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
             connection.settimeout(self.timeout)
             try:
-                connection.connect(self.address)
+                connection.connect(socket_path)
+                peer_option = getattr(socket, "SO_PEERCRED", None)
+                if peer_option is None:
+                    raise PermissionError("SO_PEERCRED is required for Linux IPC authentication")
+                credentials = connection.getsockopt(
+                    socket.SOL_SOCKET, peer_option, struct.calcsize("3i")
+                )
+                peer_pid, peer_uid, _peer_gid = struct.unpack("3i", credentials)
+                if peer_uid != os.geteuid():
+                    raise PermissionError("IPC server UID does not match current user")
+                if (
+                    self.expected_peer_pid is not None
+                    and peer_pid != self.expected_peer_pid
+                ):
+                    raise PermissionError("IPC server PID does not match expected peer")
+                self.peer_pid = peer_pid
             except Exception:
                 connection.close()
                 raise
