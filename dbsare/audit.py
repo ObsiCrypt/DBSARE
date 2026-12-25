@@ -21,10 +21,7 @@ class AuditEvent:
         if any(not isinstance(value, str) or not value.strip() for value in values):
             raise ValueError("audit actor, event, target, and result are required")
         return cls(
-            actor=actor,
-            event=event,
-            target=target,
-            result=result,
+            actor=actor, event=event, target=target, result=result,
             timestamp=datetime.now(timezone.utc).isoformat(),
             correlation_id=current_correlation_id(),
         )
