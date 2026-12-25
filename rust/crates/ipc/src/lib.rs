@@ -73,7 +73,10 @@ impl std::fmt::Display for IpcError {
             Self::Io(error) => write!(formatter, "IPC I/O error: {error}"),
             Self::EmptyFrame => write!(formatter, "IPC frame cannot be empty"),
             Self::FrameTooLarge(length) => {
-                write!(formatter, "IPC frame exceeds {MAX_FRAME_BYTES} bytes: {length}")
+                write!(
+                    formatter,
+                    "IPC frame exceeds {MAX_FRAME_BYTES} bytes: {length}"
+                )
             }
             Self::InvalidJson(error) => write!(formatter, "invalid IPC JSON: {error}"),
             Self::InvalidSchema => write!(formatter, "invalid IPC envelope schema"),
@@ -117,7 +120,8 @@ pub fn read_frame<R: Read>(reader: &mut R) -> Result<Vec<u8>, IpcError> {
 
 pub fn write_frame<W: Write>(writer: &mut W, payload: &[u8]) -> Result<(), IpcError> {
     validate_frame_length(payload.len())?;
-    let length = u32::try_from(payload.len()).map_err(|_| IpcError::FrameTooLarge(payload.len()))?;
+    let length =
+        u32::try_from(payload.len()).map_err(|_| IpcError::FrameTooLarge(payload.len()))?;
     writer.write_all(&length.to_be_bytes())?;
     writer.write_all(payload)?;
     writer.flush()?;
@@ -126,16 +130,12 @@ pub fn write_frame<W: Write>(writer: &mut W, payload: &[u8]) -> Result<(), IpcEr
 
 pub fn read_envelope<R: Read>(reader: &mut R) -> Result<IpcEnvelope, IpcError> {
     let payload = read_frame(reader)?;
-    let envelope: IpcEnvelope =
-        serde_json::from_slice(&payload).map_err(IpcError::InvalidJson)?;
+    let envelope: IpcEnvelope = serde_json::from_slice(&payload).map_err(IpcError::InvalidJson)?;
     envelope.validate()?;
     Ok(envelope)
 }
 
-pub fn write_envelope<W: Write>(
-    writer: &mut W,
-    envelope: &IpcEnvelope,
-) -> Result<(), IpcError> {
+pub fn write_envelope<W: Write>(writer: &mut W, envelope: &IpcEnvelope) -> Result<(), IpcError> {
     envelope.validate()?;
     let payload = serde_json::to_vec(envelope).map_err(IpcError::InvalidJson)?;
     write_frame(writer, &payload)
@@ -194,10 +194,7 @@ mod tests {
         ));
 
         let mut truncated = Cursor::new([0, 0, 0, 5, b'{', b'}']);
-        assert!(matches!(
-            read_frame(&mut truncated),
-            Err(IpcError::Io(_))
-        ));
+        assert!(matches!(read_frame(&mut truncated), Err(IpcError::Io(_))));
     }
 
     #[test]
@@ -211,10 +208,7 @@ mod tests {
 
         let mut value = fixture();
         value.message_id = "not-a-uuid".to_owned();
-        assert!(matches!(
-            value.validate(),
-            Err(IpcError::InvalidMessageId)
-        ));
+        assert!(matches!(value.validate(), Err(IpcError::InvalidMessageId)));
 
         let mut value = fixture();
         value.correlation_id = Some("not-a-uuid".to_owned());
