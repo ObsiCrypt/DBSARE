@@ -132,3 +132,12 @@ def test_local_ipc_client_authenticates_same_user_server(tmp_path):
         assert response["payload"] == {"status": "ok"}
     worker.join(timeout=2)
     assert not worker.is_alive()
+
+def test_python_ipc_response_must_match_request_identifiers():
+    from dbsare.ipc import LocalIpcClient
+
+    mismatched = dict(FIXTURE, message_id="123e4567-e89b-42d3-a456-426614174099")
+    client = LocalIpcClient("unused")
+    client._connection = MemoryConnection(encode_frame(mismatched))
+    with pytest.raises(IpcProtocolError):
+        client.request(FIXTURE)
