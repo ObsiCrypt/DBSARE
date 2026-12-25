@@ -5,6 +5,7 @@ from .config import Config
 from .correlation import CorrelationEngine
 from .environment import EnvironmentModel
 from .evidence import Evidence, EvidencePipeline
+from .identifiers import correlation_scope, current_correlation_id, new_id
 from .investigation import InvestigationEngine
 from .investigator import InvestigationPlanner
 from .memory import Memory
@@ -30,12 +31,13 @@ class DBSARECore:
         self.audit: list[AuditEvent] = []
 
     def ingest_evidence(self, source: str, kind: str, payload: dict) -> Evidence:
-        item = self.evidence.ingest(source, kind, payload)
-        if self.store is not None:
-            self.store.put_evidence(item)
-        normalize(item, self.brain)
-        self.record_audit("core", "evidence_ingested", item.id, "accepted")
-        return item
+        with correlation_scope(current_correlation_id()):
+            item = self.evidence.ingest(source, kind, payload)
+            if self.store is not None:
+                self.store.put_evidence(item)
+            normalize(item, self.brain)
+            self.record_audit("core", "evidence_ingested", item.id, "accepted")
+            return item
 
     def correlate_evidence(self) -> list:
         correlations = self.correlation.correlate(self.evidence.export())
@@ -45,13 +47,15 @@ class DBSARECore:
         return correlations
 
     def investigate(self, hypothesis: str, evidence_ids: list[str]):
-        for evidence_id in evidence_ids:
-            if self.evidence.get(evidence_id) is None:
-                raise ValueError(f"unknown evidence id: {evidence_id}")
-        record = self.reasoning.analyze(evidence_ids, hypothesis)
-        investigation = self.investigation.create(f"inv-{len(self.investigation.active) + 1}")
-        investigation.hypotheses.append(hypothesis)
-        return investigation, self.planner.plan(hypothesis), record
+        with correlation_scope(current_correlation_id()):
+            for evidence_id in evidence_ids:
+                if self.evidence.get(evidence_id) is None:
+                    raise ValueError(f"unknown evidence id: {evidence_id}")
+            record = self.reasoning.analyze(evidence_ids, hypothesis)
+            investigation = self.investigation.create(new_id())
+            investigation.hypotheses.append(hypothesis)
+            self.record_audit("core", "investigation_created", investigation.id, "planned")
+            return investigation, self.planner.plan(hypothesis), record
 
     def record_audit(self, actor: str, event: str, target: str, result: str) -> AuditEvent:
         item = AuditEvent.create(actor, event, target, result)
