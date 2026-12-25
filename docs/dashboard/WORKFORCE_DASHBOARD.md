@@ -1,6 +1,6 @@
 # DBSARE Workforce and Operations Dashboard
 
-**Status:** Proposed
+**Status:** Approved target architecture; implementation planned
 
 ## 1. Purpose
 
