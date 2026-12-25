@@ -1,16 +1,9 @@
-//! Minimal Rust-side shared contract primitives. No privileged operations live here.
+//! Shared Rust foundation contract primitives. No privileged operations live here.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ErrorCode {
-    Configuration,
-    Validation,
-    NotFound,
-    Conflict,
-    Unavailable,
-    Internal,
-    PolicyDenied,
+    Configuration, Validation, NotFound, Conflict, Unavailable, Internal, PolicyDenied,
 }
-
 impl ErrorCode {
     pub const fn as_str(self) -> &'static str {
         match self {
@@ -32,36 +25,84 @@ pub struct ErrorEnvelope {
     pub message: String,
     pub retryable: bool,
 }
-
 impl ErrorEnvelope {
-    pub fn new(
-        code: ErrorCode,
-        message: impl Into<String>,
-        retryable: bool,
-    ) -> Result<Self, &'static str> {
+    pub fn new(code: ErrorCode, message: impl Into<String>, retryable: bool) -> Result<Self, &'static str> {
         let message = message.into();
-        let length = message.chars().count();
-        if length == 0 || length > 1024 {
-            return Err("error message must contain 1..=1024 characters");
-        }
+        validate_bounded_text(&message, 1024, "error message")?;
         Ok(Self { schema_version: SCHEMA_VERSION, code, message, retryable })
     }
-
-    pub const fn schema_name(&self) -> &'static str {
-        "dbsare.error"
-    }
-
-    /// Serialize using the same field names and order as the v1 shared contract.
+    pub const fn schema_name(&self) -> &'static str { "dbsare.error" }
     pub fn to_json(&self) -> String {
         format!(
             "{{\"schema\":\"{}\",\"schema_version\":{},\"code\":\"{}\",\"message\":\"{}\",\"retryable\":{}}}",
-            self.schema_name(),
-            self.schema_version,
-            self.code.as_str(),
-            escape_json_string(&self.message),
-            self.retryable,
+            self.schema_name(), self.schema_version, self.code.as_str(),
+            escape_json_string(&self.message), self.retryable,
         )
     }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AuditEvent {
+    pub schema_version: u32,
+    pub actor: String,
+    pub event: String,
+    pub target: String,
+    pub result: String,
+    pub timestamp: String,
+    pub correlation_id: Option<String>,
+}
+impl AuditEvent {
+    pub fn new(
+        actor: impl Into<String>, event: impl Into<String>, target: impl Into<String>,
+        result: impl Into<String>, timestamp: impl Into<String>, correlation_id: Option<String>,
+    ) -> Result<Self, &'static str> {
+        let actor = actor.into();
+        let event = event.into();
+        let target = target.into();
+        let result = result.into();
+        let timestamp = timestamp.into();
+        validate_bounded_text(&actor, 256, "audit actor")?;
+        validate_bounded_text(&event, 256, "audit event")?;
+        validate_bounded_text(&target, 1024, "audit target")?;
+        validate_bounded_text(&result, 256, "audit result")?;
+        validate_bounded_text(&timestamp, 64, "audit timestamp")?;
+        if correlation_id.as_deref().is_some_and(|id| !is_uuid_v4(id)) {
+            return Err("correlation_id must be a canonical UUIDv4");
+        }
+        Ok(Self { schema_version: SCHEMA_VERSION, actor, event, target, result, timestamp, correlation_id })
+    }
+    pub const fn schema_name(&self) -> &'static str { "dbsare.audit-event" }
+    pub fn to_json(&self) -> String {
+        let correlation = self.correlation_id.as_deref()
+            .map(|id| format!("\"{}\"", escape_json_string(id)))
+            .unwrap_or_else(|| "null".to_owned());
+        format!(
+            "{{\"schema\":\"{}\",\"schema_version\":{},\"actor\":\"{}\",\"event\":\"{}\",\"target\":\"{}\",\"result\":\"{}\",\"timestamp\":\"{}\",\"correlation_id\":{}}}",
+            self.schema_name(), self.schema_version,
+            escape_json_string(&self.actor), escape_json_string(&self.event),
+            escape_json_string(&self.target), escape_json_string(&self.result),
+            escape_json_string(&self.timestamp), correlation,
+        )
+    }
+}
+
+fn validate_bounded_text(value: &str, max_chars: usize, field: &'static str) -> Result<(), &'static str> {
+    let length = value.chars().count();
+    if length == 0 || length > max_chars { return Err(field); }
+    Ok(())
+}
+
+pub fn is_uuid_v4(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    bytes.len() == 36
+        && bytes[8] == b'-' && bytes[13] == b'-'
+        && bytes[18] == b'-' && bytes[23] == b'-'
+        && bytes.iter().enumerate().all(|(index, byte)| {
+            if [8, 13, 18, 23].contains(&index) { return *byte == b'-'; }
+            byte.is_ascii_digit() || (b'a'..=b'f').contains(byte)
+        })
+        && bytes[14] == b'4'
+        && matches!(bytes[19], b'8' | b'9' | b'a' | b'b')
 }
 
 fn escape_json_string(value: &str) -> String {
@@ -77,8 +118,7 @@ fn escape_json_string(value: &str) -> String {
             '\t' => escaped.push_str("\\t"),
             value if value <= '\u{1F}' => {
                 use std::fmt::Write;
-                write!(&mut escaped, "\\u{:04x}", value as u32)
-                    .expect("writing to String cannot fail");
+                write!(&mut escaped, "\\u{:04x}", value as u32).expect("String write cannot fail");
             }
             value => escaped.push(value),
         }
@@ -105,20 +145,37 @@ mod tests {
     }
 
     #[test]
-    fn envelope_uses_version_one() {
-        let envelope = ErrorEnvelope::new(ErrorCode::PolicyDenied, "denied", false).unwrap();
-        assert_eq!(envelope.schema_name(), "dbsare.error");
-        assert_eq!(envelope.schema_version, SCHEMA_VERSION);
-    }
-
-    #[test]
-    fn rust_serialization_matches_shared_fixture() {
+    fn error_serialization_matches_python_fixture() {
         let envelope = ErrorEnvelope::new(
-            ErrorCode::Validation,
-            "invalid \"value\"\\path\n",
-            true,
+            ErrorCode::Validation, "invalid \"value\"\\path\n", true,
         ).unwrap();
         let expected = include_str!("../../../../tests/fixtures/contracts/error_v1.json").trim();
         assert_eq!(envelope.to_json(), expected);
+    }
+
+    #[test]
+    fn uuid_v4_validation_matches_python_contract() {
+        assert!(is_uuid_v4("123e4567-e89b-42d3-a456-426614174000"));
+        assert!(!is_uuid_v4("123e4567-e89b-12d3-a456-426614174000"));
+        assert!(!is_uuid_v4("123E4567-E89B-42D3-A456-426614174000"));
+    }
+
+    #[test]
+    fn audit_serialization_matches_python_fixture() {
+        let event = AuditEvent::new(
+            "core", "evidence_ingested", "evidence-123", "accepted",
+            "2026-12-25T00:00:00+00:00",
+            Some("123e4567-e89b-42d3-a456-426614174000".to_owned()),
+        ).unwrap();
+        let expected = include_str!("../../../../tests/fixtures/contracts/audit_event_v1.json").trim();
+        assert_eq!(event.to_json(), expected);
+    }
+
+    #[test]
+    fn audit_rejects_invalid_correlation_id() {
+        assert!(AuditEvent::new(
+            "core", "event", "target", "ok", "2026-12-25T00:00:00Z",
+            Some("not-an-id".to_owned()),
+        ).is_err());
     }
 }
