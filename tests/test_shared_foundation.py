@@ -259,3 +259,14 @@ def test_audit_event_rejects_invalid_timestamp_and_identifier():
             "2026-12-25T00:00:00+00:00",
             "123e4567-e89b-12d3-a456-426614174000",
         )
+
+def test_windows_data_directory_uses_localappdata(tmp_path, monkeypatch):
+    monkeypatch.setattr("dbsare.config.platform.system", lambda: "Windows")
+    assert default_data_dir({"LOCALAPPDATA": str(tmp_path)}) == tmp_path / "DBSARE"
+
+
+def test_config_rejects_unknown_overrides(tmp_path):
+    from dbsare.errors import DBSAREError
+
+    with pytest.raises(DBSAREError):
+        Config.from_env(data_dir=str(tmp_path), unknown_security_option="enabled")

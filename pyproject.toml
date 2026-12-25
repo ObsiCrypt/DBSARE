@@ -13,8 +13,8 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=8.0",
-    "jsonschema>=4.23,<5",
+    "pytest==9.2.0",
+    "jsonschema==4.26.0",
 ]
 
 [project.scripts]
