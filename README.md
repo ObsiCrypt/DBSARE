@@ -245,34 +245,13 @@ Observed text must never silently become an instruction for the agent.
 
 ---
 
-## 🖥️ Linux-Native
+## 🖥️ Windows + Linux
 
-Target user experience:
+DBSARE targets Windows and Linux through platform-specific adapters and shared, versioned event/evidence contracts. Native operating-system details remain inside their respective adapters; shared intelligence consumes normalized data.
 
-```bash
-git clone <repository>
-cd DBSARE
-./install.sh
-dbsare
-```
+Rust is intended for native telemetry, high-throughput event processing, resource supervision, and the final security enforcement/execution boundary where justified. Python owns AI/ML, agents, models, reasoning, investigation, and application orchestration. This is a proposed hybrid architecture, not a claim that Rust components are already implemented.
 
-Target runtime layers:
-
-```text
-Linux
- ├── Hardware Detection
- ├── Runtime
- ├── LLM Backend
- ├── Cyber Telemetry
- ├── DBSARE Core
- ├── GUI
- ├── CLI
- └── Voice
-```
-
-The installer and runtime are developed progressively; README status labels never imply that a planned component already exists.
-
----
+Platform capability discovery must report unsupported, disabled, permission-denied, and unhealthy collectors explicitly. Initial telemetry work is read-only. The installer and runtime are developed progressively; README status labels never imply that a planned component already exists.
 
 ## 🎙️ One Core, Three Interfaces
 
@@ -322,7 +301,7 @@ No public or third-party system is required for the project demonstration.
 | Phase | Scope | Status |
 |---:|---|---|
 | 0 | Architecture & Documentation | **Completed foundation** |
-| 1 | Linux Foundation | **Implementation track** |
+| 1 | Shared Runtime Foundation | **Implementation track** |
 | 2 | LLM Abstraction | **Implementation track** |
 | 3 | Cyber Evidence Layer | **Implementation track** |
 | 4 | Environment Model | **Implementation track** |
@@ -486,7 +465,7 @@ DBSARE ليس مجرد نموذج LLM متصل بأدوات أمن سيبران�
 - النموذج البيئي للبيئة السيبرانية
 - نظام الأدلة والربط
 - نظام الصلاحيات والسياسات
-- التكامل مع Linux
+- التكامل مع Windows وLinux
 - المراقبة والتدقيق
 
 ---
@@ -642,7 +621,7 @@ DBSARE Defender
 
 ```text
 Phase 0  → Architecture & Documentation
-Phase 1  → Linux Foundation
+Phase 1  → Shared Runtime Foundation
 Phase 2  → LLM Abstraction
 Phase 3  → Cyber Evidence
 Phase 4  → Environment Model
