@@ -115,18 +115,19 @@ A model can serve multiple agents. Agent identity, job, permissions, memory scop
 3. Phase 1 validation passed on code commit `d031385b0cffa23cc0683a02f08c450e21274eaa`:
    - Python Push [51832593817](https://github.com/ObsiCrypt/DBSARE/actions/runs/51832593817) and Pull Request [51832601334](https://github.com/ObsiCrypt/DBSARE/actions/runs/51832601334): all six Ubuntu/Windows × Python 3.10/3.11/3.12 jobs passed.
    - Rust Push [51832593839](https://github.com/ObsiCrypt/DBSARE/actions/runs/51832593839) and Pull Request [51832601389](https://github.com/ObsiCrypt/DBSARE/actions/runs/51832601389): both operating-system jobs passed on pinned Rust 1.85.0, including formatting, Clippy, and tests.
-4. Phase 2 — Rust/Python boundary is active on `phase-2/rust-python-boundary`. ADR-014 selects Linux UDS + Windows named pipes, Rust `interprocess` 2.4.11, Python native client adapters, OS-level peer controls, and bounded JSON framing. Implement the listener/client vertical slice and cross-platform negative tests. See `docs/roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md`.
-5. Keep Phase 2 on a dedicated branch based on the validated Phase 1 branch. Do not merge to `main` until the Owner explicitly directs that repository operation.
+4. Phase 2 — Rust/Python boundary is complete on `phase-2/rust-python-boundary`. ADR-014 selects Linux UDS + Windows named pipes, Rust `interprocess` 2.4.11, a Python standard-library/ctypes client, OS-level peer controls, versioned JSON framing, bounded I/O and in-flight requests, idempotency, and Core-managed Rust runtime lifecycle. Latest validated code commit: `db901227a9ea7ad8cd5e1eb34dc5d7b6545e71a9`; Python, Rust, and IPC Push/Pull Request CI passed on Windows/Linux. See `docs/roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md`.
+5. Phase 3 — Multi-Platform Telemetry is next. Define shared telemetry/event contracts, platform capability reporting, collector lifecycle, and privilege boundaries before implementing read-only Windows/Linux collectors.
 6. Continue through the approved master phases; update plan and phase status only when implementation and reproducible validation evidence exist.
 
 **Approval boundary:** The Owner authorizes continued implementation and ordinary technical decisions across the approved plan without repeated per-step confirmation. Destructive operations, production deployment, privileged OS modifications, and external account changes remain separately gated by their security requirements.
 
 ## 10. Open Architectural Observations
 
-- Select IPC protocol after defining deployment topology and trust boundaries.
+- Add protocol negotiation only when a real multi-version peer deployment is introduced; current IPC supports v1 and rejects unsupported versions.
 - Select graph and long-term memory storage after access-pattern benchmarks.
 - Select GUI framework after interaction/API requirements are stable.
 - Select sandbox technology after threat model and platform capability review.
 - Define exact department and employee roster after capabilities and workload are mapped.
 - Define provider priority and routing policy after real capability/price/latency data is available.
+- Define the telemetry event schema and platform capability contract before Phase 3 collector implementation.
 - Decide whether Rust components run in-process or as isolated services per subsystem.
