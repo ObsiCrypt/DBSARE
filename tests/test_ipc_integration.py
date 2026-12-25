@@ -37,3 +37,36 @@ def test_rust_python_runtime_health_and_graceful_shutdown(tmp_path):
     exit_code = supervisor.stop()
     assert exit_code == 0
     assert not supervisor.is_running
+
+@pytest.mark.skipif(
+    not os.environ.get("DBSARE_IPC_RUNTIME"),
+    reason="Rust IPC runtime is only built by the cross-language integration workflow",
+)
+def test_dbsare_core_manages_rust_runtime_lifecycle(tmp_path):
+    from dbsare.config import Config
+    from dbsare.core import DBSARECore
+
+    core = DBSARECore(
+        config=Config(
+            data_dir=str(tmp_path / "dbsare-data"),
+            rust_runtime_executable=os.environ["DBSARE_IPC_RUNTIME"],
+        )
+    )
+    core.start()
+    core.start()
+    assert core.service.state.lifecycle.value == "running"
+    assert "rust_runtime=running" in core.status()
+
+    response = core.rust_health()
+    assert response["message_type"] == "health_response"
+    assert response["payload"] == {"status": "ok"}
+
+    core.stop()
+    core.stop()
+    assert core.service.state.lifecycle.value == "stopped"
+    assert "rust_runtime=stopped" in core.status()
+    assert [event.event for event in core.audit if event.event.startswith("rust_runtime_")] == [
+        "rust_runtime_started",
+        "rust_runtime_health_checked",
+        "rust_runtime_stopped",
+    ]
