@@ -21,7 +21,7 @@
 **Status:** Accepted. Architecture and contracts precede implementation. plan.md is execution authority.
 
 ### ADR-006 — GitHub is the sole project source of truth
-**Status:** Accepted. Project state and implementation claims are derived from the GitHub repository. No WSL or external local copy is a competing source of truth.
+**Status:** Accepted. Project state and implementation claims are derived from the GitHub repository. No external local copy is a competing source of truth.
 
 ## Proposed target decisions
 
