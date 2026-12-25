@@ -1,0 +1,87 @@
+# Phase 3 — Multi-Platform Telemetry
+
+**Status:** In progress — Telemetry Event v1 contract accepted; first Rust collector slice under implementation.  
+**Branch:** `phase-2/rust-python-boundary` (continues from the validated Phase 2 baseline)  
+**Authority:** `plan.md` and ADR-015.
+
+## Goal
+
+Produce bounded, read-only Windows and Linux observations through native/platform-aware Rust collectors, normalize them into shared Telemetry Event v1 envelopes, and ingest them into Python Evidence without granting the collector or its output authority.
+
+## Work packages
+
+### P3.1 — Event contract and privacy baseline
+
+**Status: Implemented in this branch.**
+
+- ADR-015 accepted.
+- JSON Schema Draft 2020-12: `schemas/v1/telemetry-event.schema.json`.
+- Shared host snapshot fixture: `tests/fixtures/contracts/telemetry_host_v1.json`.
+- Python schema tests cover valid host event, malformed UUID, unknown envelope fields, and prohibited process fields.
+- Initial data-minimization baseline excludes command lines, environment variables, usernames, executable paths, file contents, IP addresses, and MAC addresses.
+
+### P3.2 — Rust host/process/network collectors
+
+**Status: In progress.**
+
+- Dedicated `dbsare-telemetry` crate.
+- Shared cross-platform collector implementation using pinned `sysinfo 0.36.1` (MSRV 1.75; compatible with the repository's Rust 1.85.0 pin).
+- Host snapshot, bounded process snapshots, and network-interface counters.
+- One long-lived collector state; no optional multithread feature.
+- Limits: 512 process events and 64 interface events per snapshot; truncation is explicit.
+- No command-line, environment, user, executable-path, IP-address, or MAC-address collection.
+- Rust tests use the shared fixture and verify event bounds and data minimization.
+
+### P3.3 — IPC transport and Python Evidence ingestion
+
+**Status: Pending.**
+
+- Add typed telemetry snapshot request/response messages to the existing local IPC envelope.
+- Keep Rust as the collection owner and Python as the Evidence/Brain/Memory workflow owner.
+- Preserve the request correlation ID on every emitted event.
+- Validate every event against the v1 contract before Evidence ingestion.
+- Keep the operation read-only and bounded by the Phase 2 1 MiB frame limit.
+
+### P3.4 — Service discovery
+
+**Status: Pending.**
+
+- Windows: Service Control Manager read-only enumeration.
+- Linux: systemd D-Bus read-only enumeration where systemd is available.
+- Non-systemd Linux must report service-manager capability as unsupported rather than inventing service state.
+- No shell invocation, arbitrary command execution, service start/stop, or configuration changes.
+
+### P3.5 — Capability reporting, lifecycle, and hardening
+
+**Status: Pending.**
+
+- Report supported, unsupported, unavailable, permission-denied, and unhealthy states explicitly.
+- Expose collector health and platform capability metadata.
+- Bound collection time, memory, process count, event count, and serialized response size.
+- Add Windows/Linux integration tests and malformed/oversized event tests.
+- Validate graceful collector shutdown and restart behavior.
+
+## Security and privacy invariants
+
+1. Telemetry is untrusted evidence, never an instruction or permission grant.
+2. Collection is read-only and runs without elevation by default.
+3. No collector may launch a shell or arbitrary executable.
+4. No privileged action or service modification is exposed by this phase.
+5. Missing, denied, unsupported, or partial data must be represented explicitly.
+6. Event IDs and correlation IDs are identifiers, not credentials.
+7. Process and network metadata are classified as internal; any expansion in collected fields requires an explicit schema/privacy review.
+8. Bounded collection and transport limits are mandatory; truncation must be visible.
+
+## Exit criteria
+
+- [ ] Windows and Linux host snapshots pass the shared v1 schema.
+- [ ] Windows and Linux process snapshots pass the shared v1 schema and data-minimization tests.
+- [ ] Windows and Linux network-interface counters pass the shared v1 schema.
+- [ ] Windows SCM and Linux systemd capability reporting is tested, including unsupported systemd environments.
+- [ ] Telemetry request/response messages pass Rust/Python contract tests.
+- [ ] Python Core ingests telemetry into Evidence with correlation and provenance preserved.
+- [ ] Limits, timeouts, truncation, permission denial, and unsupported states are tested.
+- [ ] CI validates Rust and Python telemetry on Windows and Linux.
+- [ ] No modifying or privileged operation is available.
+
+Phase 3 must not be marked complete until every exit criterion is met.
