@@ -26,12 +26,14 @@
 - No local test execution is claimed.
 - No Rust build or cross-language contract validation is claimed.
 
+- Minimal Rust workspace and standard-library-only foundation crate added under `rust/`; Rust CI workflow checks formatting, Clippy, and tests on Ubuntu and Windows. Cross-language serialization parity is not claimed.
+
 ## Remaining Phase 1 work
 
 1. Resolve service lifecycle edge cases and integrate lifecycle/config/context into Core without broad rewrite.
 2. Align AuditEvent serialization with its schema and correlation context.
 3. Add schema fixtures and executable validation, including unsupported-version and malformed-input tests.
-4. Add Rust workspace and stable toolchain policy; implement matching Rust contract types and fixture tests.
+4. Complete Rust-side shared contract types and cross-language fixture tests; the initial Rust workspace/error primitives now exist.
 5. Extend CI to Rust checks on Windows and Linux and preserve the Python matrix.
 6. Add reproducible formatting/type-check conventions where justified.
 7. Run and inspect the full CI matrix, correct failures, and record exact run IDs.
