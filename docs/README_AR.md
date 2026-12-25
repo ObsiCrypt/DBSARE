@@ -118,7 +118,7 @@ Model Groups وAssignments تدعم Manual وGroup-Based وAutomatic وHybrid. �
 
 - Phase 1 Shared Foundation قيد التنفيذ على فرع `phase-1/shared-foundation`.
 - أضيفت Python primitives للـIDs وCorrelation وConfiguration validation وStructured Logging وError/Health envelopes وService Lifecycle.
-- أضيف Rust Workspace أولي داخل `rust/` مع CI على Windows وLinux؛ Cross-Language Contract Parity ما زال غير مكتمل.
+- أضيف Rust Workspace أولي مع UUIDv4 validation وError/Audit Event v1 JSON serializers؛ نفس fixtures تُختبر في Python وRust. Health report ما زال Python-produced.
 - Windows Native Telemetry غير منفذة.
 - Linux Telemetry ما زالت محدودة.
 - Organization Engine وModel Groups وUniversal Registry مخططة.
