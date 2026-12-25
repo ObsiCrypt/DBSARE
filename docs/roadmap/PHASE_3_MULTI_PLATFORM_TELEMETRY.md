@@ -44,7 +44,8 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 - Added typed telemetry snapshot request/response messages to the existing local IPC envelope.
 - Rust remains the collection owner; Python Core validates each event and ingests it into Evidence.
 - The request correlation ID is preserved on every emitted event and checked by Python.
-- The operation remains read-only and bounded by the Phase 2 1 MiB frame limit and the 4 MiB idempotency cache budget.
+- The client sends a `response_ack` envelope after fully reading each response; Rust keeps the named-pipe endpoint alive until acknowledgement or bounded timeout.
+- The operation remains read-only and bounded by the Phase 2 1 MiB frame limit, 40 KiB telemetry batch cap, and 4 MiB idempotency cache budget.
 
 ### P3.4 — Service discovery
 
