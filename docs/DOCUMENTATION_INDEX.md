@@ -11,7 +11,9 @@ This index maps the canonical DBSARE documentation. GitHub repository ObsiCrypt/
 - docs/MASTER_ARCHITECTURE.md — system architecture and target design.
 - plan.md — execution plan and phase sequence.
 - docs/STATUS.md — current repository-only implementation status.
-- docs/roadmap/PHASE_1_SHARED_FOUNDATION.md — Phase 1 scope, existing foundations, work packages, decisions, and acceptance criteria.
+- docs/roadmap/PHASE_1_SHARED_FOUNDATION.md — Phase 1 scope, work packages, and acceptance criteria.
+- docs/architecture/ADR-013-PHASE-1-FOUNDATION.md — accepted Phase 1 technical defaults.
+- docs/roadmap/PHASE_1_IMPLEMENTATION_STATUS.md — implementation progress and validation boundaries.
 - docs/review/REPOSITORY_ALIGNMENT_AUDIT_2026-12-25.md — audit findings, remediation, and validation limits.
 - docs/architecture/DECISION_REGISTER.md — accepted, proposed, and open ADRs.
 
