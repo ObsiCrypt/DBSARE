@@ -270,3 +270,19 @@ def test_config_rejects_unknown_overrides(tmp_path):
 
     with pytest.raises(DBSAREError):
         Config.from_env(data_dir=str(tmp_path), unknown_security_option="enabled")
+
+def test_config_accepts_optional_absolute_rust_runtime(monkeypatch, tmp_path):
+    runtime = tmp_path / "bin" / "dbsare-runtime"
+    monkeypatch.setenv("DBSARE_RUST_RUNTIME", str(runtime))
+    config = Config.from_env()
+    assert config.rust_runtime_executable == str(runtime)
+
+
+def test_config_rejects_relative_rust_runtime(tmp_path):
+    from dbsare.errors import DBSAREError
+
+    with pytest.raises(DBSAREError, match="absolute executable path"):
+        Config(
+            data_dir=str(tmp_path),
+            rust_runtime_executable="relative/runtime",
+        )
