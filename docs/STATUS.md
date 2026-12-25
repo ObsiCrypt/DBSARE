@@ -82,7 +82,7 @@ Latest Phase 2 code commit: `db901227a9ea7ad8cd5e1eb34dc5d7b6545e71a9`.
 
 ## Phase 3 progress record
 
-The initial host/process/network collector and Python Evidence ingestion are implemented and Windows/Linux CI-validated on `phase-3/multi-platform-telemetry` (head `c1fc564c401802ca1703045f44d45f216b4c758d`). Rust foundation: [run 51848888066](https://github.com/ObsiCrypt/DBSARE/actions/runs/51848888066); Python matrix: [run 51848888113](https://github.com/ObsiCrypt/DBSARE/actions/runs/51848888113); Rust–Python IPC: [run 51848888038](https://github.com/ObsiCrypt/DBSARE/actions/runs/51848888038). Windows SCM and Linux systemd D-Bus service discovery, capability reporting, and bounded scheduling remain open. See [PHASE_3_MULTI_PLATFORM_TELEMETRY.md](roadmap/PHASE_3_MULTI_PLATFORM_TELEMETRY.md).
+The initial host/process/network collector and Python Evidence ingestion are implemented and Windows/Linux CI-validated on `phase-3/multi-platform-telemetry` (validated implementation commit `c1fc564c401802ca1703045f44d45f216b4c758d`; later commits on this branch update documentation only). Rust foundation: [run 51848888066](https://github.com/ObsiCrypt/DBSARE/actions/runs/51848888066); Python matrix: [run 51848888113](https://github.com/ObsiCrypt/DBSARE/actions/runs/51848888113); Rust–Python IPC: [run 51848888038](https://github.com/ObsiCrypt/DBSARE/actions/runs/51848888038). Windows SCM and Linux systemd D-Bus service discovery, capability reporting, and bounded scheduling remain open. See [PHASE_3_MULTI_PLATFORM_TELEMETRY.md](roadmap/PHASE_3_MULTI_PLATFORM_TELEMETRY.md).
 
 ## Phase 2 exit record
 
