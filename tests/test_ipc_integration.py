@@ -60,6 +60,7 @@ def test_dbsare_core_manages_rust_runtime_lifecycle(tmp_path):
     response = core.rust_health()
     assert response["message_type"] == "health_response"
     assert response["payload"] == {"status": "ok"}
+    assert response["correlation_id"] == core.audit[-1].correlation_id
 
     core.stop()
     core.stop()
