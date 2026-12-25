@@ -1,6 +1,7 @@
 use std::env;
 use std::error::Error;
 use std::io::{self, Write};
+#[cfg(unix)]
 use std::path::Path;
 
 use dbsare_ipc::transport::LocalIpcServer;
