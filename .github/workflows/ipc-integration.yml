@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - phase-2/rust-python-boundary
+      - phase-3/multi-platform-telemetry
   pull_request:
     branches:
       - phase-1/shared-foundation
       - phase-2/rust-python-boundary
+      - phase-3/multi-platform-telemetry
 
 permissions:
   contents: read
