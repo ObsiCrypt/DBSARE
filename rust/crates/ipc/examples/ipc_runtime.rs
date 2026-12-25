@@ -98,6 +98,12 @@ fn main() -> Result<(), Box<dyn Error>> {
 
         let should_stop = response.message_type == MessageType::ShutdownResponse;
         write_envelope_timeout(&mut stream, &response, Duration::from_secs(5))?;
+
+        // Keep the server endpoint alive until the client has drained the full
+        // response and closes its one-shot connection. Windows named pipes can
+        // discard unread buffered bytes when the server handle is dropped early.
+        let _client_close = dbsare_ipc::read_frame_timeout(&mut stream, Duration::from_secs(2));
+
         if should_stop {
             break;
         }
