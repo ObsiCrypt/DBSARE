@@ -12,6 +12,7 @@ pub mod transport;
 pub const ENVELOPE_SCHEMA: &str = "dbsare.ipc-envelope";
 pub const SCHEMA_VERSION: u32 = 1;
 pub const MAX_FRAME_BYTES: usize = 1024 * 1024;
+pub const MAX_IDEMPOTENCY_CACHE_BYTES: usize = 4 * 1024 * 1024;
 const FRAME_HEADER_BYTES: usize = 4;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -22,6 +23,8 @@ pub enum MessageType {
     Error,
     ShutdownRequest,
     ShutdownResponse,
+    TelemetrySnapshotRequest,
+    TelemetrySnapshotResponse,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -73,6 +76,7 @@ pub enum IpcError {
     PayloadMustBeObject,
     IdempotencyConflict,
     IdempotencyCacheDisabled,
+    IdempotencyResponseTooLarge,
 }
 
 impl std::fmt::Display for IpcError {
@@ -103,6 +107,10 @@ impl std::fmt::Display for IpcError {
                 formatter,
                 "idempotency cache capacity must be greater than zero"
             ),
+            Self::IdempotencyResponseTooLarge => write!(
+                formatter,
+                "idempotency response exceeds the bounded cache byte budget"
+            ),
         }
     }
 }
@@ -127,6 +135,7 @@ struct CacheEntry {
     request_fingerprint: Vec<u8>,
     response: IpcEnvelope,
     inserted_at: Instant,
+    response_size: usize,
 }
 
 /// Bounded, process-local idempotency cache for request/response operations.
@@ -135,6 +144,7 @@ pub struct IdempotencyCache {
     ttl: Duration,
     entries: HashMap<String, CacheEntry>,
     insertion_order: VecDeque<String>,
+    current_bytes: usize,
 }
 
 impl IdempotencyCache {
@@ -144,6 +154,7 @@ impl IdempotencyCache {
             ttl,
             entries: HashMap::new(),
             insertion_order: VecDeque::new(),
+            current_bytes: 0,
         }
     }
 
@@ -174,6 +185,12 @@ impl IdempotencyCache {
 
         self.purge_expired();
         let fingerprint = serde_json::to_vec(request).map_err(IpcError::InvalidJson)?;
+        let response_size = serde_json::to_vec(response)
+            .map_err(IpcError::InvalidJson)?
+            .len();
+        if response_size > MAX_IDEMPOTENCY_CACHE_BYTES {
+            return Err(IpcError::IdempotencyResponseTooLarge);
+        }
         if let Some(existing) = self.entries.get(&request.message_id) {
             return if existing.request_fingerprint == fingerprint {
                 Ok(())
@@ -182,21 +199,27 @@ impl IdempotencyCache {
             };
         }
 
-        while self.entries.len() >= self.capacity {
+        while self.entries.len() >= self.capacity
+            || self.current_bytes + response_size > MAX_IDEMPOTENCY_CACHE_BYTES
+        {
             if let Some(oldest) = self.insertion_order.pop_front() {
-                self.entries.remove(&oldest);
+                if let Some(removed) = self.entries.remove(&oldest) {
+                    self.current_bytes = self.current_bytes.saturating_sub(removed.response_size);
+                }
             } else {
                 break;
             }
         }
 
         self.insertion_order.push_back(request.message_id.clone());
+        self.current_bytes += response_size;
         self.entries.insert(
             request.message_id.clone(),
             CacheEntry {
                 request_fingerprint: fingerprint,
                 response: response.clone(),
                 inserted_at: Instant::now(),
+                response_size,
             },
         );
         Ok(())
@@ -223,7 +246,9 @@ impl IdempotencyCache {
                 break;
             }
             if let Some(key) = self.insertion_order.pop_front() {
-                self.entries.remove(&key);
+                if let Some(removed) = self.entries.remove(&key) {
+                    self.current_bytes = self.current_bytes.saturating_sub(removed.response_size);
+                }
             }
         }
     }
@@ -574,5 +599,24 @@ mod tests {
 
         std::thread::sleep(Duration::from_millis(15));
         assert_eq!(cache.len(), 0);
+    }
+
+    #[test]
+    fn idempotency_cache_enforces_total_response_byte_budget() {
+        let request = fixture();
+        let response = IpcEnvelope {
+            schema: ENVELOPE_SCHEMA.to_owned(),
+            schema_version: SCHEMA_VERSION,
+            message_id: request.message_id.clone(),
+            correlation_id: request.correlation_id.clone(),
+            message_type: MessageType::HealthResponse,
+            payload: serde_json::json!({"data": "x".repeat(MAX_IDEMPOTENCY_CACHE_BYTES)}),
+        };
+        let mut cache = IdempotencyCache::new(10, Duration::from_secs(60));
+        assert!(matches!(
+            cache.store(&request, &response),
+            Err(IpcError::IdempotencyResponseTooLarge)
+        ));
+        assert!(cache.is_empty());
     }
 }
