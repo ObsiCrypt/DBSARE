@@ -79,6 +79,7 @@ class DBSARECore:
             self._runtime_executable,
             self.runtime_address,
             runtime_dir=self.runtime_dir,
+            log_path=Path(self.config.data_dir).expanduser() / "logs" / "rust-runtime.log",
         )
         self.record_audit("core", "rust_runtime_started", str(pid), "accepted")
 
