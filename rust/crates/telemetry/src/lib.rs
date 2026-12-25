@@ -45,28 +45,49 @@ pub struct CollectorMetadata {
 impl TelemetryEvent {
     pub fn validate(&self) -> Result<(), TelemetryError> {
         if self.schema != TELEMETRY_SCHEMA || self.schema_version != TELEMETRY_SCHEMA_VERSION {
-            return Err(TelemetryError::InvalidEvent("unsupported telemetry schema".to_owned()));
+            return Err(TelemetryError::InvalidEvent(
+                "unsupported telemetry schema".to_owned(),
+            ));
         }
         if !is_uuid_v4(&self.event_id) {
-            return Err(TelemetryError::InvalidEvent("event_id must be a canonical UUIDv4".to_owned()));
+            return Err(TelemetryError::InvalidEvent(
+                "event_id must be a canonical UUIDv4".to_owned(),
+            ));
         }
-        if self.correlation_id.as_deref().is_some_and(|value| !is_uuid_v4(value)) {
-            return Err(TelemetryError::InvalidEvent("correlation_id must be a canonical UUIDv4 or null".to_owned()));
+        if self
+            .correlation_id
+            .as_deref()
+            .is_some_and(|value| !is_uuid_v4(value))
+        {
+            return Err(TelemetryError::InvalidEvent(
+                "correlation_id must be a canonical UUIDv4 or null".to_owned(),
+            ));
         }
         if !matches!(self.platform.as_str(), "windows" | "linux") {
-            return Err(TelemetryError::InvalidEvent("unsupported telemetry platform".to_owned()));
+            return Err(TelemetryError::InvalidEvent(
+                "unsupported telemetry platform".to_owned(),
+            ));
         }
         if !matches!(
             self.event_type.as_str(),
-            "host.snapshot" | "process.snapshot" | "network_interface.snapshot" | "service.snapshot"
+            "host.snapshot"
+                | "process.snapshot"
+                | "network_interface.snapshot"
+                | "service.snapshot"
         ) {
-            return Err(TelemetryError::InvalidEvent("unknown telemetry event type".to_owned()));
+            return Err(TelemetryError::InvalidEvent(
+                "unknown telemetry event type".to_owned(),
+            ));
         }
         if !matches!(self.sensitivity.as_str(), "internal" | "restricted") {
-            return Err(TelemetryError::InvalidEvent("invalid sensitivity label".to_owned()));
+            return Err(TelemetryError::InvalidEvent(
+                "invalid sensitivity label".to_owned(),
+            ));
         }
         if !self.payload.is_object() {
-            return Err(TelemetryError::InvalidEvent("telemetry payload must be an object".to_owned()));
+            return Err(TelemetryError::InvalidEvent(
+                "telemetry payload must be an object".to_owned(),
+            ));
         }
         if self.collector.name.is_empty()
             || self.collector.name.len() > 128
@@ -75,7 +96,9 @@ impl TelemetryEvent {
             || self.collector.method.is_empty()
             || self.collector.method.len() > 128
         {
-            return Err(TelemetryError::InvalidEvent("collector metadata is outside its bounds".to_owned()));
+            return Err(TelemetryError::InvalidEvent(
+                "collector metadata is outside its bounds".to_owned(),
+            ));
         }
         Ok(())
     }
@@ -101,8 +124,12 @@ impl std::fmt::Display for TelemetryError {
         match self {
             Self::UnsupportedPlatform => write!(formatter, "telemetry platform is unsupported"),
             Self::InvalidEvent(message) => write!(formatter, "invalid telemetry event: {message}"),
-            Self::RandomSource(message) => write!(formatter, "telemetry event ID generation failed: {message}"),
-            Self::Collection(message) => write!(formatter, "telemetry collection failed: {message}"),
+            Self::RandomSource(message) => {
+                write!(formatter, "telemetry event ID generation failed: {message}")
+            }
+            Self::Collection(message) => {
+                write!(formatter, "telemetry collection failed: {message}")
+            }
         }
     }
 }
@@ -209,8 +236,6 @@ impl TelemetryCollector {
     }
 }
 
-
-
 #[derive(Debug, Clone)]
 struct NetworkSample {
     name: String,
@@ -249,28 +274,25 @@ impl NetworkCollector {
         let mut snapshots = Vec::with_capacity(samples.len().min(MAX_NETWORK_INTERFACES + 1));
         for sample in samples.into_iter().take(MAX_NETWORK_INTERFACES + 1) {
             let state = self.previous.get(&sample.name).copied();
-            let (received_delta, transmitted_delta, received_total, transmitted_total) =
-                match state {
-                    Some(previous) => {
-                        let received_delta = counter_delta(
-                            previous.last_received,
-                            sample.received,
-                            sample.counter_bits,
-                        );
-                        let transmitted_delta = counter_delta(
-                            previous.last_transmitted,
-                            sample.transmitted,
-                            sample.counter_bits,
-                        );
-                        (
-                            received_delta,
-                            transmitted_delta,
-                            previous.received_total.saturating_add(received_delta),
-                            previous.transmitted_total.saturating_add(transmitted_delta),
-                        )
-                    }
-                    None => (0, 0, sample.received, sample.transmitted),
-                };
+            let (received_delta, transmitted_delta, received_total, transmitted_total) = match state
+            {
+                Some(previous) => {
+                    let received_delta =
+                        counter_delta(previous.last_received, sample.received, sample.counter_bits);
+                    let transmitted_delta = counter_delta(
+                        previous.last_transmitted,
+                        sample.transmitted,
+                        sample.counter_bits,
+                    );
+                    (
+                        received_delta,
+                        transmitted_delta,
+                        previous.received_total.saturating_add(received_delta),
+                        previous.transmitted_total.saturating_add(transmitted_delta),
+                    )
+                }
+                None => (0, 0, sample.received, sample.transmitted),
+            };
             self.previous.insert(
                 sample.name.clone(),
                 NetworkCounterState {
@@ -397,13 +419,7 @@ fn platform_network_samples() -> Result<Vec<NetworkSample>, TelemetryError> {
 
     let word_count = (size as usize).div_ceil(8);
     let mut buffer = vec![0_u64; word_count];
-    let status = unsafe {
-        GetIfTable(
-            buffer.as_mut_ptr().cast::<c_void>(),
-            &mut size,
-            0,
-        )
-    };
+    let status = unsafe { GetIfTable(buffer.as_mut_ptr().cast::<c_void>(), &mut size, 0) };
     if status != 0 {
         return Err(TelemetryError::Collection(format!(
             "GetIfTable failed with code {status}"
@@ -422,10 +438,7 @@ fn platform_network_samples() -> Result<Vec<NetworkSample>, TelemetryError> {
 
     let mut samples = Vec::with_capacity(row_count.min(MAX_NETWORK_INTERFACES + 1));
     for index in 0..row_count.min(MAX_NETWORK_INTERFACES + 1) {
-        let row = unsafe {
-            base.add(4 + index * row_size)
-                .cast::<MibIfRow>()
-        };
+        let row = unsafe { base.add(4 + index * row_size).cast::<MibIfRow>() };
         let interface_index = unsafe { ptr::addr_of!((*row).index).read_unaligned() };
         let received = unsafe { ptr::addr_of!((*row).in_octets).read_unaligned() };
         let transmitted = unsafe { ptr::addr_of!((*row).out_octets).read_unaligned() };
@@ -532,12 +545,8 @@ fn fill_random_bytes(bytes: &mut [u8]) -> Result<(), TelemetryError> {
 
     #[link(name = "bcrypt")]
     extern "system" {
-        fn BCryptGenRandom(
-            algorithm: *mut c_void,
-            buffer: *mut u8,
-            length: u32,
-            flags: u32,
-        ) -> i32;
+        fn BCryptGenRandom(algorithm: *mut c_void, buffer: *mut u8, length: u32, flags: u32)
+            -> i32;
     }
 
     const BCRYPT_USE_SYSTEM_PREFERRED_RNG: u32 = 0x0000_0002;
@@ -586,9 +595,7 @@ mod tests {
 
     #[test]
     fn shared_host_fixture_deserializes_and_validates() {
-        let fixture = include_str!(
-            "../../../../tests/fixtures/contracts/telemetry_host_v1.json"
-        );
+        let fixture = include_str!("../../../../tests/fixtures/contracts/telemetry_host_v1.json");
         let event: TelemetryEvent = serde_json::from_str(fixture).unwrap();
         event.validate().unwrap();
         assert_eq!(event.event_type, "host.snapshot");
@@ -602,14 +609,26 @@ mod tests {
         assert_eq!(batch.events[0].event_type, "host.snapshot");
         assert!(batch.events.iter().all(|event| event.validate().is_ok()));
         assert!(
-            batch.events.iter().filter(|event| event.event_type == "process.snapshot").count()
+            batch
+                .events
+                .iter()
+                .filter(|event| event.event_type == "process.snapshot")
+                .count()
                 <= MAX_PROCESS_EVENTS
         );
         assert!(
-            batch.events.iter().filter(|event| event.event_type == "network_interface.snapshot").count()
+            batch
+                .events
+                .iter()
+                .filter(|event| event.event_type == "network_interface.snapshot")
+                .count()
                 <= MAX_NETWORK_INTERFACES
         );
-        for event in batch.events.iter().filter(|event| event.event_type == "process.snapshot") {
+        for event in batch
+            .events
+            .iter()
+            .filter(|event| event.event_type == "process.snapshot")
+        {
             let payload = event.payload.as_object().unwrap();
             assert!(payload.contains_key("pid"));
             assert!(!payload.contains_key("command_line"));
@@ -618,7 +637,11 @@ mod tests {
             assert!(!payload.contains_key("username"));
         }
 
-        for event in batch.events.iter().filter(|event| event.event_type == "network_interface.snapshot") {
+        for event in batch
+            .events
+            .iter()
+            .filter(|event| event.event_type == "network_interface.snapshot")
+        {
             let payload = event.payload.as_object().unwrap();
             assert!(payload.contains_key("bytes_received_total"));
             assert!(payload.contains_key("bytes_transmitted_total"));
@@ -632,9 +655,10 @@ mod tests {
         let mut collector = TelemetryCollector::new();
         let correlation = "123e4567-e89b-42d3-a456-426614174000";
         let batch = collector.collect(Some(correlation)).unwrap();
-        assert!(batch.events.iter().all(|event| {
-            event.correlation_id.as_deref() == Some(correlation)
-        }));
+        assert!(batch
+            .events
+            .iter()
+            .all(|event| { event.correlation_id.as_deref() == Some(correlation) }));
     }
 
     #[test]
