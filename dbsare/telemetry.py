@@ -76,16 +76,16 @@ def validate_telemetry_event(
     if expected_correlation_id is not None and correlation_id != expected_correlation_id:
         raise TelemetryValidationError("telemetry correlation_id does not match the IPC request")
     _integer(event["observed_at_unix_ms"], "observed_at_unix_ms")
-    if event["platform"] not in {"windows", "linux"}:
+    if not isinstance(event["platform"], str) or event["platform"] not in {"windows", "linux"}:
         raise TelemetryValidationError("unsupported telemetry platform")
-    if event["event_type"] not in {
+    if not isinstance(event["event_type"], str) or event["event_type"] not in {
         "host.snapshot",
         "process.snapshot",
         "network_interface.snapshot",
         "service.snapshot",
     }:
         raise TelemetryValidationError("unknown telemetry event type")
-    if event["sensitivity"] not in {"internal", "restricted"}:
+    if not isinstance(event["sensitivity"], str) or event["sensitivity"] not in {"internal", "restricted"}:
         raise TelemetryValidationError("invalid telemetry sensitivity")
     collector = event["collector"]
     if not isinstance(collector, dict) or set(collector) != _COLLECTOR_FIELDS:
