@@ -1,45 +1,31 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "DBSARE Audit Event",
+  "title": "DBSARE Audit Event Envelope",
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "schema",
+    "schema_version",
     "actor",
     "event",
     "target",
     "result",
     "timestamp",
-    "schema_version"
+    "correlation_id"
   ],
   "properties": {
-    "actor": {
-      "type": "string",
-      "minLength": 1
-    },
-    "event": {
-      "type": "string",
-      "minLength": 1
-    },
-    "target": {
-      "type": "string",
-      "minLength": 1
-    },
-    "result": {
-      "type": "string",
-      "minLength": 1
-    },
-    "timestamp": {
-      "type": "string",
-      "format": "date-time"
-    },
+    "schema": { "const": "dbsare.audit-event" },
+    "schema_version": { "const": 1 },
+    "actor": { "type": "string", "minLength": 1 },
+    "event": { "type": "string", "minLength": 1 },
+    "target": { "type": "string", "minLength": 1 },
+    "result": { "type": "string", "minLength": 1 },
+    "timestamp": { "type": "string", "format": "date-time" },
     "correlation_id": {
-      "type": [
-        "string",
-        "null"
+      "anyOf": [
+        { "type": "null" },
+        { "type": "string", "format": "uuid" }
       ]
-    },
-    "schema_version": {
-      "const": 1
     }
   }
 }
