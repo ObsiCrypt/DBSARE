@@ -55,11 +55,11 @@ Latest Phase 2 code commit: `db901227a9ea7ad8cd5e1eb34dc5d7b6545e71a9`.
 | Capability | Repository state | Qualification |
 |---|---|---|
 | Python foundation | Implemented; Phase 1 CI-validated | Not production-complete |
-| Rust workspace | Foundation + local IPC validated; initial telemetry collector implemented, CI pending | Host/process/network slice only; service collector and enforcement broker not implemented |
-| Cross-language contracts | Error/Audit/IPC v1 validated; Telemetry Event v1 under CI validation | Not every future subsystem contract exists |
+| Rust workspace | Foundation, local IPC, and initial telemetry slice Windows/Linux CI-validated | Host/process/network only; service collector and enforcement broker remain open |
+| Cross-language contracts | Error/Audit/IPC v1 and Telemetry Event v1 validated on Windows/Linux | Not every future subsystem contract exists |
 | Rust/Python local IPC | Implemented; Windows/Linux CI-validated | Health/status, lifecycle, and telemetry snapshot messages; no privileged operation |
-| Windows native telemetry | Initial host/process/network slice implemented; CI pending | Service enumeration and capability reporting remain Phase 3 work |
-| Linux native telemetry | Initial host/process/network slice implemented; CI pending | Service enumeration and capability reporting remain Phase 3 work |
+| Windows native telemetry | Initial host/process/network slice implemented and CI-validated | Service enumeration and capability reporting remain Phase 3 work |
+| Linux native telemetry | Initial host/process/network slice implemented and CI-validated | Service enumeration and capability reporting remain Phase 3 work |
 | Evidence / Brain / Memory | Python foundation | Integrity and persistence lifecycle need further validation |
 | Reasoning / Correlation / Investigation | Python foundation | More evaluation and end-to-end validation required |
 | Policy / Audit | Fail-closed Python policy and audit foundation | Rust enforcement broker and trusted approval service not implemented |
@@ -74,7 +74,7 @@ Latest Phase 2 code commit: `db901227a9ea7ad8cd5e1eb34dc5d7b6545e71a9`.
 - Observe-only is the only supported operating mode.
 - Modifying operations remain denied by default.
 - Configuration, IDs, correlation metadata, model output, and IPC payloads cannot grant authority.
-- IPC supports health/status, shutdown lifecycle, and read-only telemetry snapshot messages.
+- IPC supports health/status, shutdown lifecycle, read-only telemetry snapshots, telemetry response acknowledgements, and bounded backpressure handling.
 - Rust enforcement remains the planned final gate for privileged OS actions; it is not implemented.
 - The IPC trust principal is the local OS user. Process-instance authentication beyond that principal is not implemented.
 - Windows CI validates protected DACL listener creation and owner-client interoperability; a separate cross-account DACL-denial test remains a hardening follow-up.
@@ -82,7 +82,7 @@ Latest Phase 2 code commit: `db901227a9ea7ad8cd5e1eb34dc5d7b6545e71a9`.
 
 ## Phase 3 progress record
 
-The initial host/process/network collector and Python Evidence ingestion are implemented on `phase-3/multi-platform-telemetry`; cross-platform CI is pending. Windows SCM and Linux systemd D-Bus service discovery, capability reporting, and bounded scheduling remain open. See [PHASE_3_MULTI_PLATFORM_TELEMETRY.md](roadmap/PHASE_3_MULTI_PLATFORM_TELEMETRY.md).
+The initial host/process/network collector and Python Evidence ingestion are implemented and Windows/Linux CI-validated on `phase-3/multi-platform-telemetry` (head `c1fc564c401802ca1703045f44d45f216b4c758d`). Rust foundation: [run 51848888066](https://github.com/ObsiCrypt/DBSARE/actions/runs/51848888066); Python matrix: [run 51848888113](https://github.com/ObsiCrypt/DBSARE/actions/runs/51848888113); Rust–Python IPC: [run 51848888038](https://github.com/ObsiCrypt/DBSARE/actions/runs/51848888038). Windows SCM and Linux systemd D-Bus service discovery, capability reporting, and bounded scheduling remain open. See [PHASE_3_MULTI_PLATFORM_TELEMETRY.md](roadmap/PHASE_3_MULTI_PLATFORM_TELEMETRY.md).
 
 ## Phase 2 exit record
 
