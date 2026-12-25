@@ -128,3 +128,17 @@ def test_all_shared_telemetry_fixtures_match_v1_schema():
             (ROOT / "tests/fixtures/contracts" / fixture_name).read_text(encoding="utf-8")
         )
         Draft202012Validator(SCHEMA).validate(event)
+
+
+def test_python_telemetry_validator_rejects_oversized_batches():
+    from dbsare.telemetry import MAX_BATCH_BYTES, TelemetryValidationError, validate_telemetry_batch
+
+    event = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    event["event_id"] = "x" * (MAX_BATCH_BYTES + 1)
+    batch = {
+        "observed_at_unix_ms": event["observed_at_unix_ms"],
+        "events": [event],
+        "truncated": False,
+    }
+    with pytest.raises(TelemetryValidationError, match="byte budget"):
+        validate_telemetry_batch(batch)
