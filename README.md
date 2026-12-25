@@ -30,7 +30,11 @@
 
 ## Project Identity
 
-**Product identity:** ObsiCrypt · **GitHub:** [@ObsiCrypt](https://github.com/ObsiCrypt)
+**Owner:** ObsiCrypt  
+**Author:** ObsiCrypt  
+**Maintainer:** ObsiCrypt  
+**Product identity:** ObsiCrypt · **GitHub:** [@ObsiCrypt](https://github.com/ObsiCrypt)  
+**Project identity policy:** See [Project Identity](docs/PROJECT_IDENTITY.md).
 
 DBSARE is a Windows + Linux AI cybersecurity system designed to operate as a defensive cyber-engineer platform inside **authorized and controlled environments**.
 
@@ -642,7 +646,7 @@ Phase 13 → Future Research
 
 **DBSARE — Evidence-grounded AI Cyber Defense**
 
-**ObsiCrypt**
+**Owner · Author · Maintainer: ObsiCrypt**
 
 [GitHub Profile](https://github.com/ObsiCrypt) · [NetScope](https://github.com/ObsiCrypt/NetScope) · [ObsiCryptMusics](https://github.com/ObsiCrypt/ObsiCryptMusics)
 
