@@ -28,7 +28,9 @@ class Config:
                 ErrorCode.CONFIGURATION,
                 "DBSARE_DATA_DIR must be a non-empty path",
             )
-        if not Path(self.data_dir).expanduser().is_absolute():
+        normalized_data_dir = Path(self.data_dir).expanduser()
+        object.__setattr__(self, "data_dir", str(normalized_data_dir))
+        if not normalized_data_dir.is_absolute():
             raise DBSAREError(
                 ErrorCode.CONFIGURATION,
                 "DBSARE_DATA_DIR must be an absolute path",
@@ -39,15 +41,18 @@ class Config:
                 "only observe mode is enabled",
             )
         if self.rust_runtime_executable is not None:
-            if (
-                not isinstance(self.rust_runtime_executable, str)
-                or not self.rust_runtime_executable.strip()
-                or not Path(self.rust_runtime_executable).expanduser().is_absolute()
-            ):
+            if not isinstance(self.rust_runtime_executable, str) or not self.rust_runtime_executable.strip():
                 raise DBSAREError(
                     ErrorCode.CONFIGURATION,
                     "DBSARE_RUST_RUNTIME must be an absolute executable path",
                 )
+            normalized_runtime = Path(self.rust_runtime_executable).expanduser()
+            if not normalized_runtime.is_absolute():
+                raise DBSAREError(
+                    ErrorCode.CONFIGURATION,
+                    "DBSARE_RUST_RUNTIME must be an absolute executable path",
+                )
+            object.__setattr__(self, "rust_runtime_executable", str(normalized_runtime))
 
     @classmethod
     def from_env(cls, **overrides: str) -> "Config":
