@@ -325,9 +325,7 @@ mod tests {
     #[test]
     fn audit_rejects_invalid_timestamp() {
         assert!(
-            AuditEvent::new("core", "event", "target", "ok", "not-a-timestamp", None,)
-                .is_err()
+            AuditEvent::new("core", "event", "target", "ok", "not-a-timestamp", None,).is_err()
         );
     }
-
 }
