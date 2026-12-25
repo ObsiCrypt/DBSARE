@@ -115,7 +115,7 @@ A model can serve multiple agents. Agent identity, job, permissions, memory scop
 3. Phase 1 validation passed on code commit `d031385b0cffa23cc0683a02f08c450e21274eaa`:
    - Python Push [51832593817](https://github.com/ObsiCrypt/DBSARE/actions/runs/51832593817) and Pull Request [51832601334](https://github.com/ObsiCrypt/DBSARE/actions/runs/51832601334): all six Ubuntu/Windows × Python 3.10/3.11/3.12 jobs passed.
    - Rust Push [51832593839](https://github.com/ObsiCrypt/DBSARE/actions/runs/51832593839) and Pull Request [51832601389](https://github.com/ObsiCrypt/DBSARE/actions/runs/51832601389): both operating-system jobs passed on pinned Rust 1.85.0, including formatting, Clippy, and tests.
-4. Phase 2 — Rust/Python boundary is next. Begin with contract inventory, transport threat model, OS-specific peer authentication, bounded framing, version negotiation, timeouts, backpressure, idempotency, and negative tests. See `docs/roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md`.
+4. Phase 2 — Rust/Python boundary is active on `phase-2/rust-python-boundary`. ADR-014 selects Linux UDS + Windows named pipes, Rust `interprocess` 2.4.11, Python native client adapters, OS-level peer controls, and bounded JSON framing. Implement the listener/client vertical slice and cross-platform negative tests. See `docs/roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md`.
 5. Keep Phase 2 on a dedicated branch based on the validated Phase 1 branch. Do not merge to `main` until the Owner explicitly directs that repository operation.
 6. Continue through the approved master phases; update plan and phase status only when implementation and reproducible validation evidence exist.
 
