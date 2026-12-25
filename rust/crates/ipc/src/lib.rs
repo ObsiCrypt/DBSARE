@@ -512,7 +512,8 @@ mod tests {
             message_type: MessageType::ResponseAck,
             payload: serde_json::json!({}),
         };
-        let frame = encode_frame(&acknowledgement).unwrap();
+        let mut frame = Vec::new();
+        write_envelope_timeout(&mut frame, &acknowledgement, Duration::from_secs(1)).unwrap();
         let mut reader = EmptyThenReader {
             remaining_empty_reads: 3,
             inner: std::io::Cursor::new(frame),
