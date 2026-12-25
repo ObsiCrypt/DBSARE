@@ -66,10 +66,7 @@ mod tests {
     #[test]
     fn error_codes_match_shared_schema() {
         assert_eq!(ErrorCode::PolicyDenied.as_str(), "policy_denied");
-        assert_eq!(
-            ErrorCode::Configuration.as_str(),
-            "configuration_error"
-        );
+        assert_eq!(ErrorCode::Configuration.as_str(), "configuration_error");
     }
 
     #[test]
