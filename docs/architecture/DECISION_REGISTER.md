@@ -46,6 +46,9 @@ The following target decisions were explicitly approved by the Owner on 2026-12-
 ### ADR-012 — One-model operation is first-class
 **Status:** Accepted — Owner approved 2026-12-25. One available model may be assigned to CEO, who handles all supported work; the system does not invent independent models.
 
+### ADR-013 — Phase 1 shared foundation defaults
+**Status:** Accepted for implementation — Owner authorized Phase 1 implementation on 2026-12-25. UUIDv4 identifiers, ContextVar correlation, JSON Schema Draft 2020-12 artifacts, layered portable configuration, standard-library JSON logging with redaction, stable error envelopes, health semantics, and explicit lifecycle states. See [ADR-013](ADR-013-PHASE-1-FOUNDATION.md).
+
 ## Open decisions
 
 - IPC transport and service topology.
