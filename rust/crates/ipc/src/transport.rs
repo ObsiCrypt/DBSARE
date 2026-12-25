@@ -1,0 +1,173 @@
+//! OS-authenticated local IPC listeners for Linux and Windows.
+
+use std::io;
+use std::time::Duration;
+
+use interprocess::local_socket::{
+    prelude::*,
+    GenericFilePath,
+    GenericNamespaced,
+    ListenerOptions,
+};
+
+#[cfg(unix)]
+use interprocess::os::unix::local_socket::ListenerOptionsExt as _;
+#[cfg(windows)]
+use interprocess::os::windows::local_socket::ListenerOptionsExt as _;
+
+pub struct LocalIpcServer {
+    listener: LocalSocketListener,
+    #[cfg(unix)]
+    expected_uid: u32,
+}
+
+impl LocalIpcServer {
+    /// Bind a filesystem UDS beneath an existing private runtime directory.
+    ///
+    /// The parent must be owned by the current effective UID and inaccessible
+    /// to group/other users. The socket itself is created with mode 0600.
+    #[cfg(unix)]
+    pub fn bind_unix(path: &std::path::Path) -> io::Result<Self> {
+        use std::os::unix::ffi::OsStrExt;
+        use std::os::unix::fs::MetadataExt;
+
+        let parent = path.parent().ok_or_else(|| {
+            io::Error::new(io::ErrorKind::InvalidInput, "socket path requires a parent")
+        })?;
+        let metadata = std::fs::metadata(parent)?;
+        if !metadata.is_dir() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "socket parent must be a directory",
+            ));
+        }
+        let parent_mode = metadata.permissions().mode() & 0o777;
+        if parent_mode & 0o077 != 0 {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "socket parent must not grant group/other permissions",
+            ));
+        }
+
+        let process_uid = std::fs::metadata("/proc/self")?.uid();
+        if metadata.uid() != process_uid {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "socket parent must be owned by the current user",
+            ));
+        }
+        if path.as_os_str().as_bytes().len() > 107 {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "Unix socket path exceeds the Linux sockaddr_un limit",
+            ));
+        }
+
+        let name = path.to_fs_name::<GenericFilePath>()?;
+        let listener = ListenerOptions::new()
+            .name(name)
+            .mode(0o600)
+            .max_spin_time(Duration::from_millis(250))
+            .create_sync()?;
+
+        Ok(Self {
+            listener,
+            expected_uid: process_uid,
+        })
+    }
+
+    /// Bind a Windows named pipe with a protected owner/System-only DACL.
+    #[cfg(windows)]
+    pub fn bind_windows(pipe_name: &str) -> io::Result<Self> {
+        use interprocess::os::windows::security_descriptor::SecurityDescriptor;
+        use widestring::U16CString;
+
+        let name = pipe_name.to_ns_name::<GenericNamespaced>()?;
+        let sddl = U16CString::from_str("D:P(A;;GA;;;OW)(A;;GA;;;SY)")
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, error))?;
+        let descriptor = SecurityDescriptor::deserialize(&sddl)?;
+        let listener = ListenerOptions::new()
+            .name(name)
+            .security_descriptor(descriptor)
+            .create_sync()?;
+
+        Ok(Self { listener })
+    }
+
+    /// Accept a peer only when the OS exposes the required identity evidence.
+    ///
+    /// On Unix, the peer effective UID must match the current process UID.
+    /// On Windows, the pipe DACL is the access-control boundary; PID is
+    /// required only for audit metadata and is never treated as identity proof.
+    pub fn accept_authenticated(&self) -> io::Result<LocalSocketStream> {
+        let stream = self.listener.accept()?;
+        let credentials = stream.peer_creds()?;
+
+        #[cfg(unix)]
+        if credentials.euid() != Some(self.expected_uid) {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "IPC peer UID does not match the service UID",
+            ));
+        }
+
+        #[cfg(windows)]
+        if credentials.pid().is_none() {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "Windows IPC peer PID evidence is unavailable",
+            ));
+        }
+
+        Ok(stream)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn unix_listener_rejects_permissive_parent_directory() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let root = std::env::temp_dir().join(format!("dbsare-ipc-permissive-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir(&root).unwrap();
+        std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o755)).unwrap();
+
+        let result = LocalIpcServer::bind_unix(&root.join("server.sock"));
+        assert_eq!(result.unwrap_err().kind(), io::ErrorKind::PermissionDenied);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn unix_listener_binds_inside_private_directory() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let root = std::env::temp_dir().join(format!("dbsare-ipc-private-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir(&root).unwrap();
+        std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o700)).unwrap();
+
+        let server = LocalIpcServer::bind_unix(&root.join("server.sock")).unwrap();
+        let mode = std::fs::metadata(root.join("server.sock"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777;
+        assert_eq!(mode, 0o600);
+
+        drop(server);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_listener_binds_named_pipe() {
+        let name = format!("dbsare-ipc-test-{}", std::process::id());
+        let _server = LocalIpcServer::bind_windows(&name).unwrap();
+    }
+}

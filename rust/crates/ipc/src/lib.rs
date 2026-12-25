@@ -5,6 +5,8 @@ use std::io::{self, Read, Write};
 use dbsare_foundation::is_uuid_v4;
 use serde::{Deserialize, Serialize};
 
+pub mod transport;
+
 pub const ENVELOPE_SCHEMA: &str = "dbsare.ipc-envelope";
 pub const SCHEMA_VERSION: u32 = 1;
 pub const MAX_FRAME_BYTES: usize = 1024 * 1024;
