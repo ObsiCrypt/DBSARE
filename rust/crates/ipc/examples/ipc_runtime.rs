@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use dbsare_ipc::transport::LocalIpcServer;
 use dbsare_ipc::{
-    read_envelope_timeout, write_envelope_timeout, IdempotencyCache, IpcEnvelope, IpcError,
+    read_envelope_ack_timeout, read_envelope_timeout, write_envelope_timeout, IdempotencyCache, IpcEnvelope, IpcError,
     MessageType, ENVELOPE_SCHEMA, SCHEMA_VERSION,
 };
 use dbsare_telemetry::TelemetryCollector;
@@ -101,7 +101,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
         if response.message_type == MessageType::TelemetrySnapshotResponse {
             // The client acknowledges only after reading the complete telemetry frame.
-            let acknowledgement = read_envelope_timeout(&mut stream, Duration::from_secs(5));
+            let acknowledgement = read_envelope_ack_timeout(&mut stream, Duration::from_secs(5));
             let acknowledged = matches!(
                 acknowledgement,
                 Ok(ack)
