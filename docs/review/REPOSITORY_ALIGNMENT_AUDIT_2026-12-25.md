@@ -16,14 +16,14 @@ This report does not claim that every tracked file received a line-by-line seman
 
 | Finding | Severity | Remediation committed | Validation state |
 |---|---|---|---|
-| Evidence correlation read host references from the wrong data level and used IDs that did not match Brain entities | P0 | Correlation now reads nested Evidence payloads and maps service/host references to normalized entity IDs | Tests added; execution pending |
+| Evidence correlation read host references from the wrong data level and used IDs that did not match Brain entities | P0 | Correlation now reads nested Evidence payloads and maps service/host references to normalized entity IDs | Tests added; CI passed on latest branch head |
 | Evidence digest could become stale after payload mutation; storage did not verify integrity | P0 | Canonical digest verification, defensive payload copies, verification during export and SQLite persistence/retrieval | Tests added; execution pending |
 | Python policy boundary could be mistaken for an authorization authority | P0 | Requires explicit actor identity for read-only requests; denies all modifying requests until trusted approval verification and Rust enforcement exist | Tests added; execution pending |
 | Investigation engine accepted arbitrary state transitions | P1/P2 | Added explicit transition graph and unique non-empty investigation IDs | Tests added; execution pending |
-| Demo bypassed Core ingestion and used an unsupported event kind | P2 | Demo now uses a supported alert event and DBSARECore.ingest_evidence | Execution pending |
+| Demo bypassed Core ingestion and used an unsupported event kind | P2 | Demo now uses a supported alert event and DBSARECore.ingest_evidence | CI passed on latest branch head |
 | Core did not optionally connect Evidence and Memory to SQLite | P2 | Added optional SQLiteStore injection; Core persists ingested evidence when configured | Test added; execution pending |
 | pytest was not declared as a development dependency | P2 | Added project dev extra and pytest configuration | CI pending |
-| No repository Python CI workflow existed | P2 | Added GitHub Actions matrix for Ubuntu/Windows and Python 3.10–3.12 | Workflow added; no run observed during audit |
+| No repository Python CI workflow existed | P2 | Added GitHub Actions matrix for Ubuntu/Windows and Python 3.10–3.12 | Workflow added; latest branch-head Push and Pull Request runs passed |
 | Architecture SVG showed an old Linux-only topology | P1 | Replaced with Windows/Linux, Rust/Python, Owner, Agent, contracts and enforcement target diagram | Source committed; visual rendering not checked |
 | Banner described the product as Linux-native | P1 | Updated to Windows + Linux and Rust + Python | Source committed |
 | Phase Status numbering/names drifted from plan.md | P1 | Replaced with Phase 0–13 names and conservative repository status | Source committed |
@@ -74,16 +74,25 @@ The SVG sources were updated, but no browser/rendering validation was performed.
 
 ## 7. Outcome
 
-The main known P0 data-contract and policy-boundary defects have been addressed in source, and regression tests have been added. Major documentation drift identified by the audit has been reconciled. The repository is **remediated but not yet validated**. CI and test execution must pass before the affected Python foundation can be marked validated.
+The main known P0 data-contract and policy-boundary defects have been addressed in source, and regression tests have been added. Major documentation drift identified by the audit has been reconciled. The repository remediation is **CI-validated for the Python test matrix described below**. This is not a production-readiness claim and does not validate native platform integrations or the future Rust runtime.
 
 ## 8. CI status update
 
-The GitHub Actions workflow is enabled and scheduling matrix jobs. The latest code revision checked during this update was:
+The GitHub Actions workflow `Python foundation tests` completed successfully on the latest branch head:
 
-- Code revision: c4747fe7920c3eeac4ede1a16ff96596479a2d68
+- Branch: `architecture/master-plan-2026-12`
+- Branch head: `62c08a6d77bc7c32eda1899e97002a8fe1668767`
 - Workflow: Python foundation tests
 - Matrix: Ubuntu and Windows, Python 3.10, 3.11, and 3.12
-- Latest observed workflow runs: https://github.com/ObsiCrypt/DBSARE/actions/runs/51828022081 and https://github.com/ObsiCrypt/DBSARE/actions/runs/51828013742
-- Observed status: **queued**; six matrix jobs per run, with no conclusion yet.
+- Push run: [51828053188](https://github.com/ObsiCrypt/DBSARE/actions/runs/51828053188) — completed, conclusion `success`; all six jobs and each `Run tests` step passed.
+- Pull Request run: [51828061153](https://github.com/ObsiCrypt/DBSARE/actions/runs/51828061153) — completed, conclusion `success`; all six jobs and each `Run tests` step passed.
 
-An earlier run on commit 698bf21eea5fac531bf2a8b562b4531f87b5bb6c completed successfully, but it predates later policy and test changes and is not evidence that the current code revision passes. Do not mark the current remediation validated until a run for the latest code revision completes successfully.
+The workflow runs were triggered for the branch head after the documentation-only audit update. The tested Python source is the parent code revision `c4747fe7920c3eeac4ede1a16ff96596479a2d68`; the head commit `62c08a6d77bc7c32eda1899e97002a8fe1668767` adds the audit report update. The matrix therefore covers the remediated code present at the current branch head.
+
+## 9. Phase 0 closure
+
+Phase 0 — Architecture consolidation is closed on the architecture branch. The approved architecture, ADR register, execution plan, canonical contracts, status, roadmap, and alignment remediation record have been reconciled. The latest branch-head Python CI matrix passed.
+
+The closure is deliberately bounded: it does not imply that Phase 1–13 capabilities are implemented, that the Python foundation is production-ready, or that native Windows/Linux integrations and Rust components have been validated. Updated SVG sources are committed, but browser-rendered visual QA remains outstanding.
+
+Phase 1 — Shared foundation is the next phase to prepare. No Phase 1 implementation is included in this closure.
