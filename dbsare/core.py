@@ -12,11 +12,20 @@ from .memory import Memory
 from .normalization import normalize
 from .policy import PolicyEngine
 from .reasoning import ReasoningEngine
+from .service import DBSAREService
 from .storage import SQLiteStore
 
 
 class DBSARECore:
-    def __init__(self, config: Config | None = None, store: SQLiteStore | None = None) -> None:
+    def __init__(
+        self,
+        config: Config | None = None,
+        store: SQLiteStore | None = None,
+        *,
+        owns_store: bool = False,
+    ) -> None:
+        if owns_store and store is None:
+            raise ValueError("owns_store requires an injected store")
         self.config = config or Config.from_env()
         self.brain = Brain()
         self.environment = EnvironmentModel(self.brain)
@@ -29,6 +38,17 @@ class DBSARECore:
         self.planner = InvestigationPlanner()
         self.policy = PolicyEngine()
         self.audit: list[AuditEvent] = []
+        self.service = DBSAREService()
+        if owns_store and store is not None:
+            self.service.add_hook(lambda: None, store.close)
+
+    def start(self) -> None:
+        """Start Core-managed lifecycle hooks; repeated starts are idempotent."""
+        self.service.start()
+
+    def stop(self) -> None:
+        """Stop Core-managed resources; externally owned stores remain open."""
+        self.service.stop()
 
     def ingest_evidence(self, source: str, kind: str, payload: dict) -> Evidence:
         with correlation_scope(current_correlation_id()):
@@ -65,6 +85,7 @@ class DBSARECore:
     def status(self) -> str:
         return (
             "DBSARE core online; "
+            f"lifecycle={self.service.state.lifecycle.value}; "
             f"mode={self.config.mode}; "
             f"brain={len(self.brain.entities)}; "
             f"evidence={len(self.evidence.items)}; "

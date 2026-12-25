@@ -1,23 +1,27 @@
 # Cross-Language Contracts
 
-**Status:** Approved contract architecture; concrete schemas and tests planned  
+**Status:** Initial Error and Audit Event v1 contracts implemented; full contract families remain planned.  
 **Parent:** ../MASTER_ARCHITECTURE.md
 
 ## 1. Purpose
 
 Define stable, versioned interfaces between Rust infrastructure and Python intelligence. Contracts are the boundary; internal structs and Python classes are not cross-language APIs.
 
-## 2. Contract families
+## 2. Contract families and implementation status
 
-- Telemetry event envelope.
-- Evidence record and evidence reference.
-- Action proposal and execution request.
-- Permission grant and approval receipt.
-- Task envelope and task result.
-- Model capability and health metadata.
-- Resource metrics.
-- Audit event.
-- Service health and error response.
+| Contract family | Current status |
+|---|---|
+| Error Envelope v1 | Implemented in Python and Rust; shared fixture and schema validation |
+| Audit Event v1 | Implemented in Python and Rust; shared fixture and schema validation |
+| Health Report v1 | Python process-health producer and JSON Schema validation; Rust producer deferred |
+| Telemetry event / evidence reference | Planned for telemetry phases |
+| Action proposal / execution request | Planned for security authority phase |
+| Permission grant / approval receipt | Planned for security authority phase |
+| Task envelope / task result | Planned for IPC and organization phases |
+| Model capability / health metadata | Planned for model integration phase |
+| Resource metrics | Planned for telemetry and workforce phases |
+
+The selected Rust/Python fixtures live under `tests/fixtures/contracts/`. Rust tests compile the same files with `include_str!`; Python tests parse and compare them.
 
 ## 3. Transport selection
 
@@ -44,4 +48,4 @@ Use explicit additive evolution where possible. Breaking changes require a new m
 
 ## 7. Validation
 
-Contract fixtures and negative tests must be shared across Rust and Python. A contract is not implemented or validated merely because a conceptual schema is documented.
+The initial Error and Audit Event v1 fixtures are checked by both language implementations. Broader contract families require matching producer/consumer fixtures and negative tests before being considered implemented.

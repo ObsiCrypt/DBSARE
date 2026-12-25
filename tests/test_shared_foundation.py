@@ -207,3 +207,32 @@ def test_audit_event_matches_shared_fixture():
     )
     assert event.as_dict() == fixture
     assert json.dumps(event.as_dict(), ensure_ascii=False, separators=(",", ":")) == fixture_text
+
+def test_core_lifecycle_and_store_ownership():
+    from dbsare.core import DBSARECore
+
+    class StoreProbe:
+        def __init__(self):
+            self.closed = 0
+
+        def close(self):
+            self.closed += 1
+
+    external_store = StoreProbe()
+    core = DBSARECore(store=external_store)
+    core.start()
+    core.start()
+    assert core.service.state.lifecycle is Lifecycle.RUNNING
+    core.stop()
+    core.stop()
+    assert core.service.state.lifecycle is Lifecycle.STOPPED
+    assert external_store.closed == 0
+
+    owned_store = StoreProbe()
+    owned_core = DBSARECore(store=owned_store, owns_store=True)
+    owned_core.start()
+    owned_core.stop()
+    assert owned_store.closed == 1
+
+    with pytest.raises(ValueError):
+        DBSARECore(owns_store=True)
