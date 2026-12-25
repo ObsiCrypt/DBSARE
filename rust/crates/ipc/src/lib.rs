@@ -20,6 +20,8 @@ pub enum MessageType {
     HealthRequest,
     HealthResponse,
     Error,
+    ShutdownRequest,
+    ShutdownResponse,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
