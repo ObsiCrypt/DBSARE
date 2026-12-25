@@ -47,3 +47,26 @@ def test_service_lifecycle_and_rollback():
     with pytest.raises(RuntimeError): broken.start()
     assert calls[-2:]==["started","rollback"]
     assert broken.state.lifecycle is Lifecycle.FAILED
+
+def test_core_audit_uses_shared_correlation_id():
+    from dbsare.core import DBSARECore
+    from dbsare.identifiers import is_valid_id
+
+    core = DBSARECore()
+    evidence = core.ingest_evidence("fixture", "alert", {"message": "correlated"})
+    event = core.audit[-1]
+    assert event.target == evidence.id
+    assert is_valid_id(event.correlation_id)
+    assert event.as_dict()["schema_version"] == 1
+
+
+def test_core_investigation_uses_shared_identifier():
+    from dbsare.core import DBSARECore
+    from dbsare.identifiers import is_valid_id
+
+    core = DBSARECore()
+    evidence = core.ingest_evidence("fixture", "alert", {"message": "investigate"})
+    investigation, _, _ = core.investigate("sample hypothesis", [evidence.id])
+    assert is_valid_id(investigation.id)
+    assert core.audit[-1].event == "investigation_created"
+    assert core.audit[-1].correlation_id is not None
