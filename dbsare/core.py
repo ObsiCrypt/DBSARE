@@ -12,6 +12,7 @@ from .normalization import normalize
 from .policy import PolicyEngine
 from .reasoning import ReasoningEngine
 
+
 class DBSARECore:
     def __init__(self, config: Config | None = None) -> None:
         self.config = config or Config.from_env()
@@ -40,6 +41,9 @@ class DBSARECore:
         return correlations
 
     def investigate(self, hypothesis: str, evidence_ids: list[str]):
+        for evidence_id in evidence_ids:
+            if self.evidence.get(evidence_id) is None:
+                raise ValueError(f"unknown evidence id: {evidence_id}")
         record = self.reasoning.analyze(evidence_ids, hypothesis)
         investigation = self.investigation.create(f"inv-{len(self.investigation.active) + 1}")
         investigation.hypotheses.append(hypothesis)
