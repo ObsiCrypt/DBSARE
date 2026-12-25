@@ -37,4 +37,4 @@
 - **Planned/Proposed:** target only; not implemented.
 - **Not present:** no corresponding implementation was found in the reviewed repository.
 
-Do not treat WSL, local directories, or separate research repositories as implementation sources of truth.
+Do not treat external local directories or separate research repositories as implementation sources of truth.
