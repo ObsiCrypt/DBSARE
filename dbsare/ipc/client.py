@@ -96,16 +96,27 @@ def read_frame(connection) -> dict[str, Any]:
 
 
 class _WindowsNamedPipe:
-    """Small byte-mode named-pipe client using only the Python standard library."""
+    """Overlapped byte-mode named-pipe client with bounded I/O waits."""
 
     def __init__(self, pipe_name: str, timeout: float) -> None:
         import ctypes
         from ctypes import wintypes
 
+        class OVERLAPPED(ctypes.Structure):
+            _fields_ = [
+                ("Internal", ctypes.c_size_t),
+                ("InternalHigh", ctypes.c_size_t),
+                ("Offset", wintypes.DWORD),
+                ("OffsetHigh", wintypes.DWORD),
+                ("hEvent", wintypes.HANDLE),
+            ]
+
         self._ctypes = ctypes
         self._wintypes = wintypes
+        self._overlapped_type = OVERLAPPED
         self._kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
         self._handle = None
+        self.timeout = timeout
 
         kernel32 = self._kernel32
         kernel32.WaitNamedPipeW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD]
@@ -132,7 +143,7 @@ class _WindowsNamedPipe:
             wintypes.LPVOID,
             wintypes.DWORD,
             ctypes.POINTER(wintypes.DWORD),
-            wintypes.LPVOID,
+            ctypes.POINTER(OVERLAPPED),
         ]
         kernel32.ReadFile.restype = wintypes.BOOL
         kernel32.WriteFile.argtypes = [
@@ -140,10 +151,34 @@ class _WindowsNamedPipe:
             wintypes.LPCVOID,
             wintypes.DWORD,
             ctypes.POINTER(wintypes.DWORD),
-            wintypes.LPVOID,
+            ctypes.POINTER(OVERLAPPED),
         ]
         kernel32.WriteFile.restype = wintypes.BOOL
-        kernel32.GetNamedPipeServerProcessId.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+        kernel32.CreateEventW.argtypes = [
+            wintypes.LPVOID,
+            wintypes.BOOL,
+            wintypes.BOOL,
+            wintypes.LPCWSTR,
+        ]
+        kernel32.CreateEventW.restype = wintypes.HANDLE
+        kernel32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        kernel32.WaitForSingleObject.restype = wintypes.DWORD
+        kernel32.GetOverlappedResult.argtypes = [
+            wintypes.HANDLE,
+            ctypes.POINTER(OVERLAPPED),
+            ctypes.POINTER(wintypes.DWORD),
+            wintypes.BOOL,
+        ]
+        kernel32.GetOverlappedResult.restype = wintypes.BOOL
+        kernel32.CancelIoEx.argtypes = [
+            wintypes.HANDLE,
+            ctypes.POINTER(OVERLAPPED),
+        ]
+        kernel32.CancelIoEx.restype = wintypes.BOOL
+        kernel32.GetNamedPipeServerProcessId.argtypes = [
+            wintypes.HANDLE,
+            ctypes.POINTER(wintypes.DWORD),
+        ]
         kernel32.GetNamedPipeServerProcessId.restype = wintypes.BOOL
         kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
         kernel32.CloseHandle.restype = wintypes.BOOL
@@ -157,7 +192,7 @@ class _WindowsNamedPipe:
             0,
             None,
             3,  # OPEN_EXISTING
-            0x80,  # FILE_ATTRIBUTE_NORMAL
+            0x80 | 0x40000000,  # FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED
             None,
         )
         if handle == ctypes.c_void_p(-1).value:
@@ -177,38 +212,68 @@ class _WindowsNamedPipe:
             raise error
         self.server_pid = server_pid.value
 
+    def _overlapped_io(self, operation, buffer, length: int) -> int:
+        ctypes = self._ctypes
+        wintypes = self._wintypes
+        kernel32 = self._kernel32
+        overlapped = self._overlapped_type()
+        event = kernel32.CreateEventW(None, True, False, None)
+        if not event:
+            raise ctypes.WinError(ctypes.get_last_error())
+        overlapped.hEvent = event
+        try:
+            completed = operation(
+                self._handle,
+                buffer,
+                length,
+                None,
+                ctypes.byref(overlapped),
+            )
+            if not completed:
+                error = ctypes.get_last_error()
+                if error != 997:  # ERROR_IO_PENDING
+                    raise ctypes.WinError(error)
+
+            wait_result = kernel32.WaitForSingleObject(
+                event, max(1, int(self.timeout * 1000))
+            )
+            if wait_result == 258:  # WAIT_TIMEOUT
+                kernel32.CancelIoEx(self._handle, ctypes.byref(overlapped))
+                kernel32.WaitForSingleObject(event, 0xFFFFFFFF)  # INFINITE
+                raise TimeoutError("Windows named-pipe I/O timed out")
+            if wait_result != 0:  # WAIT_OBJECT_0
+                raise ctypes.WinError(ctypes.get_last_error())
+
+            transferred = wintypes.DWORD()
+            if not kernel32.GetOverlappedResult(
+                self._handle,
+                ctypes.byref(overlapped),
+                ctypes.byref(transferred),
+                False,
+            ):
+                raise ctypes.WinError(ctypes.get_last_error())
+            return transferred.value
+        finally:
+            kernel32.CloseHandle(event)
+
     def sendall(self, payload: bytes) -> None:
         offset = 0
         while offset < len(payload):
             remaining = payload[offset:]
             buffer = self._ctypes.create_string_buffer(remaining)
-            written = self._wintypes.DWORD()
-            ok = self._kernel32.WriteFile(
-                self._handle,
-                buffer,
-                len(remaining),
-                self._ctypes.byref(written),
-                None,
+            written = self._overlapped_io(
+                self._kernel32.WriteFile, buffer, len(remaining)
             )
-            if not ok or written.value == 0:
-                raise self._ctypes.WinError(self._ctypes.get_last_error())
-            offset += written.value
+            if written == 0:
+                raise ConnectionError("Windows named pipe closed during write")
+            offset += written
 
     def recv(self, length: int) -> bytes:
         buffer = self._ctypes.create_string_buffer(length)
-        received = self._wintypes.DWORD()
-        ok = self._kernel32.ReadFile(
-            self._handle,
-            buffer,
-            length,
-            self._ctypes.byref(received),
-            None,
-        )
-        if not ok:
-            raise self._ctypes.WinError(self._ctypes.get_last_error())
-        if received.value == 0:
+        received = self._overlapped_io(self._kernel32.ReadFile, buffer, length)
+        if received == 0:
             return b""
-        return buffer.raw[: received.value]
+        return buffer.raw[:received]
 
     def close(self) -> None:
         if self._handle is not None:
