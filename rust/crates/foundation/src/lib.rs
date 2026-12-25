@@ -176,8 +176,7 @@ fn escape_json_string(value: &str) -> String {
             '\t' => escaped.push_str("\\t"),
             value if value <= '\u{1F}' => {
                 use std::fmt::Write;
-                write!(&mut escaped, "\\u{:04x}", value as u32)
-                    .expect("String write cannot fail");
+                write!(&mut escaped, "\\u{:04x}", value as u32).expect("String write cannot fail");
             }
             value => escaped.push(value),
         }
@@ -194,10 +193,7 @@ mod tests {
     #[test]
     fn error_codes_match_shared_schema() {
         assert_eq!(ErrorCode::PolicyDenied.as_str(), "policy_denied");
-        assert_eq!(
-            ErrorCode::Configuration.as_str(),
-            "configuration_error"
-        );
+        assert_eq!(ErrorCode::Configuration.as_str(), "configuration_error");
     }
 
     #[test]
