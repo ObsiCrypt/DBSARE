@@ -487,6 +487,62 @@ mod tests {
         }
     }
 
+    struct EmptyThenReader {
+        remaining_empty_reads: usize,
+        inner: std::io::Cursor<Vec<u8>>,
+    }
+
+    impl Read for EmptyThenReader {
+        fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+            if self.remaining_empty_reads > 0 {
+                self.remaining_empty_reads -= 1;
+                return Ok(0);
+            }
+            self.inner.read(buffer)
+        }
+    }
+
+    #[test]
+    fn acknowledgement_reader_retries_transient_empty_reads() {
+        let acknowledgement = IpcEnvelope {
+            schema: ENVELOPE_SCHEMA.to_owned(),
+            schema_version: SCHEMA_VERSION,
+            message_id: "123e4567-e89b-42d3-a456-426614174000".to_owned(),
+            correlation_id: None,
+            message_type: MessageType::ResponseAck,
+            payload: serde_json::json!({}),
+        };
+        let frame = encode_frame(&acknowledgement).unwrap();
+        let mut reader = EmptyThenReader {
+            remaining_empty_reads: 3,
+            inner: std::io::Cursor::new(frame),
+        };
+
+        let decoded =
+            read_envelope_ack_timeout(&mut reader, Duration::from_secs(1)).unwrap();
+        assert_eq!(decoded, acknowledgement);
+    }
+
+    #[test]
+    fn acknowledgement_reader_times_out_if_stream_stays_empty() {
+        struct EmptyReader;
+        impl Read for EmptyReader {
+            fn read(&mut self, _buffer: &mut [u8]) -> io::Result<usize> {
+                Ok(0)
+            }
+        }
+
+        let error = read_envelope_ack_timeout(
+            &mut EmptyReader,
+            Duration::from_millis(5),
+        )
+        .unwrap_err();
+        assert!(matches!(
+            error,
+            IpcError::Io(ref io_error) if io_error.kind() == io::ErrorKind::TimedOut
+        ));
+    }
+
     #[test]
     fn frame_writer_retries_zero_byte_backpressure_until_deadline() {
         let mut writer = ZeroThenWriter {
