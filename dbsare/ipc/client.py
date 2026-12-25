@@ -34,7 +34,7 @@ def validate_envelope(envelope: dict[str, Any]) -> None:
         raise IpcProtocolError("IPC envelope fields do not match schema v1")
     if envelope["schema"] != ENVELOPE_SCHEMA:
         raise IpcProtocolError("unsupported IPC envelope schema")
-    if envelope["schema_version"] != SCHEMA_VERSION:
+    if type(envelope["schema_version"]) is not int or envelope["schema_version"] != SCHEMA_VERSION:
         raise IpcProtocolError("unsupported IPC schema version")
     if not isinstance(envelope["message_id"], str) or not is_valid_id(
         envelope["message_id"]
@@ -45,7 +45,7 @@ def validate_envelope(envelope: dict[str, Any]) -> None:
         not isinstance(correlation_id, str) or not is_valid_id(correlation_id)
     ):
         raise IpcProtocolError("correlation_id must be a canonical UUIDv4 or null")
-    if envelope["message_type"] not in MESSAGE_TYPES:
+    if not isinstance(envelope["message_type"], str) or envelope["message_type"] not in MESSAGE_TYPES:
         raise IpcProtocolError("unknown IPC message type")
     if not isinstance(envelope["payload"], dict):
         raise IpcProtocolError("IPC payload must be an object")
@@ -84,8 +84,11 @@ def read_frame(connection) -> dict[str, Any]:
         raise IpcProtocolError("IPC frame length is outside the allowed range")
     payload = _recv_exact(connection, length)
     try:
-        envelope = json.loads(payload.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        envelope = json.loads(
+            payload.decode("utf-8"),
+            parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)),
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
         raise IpcProtocolError("IPC frame is not valid UTF-8 JSON") from exc
     validate_envelope(envelope)
     return envelope
