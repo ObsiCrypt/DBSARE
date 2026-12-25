@@ -16,7 +16,16 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: 1.85.0
-      - name: Resolve and check workspace
+      - name: Pin transitive D-Bus crates to Rust 1.85-compatible releases
+        working-directory: rust
+        run: |
+          cargo update -p zbus --precise 5.12.0
+          cargo update -p zbus_macros --precise 5.12.0
+          cargo update -p zbus_names --precise 4.2.0
+          cargo update -p zvariant --precise 5.12.0
+          cargo update -p zvariant_derive --precise 5.12.0
+          cargo update -p zvariant_utils --precise 3.4.0
+      - name: Compile workspace
         working-directory: rust
         run: cargo check --workspace --all-targets
       - name: Emit Cargo.lock
