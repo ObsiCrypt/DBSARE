@@ -379,10 +379,13 @@ fn write_all_until<W: Write>(
     while offset < buffer.len() {
         match writer.write(&buffer[offset..]) {
             Ok(0) => {
-                return Err(IpcError::Io(io::Error::new(
-                    io::ErrorKind::WriteZero,
-                    "IPC peer stopped accepting frame bytes",
-                )));
+                if Instant::now() >= deadline {
+                    return Err(IpcError::Io(io::Error::new(
+                        io::ErrorKind::TimedOut,
+                        "IPC frame write timed out under backpressure",
+                    )));
+                }
+                std::thread::sleep(Duration::from_millis(2));
             }
             Ok(written) => offset += written,
             Err(error)
@@ -425,6 +428,59 @@ mod tests {
             "../../../../tests/fixtures/contracts/ipc_health_request_v1.json"
         ))
         .unwrap()
+    }
+
+    struct ZeroThenWriter {
+        remaining_zero_writes: usize,
+        output: Vec<u8>,
+    }
+
+    impl Write for ZeroThenWriter {
+        fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
+            if self.remaining_zero_writes > 0 {
+                self.remaining_zero_writes -= 1;
+                return Ok(0);
+            }
+            self.output.extend_from_slice(buffer);
+            Ok(buffer.len())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn frame_writer_retries_zero_byte_backpressure_until_deadline() {
+        let mut writer = ZeroThenWriter {
+            remaining_zero_writes: 3,
+            output: Vec::new(),
+        };
+        write_all_until(
+            &mut writer,
+            b"telemetry-frame",
+            Instant::now() + Duration::from_secs(1),
+        )
+        .unwrap();
+        assert_eq!(writer.output, b"telemetry-frame");
+    }
+
+    #[test]
+    fn frame_writer_times_out_when_zero_byte_backpressure_never_clears() {
+        let mut writer = ZeroThenWriter {
+            remaining_zero_writes: usize::MAX,
+            output: Vec::new(),
+        };
+        let error = write_all_until(
+            &mut writer,
+            b"telemetry-frame",
+            Instant::now() + Duration::from_millis(5),
+        )
+        .unwrap_err();
+        assert!(matches!(
+            error,
+            IpcError::Io(ref io_error) if io_error.kind() == io::ErrorKind::TimedOut
+        ));
     }
 
     #[test]
