@@ -116,14 +116,14 @@ Model Groups وAssignments تدعم Manual وGroup-Based وAutomatic وHybrid. �
 
 المعمارية معتمدة، لكن هذا لا يعني أن جميع مكوّناتها مبرمجة.
 
-- Phase 1 Shared Foundation قيد التنفيذ على فرع `phase-1/shared-foundation`.
-- أضيفت Python primitives للـIDs وCorrelation وConfiguration validation وStructured Logging وError/Health envelopes وService Lifecycle.
+- Phase 1 Shared Foundation مكتملة ومتحقق منها على فرع `phase-1/shared-foundation` عبر CI على Windows وLinux وPython 3.10–3.12 وRust 1.85.0.
+- اكتملت Python primitives للـIDs وCorrelation وConfiguration validation وStructured Logging مع redaction للـfields والرسائل وError/Health/Audit schemas وCore Lifecycle.
 - أضيف Rust Workspace أولي مع UUIDv4 validation وError/Audit Event v1 JSON serializers؛ نفس fixtures تُختبر في Python وRust. Health report ما زال Python-produced.
 - Windows Native Telemetry غير منفذة.
 - Linux Telemetry ما زالت محدودة.
 - Organization Engine وModel Groups وUniversal Registry مخططة.
 - Dashboard الحالية ليست واجهة إنتاجية متكاملة.
-- لا تُعتبر أي ميزة Validated إلا بعد نجاح اختبارات قابلة لإعادة الإنتاج وتسجيل الدليل.
+- Phase 1 CI: Python 6/6 وRust 2/2 على Push وPull Request. لا تُعتبر ميزات المراحل اللاحقة Validated إلا بعد نجاح اختبارات قابلة لإعادة الإنتاج وتسجيل الدليل.
 
 ## 10. قواعد التطوير
 
