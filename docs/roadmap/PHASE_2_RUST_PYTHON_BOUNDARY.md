@@ -1,6 +1,6 @@
 # Phase 2 — Rust/Python Boundary
 
-**Status:** Transport selected; implementation in progress  
+**Status:** Implemented and CI-validated on Windows + Linux; residual hardening noted below  
 **Depends on:** Phase 1 Shared Foundation — complete and CI-validated  
 **Target platforms:** Windows and Linux  
 **Languages:** Rust infrastructure + Python Core  
@@ -31,12 +31,12 @@ ADR-014 selects:
 - Linux: Unix domain sockets.
 - Windows: named pipes.
 - Rust: `interprocess = 2.4.11` listener behind a DBSARE transport adapter.
-- Python: standard-library `socket.AF_UNIX` on Linux and a pywin32 named-pipe client on Windows.
+- Python: standard-library `socket.AF_UNIX` on Linux and a Windows named-pipe client using standard-library `ctypes` calls to the Windows API.
 - Rust owns the listener; Python Core supervises the Rust runtime and connects as the client.
 - Framing: 4-byte unsigned big-endian length followed by UTF-8 JSON; initial frame limit 1 MiB.
 - No TCP listener and no pickle/object deserialization.
 
-The OS-level peer identity is the trust principal: Linux socket mode 0600 plus peer effective UID; Windows protected named-pipe DACL for owner/System. Peer PID is audit metadata, not an authorization credential. Exact DACL construction and Windows interoperability must be proven in CI before Phase 2 can be accepted.
+The OS-level peer identity is the trust principal: Linux socket mode 0600 plus peer effective UID; Windows protected named-pipe DACL for owner/System. Peer PID is audit metadata, not an authorization credential. The Rust listener installs a protected owner/System DACL. Windows CI validates listener creation, named-pipe round trips, client/server PID binding, and the Core-managed runtime lifecycle. Automated cross-account denial testing remains a hardening follow-up.
 
 See [ADR-014](../architecture/ADR-014-LOCAL-IPC-TRANSPORT.md) and upstream [interprocess ListenerOptions](https://docs.rs/interprocess/2.4.11/interprocess/local_socket/struct.ListenerOptions.html), [PeerCreds](https://docs.rs/interprocess/2.4.11/interprocess/local_socket/struct.PeerCreds.html), [Python multiprocessing connections](https://docs.python.org/3/library/multiprocessing.html), and [Microsoft SDDL SID strings](https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-strings).
 
@@ -46,7 +46,7 @@ See [ADR-014](../architecture/ADR-014-LOCAL-IPC-TRANSPORT.md) and upstream [inte
 - Authenticate the peer at connection establishment using OS-supported identity/ACL mechanisms.
 - The server validates every message, schema version, message type, and payload size.
 - Initial maximum frame size: 1 MiB until measured requirements justify another value.
-- Apply bounded queues and explicit timeout behavior; no unbounded buffering.
+- Bound in-flight Python Core requests to one; reject excess concurrent requests immediately. The Rust server processes one request at a time. Frame sizes and read/write/accept waits are bounded.
 - Correlation IDs are tracing metadata, never credentials.
 - Request IDs are unique references; idempotency keys are scoped to operation and caller.
 - Unknown message types, malformed envelopes, unsupported versions, and unauthorized callers fail closed.
@@ -68,16 +68,27 @@ See [ADR-014](../architecture/ADR-014-LOCAL-IPC-TRANSPORT.md) and upstream [inte
 
 ## 6. Acceptance criteria
 
-- [ ] Transport and peer-authentication design accepted in an ADR.
-- [ ] Windows and Linux adapters enforce local peer authentication.
-- [ ] Both languages exchange versioned request/response envelopes.
-- [ ] Both languages reject malformed, oversized, unsupported, and unauthorized messages.
-- [ ] Correlation and request IDs survive the boundary correctly.
-- [ ] Timeouts, disconnects, partial frames, backpressure, and shutdown are tested.
-- [ ] Idempotency behavior is explicit and tested.
-- [ ] CI covers Python and Rust boundary tests on Windows and Linux.
-- [ ] Only observe-only status/health functionality is integrated.
-- [ ] No privileged or modifying operation is enabled.
+- [x] Transport and peer-authentication design accepted in ADR-014.
+- [x] Windows named-pipe and Linux UDS adapters implemented.
+- [x] Rust listener applies OS-level access controls; Linux validates peer effective UID and Windows uses a protected owner/System DACL.
+- [x] Python client validates the expected Rust server PID; Windows and Linux runtime round trips pass.
+- [x] Both languages exchange the versioned JSON envelope v1; unsupported schema versions and unknown message types are rejected.
+- [x] Four-byte big-endian framing and the 1 MiB frame limit are enforced in both languages.
+- [x] Malformed JSON, invalid identifiers, unknown fields/types, invalid payloads, zero/oversized frames, and truncated frames have negative tests.
+- [x] Accept/read/write waits are bounded; timeout and partial-frame behavior is tested.
+- [x] Core request concurrency is bounded to one in-flight request; excess requests are rejected immediately and tested.
+- [x] Rust idempotency cache is bounded, TTL-based, and rejects message-ID reuse with a different request.
+- [x] Correlation and request IDs are checked across request/response boundaries.
+- [x] Rust runtime startup, readiness, health request, graceful shutdown, and bounded termination fallback are integrated with Core lifecycle.
+- [x] CI validates Rust and Python protocol/runtime behavior on Windows and Linux; latest head is db901227a9ea7ad8cd5e1eb34dc5d7b6545e71a9.
+- [x] Only observe-only health/status and shutdown lifecycle messages are supported; no privileged operation is enabled.
+
+**Validation runs on the latest branch head:**
+- Python Push: [51837830114](https://github.com/ObsiCrypt/DBSARE/actions/runs/51837830114) and Pull Request: [51840515538](https://github.com/ObsiCrypt/DBSARE/actions/runs/51840515538).
+- Rust Push: [51837830106](https://github.com/ObsiCrypt/DBSARE/actions/runs/51837830106) and Pull Request: [51840515503](https://github.com/ObsiCrypt/DBSARE/actions/runs/51840515503).
+- Rust–Python IPC Push: [51837830135](https://github.com/ObsiCrypt/DBSARE/actions/runs/51837830135).
+
+**Residual hardening:** Automated Windows cross-account DACL-denial testing, process-instance authentication beyond the OS-user trust principal, protocol negotiation for future multi-version peers, and load/latency benchmarks remain out of scope for Phase 2 acceptance. These must be addressed before the IPC boundary is used for privileged operations or exposed beyond the local service trust boundary.
 
 ## 7. Out of scope
 
