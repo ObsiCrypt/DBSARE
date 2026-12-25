@@ -37,7 +37,7 @@ Implemented a Rust-owned Linux UDS / Windows named-pipe listener, Python clients
 ## Phase 3 — Multi-Platform Telemetry
 **Status:** In progress — ADR-015 and Telemetry Event v1 contract/fixture are committed; Rust host/process/network collectors are under implementation.
 
-Next: complete the collector crate, extend local IPC with telemetry request/response messages, ingest validated events into Python Evidence, then implement Windows SCM and Linux systemd service discovery and capability reporting. See [Phase 3 plan](PHASE_3_MULTI_PLATFORM_TELEMETRY.md).
+Implemented: bounded host/process/network snapshots, typed telemetry IPC request/response, strict Python event/batch validation, and Evidence ingestion with correlation/provenance preserved. Next: Windows SCM and Linux systemd D-Bus service discovery, capability reporting, bounded scheduling/lifecycle, and full cross-platform acceptance. See [Phase 3 plan](PHASE_3_MULTI_PLATFORM_TELEMETRY.md).
 
 ## Phase 4 — Evidence and Environment
 Strengthen raw evidence references, provenance, integrity, normalization, evidence storage interfaces, environment entities, and deterministic correlation.
