@@ -110,13 +110,13 @@ A model can serve multiple agents. Agent identity, job, permissions, memory scop
 
 ## 9. Immediate next actions
 
-1. Phase 0 architecture approval is recorded; preserve the approved architecture and decision register as the baseline.
-2. Repository alignment remediation is recorded in docs/review/REPOSITORY_ALIGNMENT_AUDIT_2026-12-25.md. Run the new Python CI matrix and resolve any failures before treating the changed foundation as validated.
-3. Complete the remaining Phase 0 exit review, including visual rendering of updated diagrams and confirmation that canonical documents match this plan.
-4. Prepare Phase 1 shared-foundation work: structured logging, identifiers, schemas, health/error models, and reproducible Python/Rust build conventions.
-5. Define initial versioned schemas and cross-language contract tests before introducing Rust/Python IPC.
-6. Select one narrow vertical slice: read-only host telemetry on Linux and Windows, normalized into the existing evidence pipeline.
-7. Benchmark and validate before expanding collectors or moving additional code to Rust.
+1. Phase 0 — Architecture consolidation is closed on the approved architecture branch. The canonical architecture, ADR register, execution plan, contracts, status, roadmap, and alignment remediation record have been reconciled against this plan.
+2. The Python foundation CI matrix passed on the current branch head in both Push and Pull Request workflows: Ubuntu and Windows, Python 3.10, 3.11, and 3.12. See docs/review/REPOSITORY_ALIGNMENT_AUDIT_2026-12-25.md for run IDs and validation boundaries.
+3. Keep SVG browser-rendering review as a documented visual QA follow-up; source files are committed, but rendered appearance has not been independently verified.
+4. Prepare Phase 1 — Shared foundation as a separate, reviewable implementation stream: structured logging, stable identifiers, versioned schemas, health/error models, and reproducible Python/Rust build conventions.
+5. Before implementation, inspect the existing Python foundations and define the smallest shared contracts needed for IDs, errors, health, configuration, and telemetry envelopes. Avoid duplicating existing functionality.
+6. Establish Rust workspace/build conventions alongside Python packaging without rewriting existing Python modules. Add CI build/test jobs for Rust when the workspace is introduced.
+7. Keep implementation in a dedicated Phase 1 branch and deliver one tested vertical slice at a time. Do not merge to main without explicit Owner approval.
 
 **Approval boundary:** Owner approval authorizes this architecture and plan as the project baseline. It does not by itself authorize destructive operations, production deployment, external changes, or every future implementation task. Each implementation slice must remain scoped and reviewable.
 
