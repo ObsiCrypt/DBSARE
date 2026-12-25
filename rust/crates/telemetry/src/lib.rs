@@ -8,7 +8,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use dbsare_foundation::is_uuid_v4;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sysinfo::{Networks, System};
+use sysinfo::{MemoryRefreshKind, Networks, ProcessRefreshKind, RefreshKind, System, UpdateKind};
 
 pub const TELEMETRY_SCHEMA: &str = "dbsare.telemetry-event";
 pub const TELEMETRY_SCHEMA_VERSION: u32 = 1;
@@ -119,7 +119,7 @@ impl Default for TelemetryCollector {
 impl TelemetryCollector {
     pub fn new() -> Self {
         Self {
-            system: System::new_all(),
+            system: System::new_with_specifics(refresh_kind()),
             networks: Networks::new_with_refreshed_list(),
         }
     }
@@ -137,7 +137,7 @@ impl TelemetryCollector {
             ));
         }
 
-        self.system.refresh_all();
+        self.system.refresh_specifics(refresh_kind());
         self.networks.refresh(true);
 
         let observed_at = now_unix_ms();
@@ -206,13 +206,25 @@ impl TelemetryCollector {
     }
 }
 
+
+fn refresh_kind() -> RefreshKind {
+    RefreshKind::nothing()
+        .with_memory(MemoryRefreshKind::everything())
+        .with_processes(
+            ProcessRefreshKind::nothing()
+                .with_cpu()
+                .with_memory()
+                .without_tasks(),
+        )
+}
+
 fn host_payload(system: &System) -> Value {
     json!({
         "os_name": System::name(),
         "os_version": System::os_version(),
         "kernel_version": System::kernel_version(),
         "architecture": std::env::consts::ARCH,
-        "cpu_count": system.cpus().len(),
+        "cpu_count": std::thread::available_parallelism().map(|count| count.get()).unwrap_or(0),
         "memory_total_bytes": system.total_memory(),
         "memory_used_bytes": system.used_memory(),
         "uptime_seconds": System::uptime(),
@@ -312,6 +324,20 @@ fn fill_random_bytes(bytes: &mut [u8]) -> Result<(), TelemetryError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn process_refresh_never_reads_command_line_environment_executable_path_or_user() {
+        let refresh = ProcessRefreshKind::nothing()
+            .with_cpu()
+            .with_memory()
+            .without_tasks();
+        assert_eq!(refresh.cmd(), UpdateKind::Never);
+        assert_eq!(refresh.environ(), UpdateKind::Never);
+        assert_eq!(refresh.exe(), UpdateKind::Never);
+        assert_eq!(refresh.cwd(), UpdateKind::Never);
+        assert_eq!(refresh.user(), UpdateKind::Never);
+        assert!(!refresh.tasks());
+    }
 
     #[test]
     fn shared_host_fixture_deserializes_and_validates() {
