@@ -350,7 +350,12 @@ class LocalIpcClient:
         if self._connection is None:
             self.connect()
         self._connection.sendall(encode_frame(envelope))
-        return read_frame(self._connection)
+        response = read_frame(self._connection)
+        if response["message_id"] != envelope["message_id"]:
+            raise IpcProtocolError("IPC response message_id does not match request")
+        if response["correlation_id"] != envelope["correlation_id"]:
+            raise IpcProtocolError("IPC response correlation_id does not match request")
+        return response
 
     def close(self) -> None:
         if self._connection is not None:
