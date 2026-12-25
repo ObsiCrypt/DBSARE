@@ -130,7 +130,7 @@ Phases 0–2 مكتملة ومتحقق منها عبر CI ضمن نطاق كل �
 - Universal Model Registry وModel Groups وOrganization Engine والـCEO والـEmployee Agents والـWorkforce Dashboard ما زالت ضمن المراحل اللاحقة.
 - Voice وControlled Lab غير مكتملين.
 
-التفاصيل والأدلة في [Phase Status](roadmap/PHASE_STATUS.md) و[Phase 2 Acceptance](roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md).
+التفاصيل والأدلة في [Phase Status](roadmap/PHASE_STATUS.md) و[Phase 2 Acceptance](roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md) و[Phase 3 Telemetry Plan](roadmap/PHASE_3_MULTI_PLATFORM_TELEMETRY.md) و[ADR-015](architecture/ADR-015-TELEMETRY-EVENT-CONTRACT.md).
 
 ## 10. قواعد التطوير
 
