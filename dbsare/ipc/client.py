@@ -1,0 +1,248 @@
+"""Cross-platform Python client for the DBSARE local IPC protocol."""
+from __future__ import annotations
+
+import json
+import os
+import socket
+import struct
+from typing import Any
+
+from dbsare.identifiers import is_valid_id
+
+ENVELOPE_SCHEMA = "dbsare.ipc-envelope"
+SCHEMA_VERSION = 1
+MAX_FRAME_BYTES = 1024 * 1024
+MESSAGE_TYPES = {"health_request", "health_response", "error"}
+
+
+class IpcProtocolError(ValueError):
+    """Raised when an IPC frame or envelope violates the protocol."""
+
+
+def validate_envelope(envelope: dict[str, Any]) -> None:
+    if not isinstance(envelope, dict):
+        raise IpcProtocolError("IPC envelope must be an object")
+    expected = {
+        "schema",
+        "schema_version",
+        "message_id",
+        "correlation_id",
+        "message_type",
+        "payload",
+    }
+    if set(envelope) != expected:
+        raise IpcProtocolError("IPC envelope fields do not match schema v1")
+    if envelope["schema"] != ENVELOPE_SCHEMA:
+        raise IpcProtocolError("unsupported IPC envelope schema")
+    if envelope["schema_version"] != SCHEMA_VERSION:
+        raise IpcProtocolError("unsupported IPC schema version")
+    if not isinstance(envelope["message_id"], str) or not is_valid_id(
+        envelope["message_id"]
+    ):
+        raise IpcProtocolError("message_id must be a canonical UUIDv4")
+    correlation_id = envelope["correlation_id"]
+    if correlation_id is not None and (
+        not isinstance(correlation_id, str) or not is_valid_id(correlation_id)
+    ):
+        raise IpcProtocolError("correlation_id must be a canonical UUIDv4 or null")
+    if envelope["message_type"] not in MESSAGE_TYPES:
+        raise IpcProtocolError("unknown IPC message type")
+    if not isinstance(envelope["payload"], dict):
+        raise IpcProtocolError("IPC payload must be an object")
+
+
+def encode_frame(envelope: dict[str, Any]) -> bytes:
+    validate_envelope(envelope)
+    try:
+        payload = json.dumps(
+            envelope,
+            separators=(",", ":"),
+            ensure_ascii=False,
+            allow_nan=False,
+        ).encode("utf-8")
+    except (TypeError, ValueError, UnicodeEncodeError) as exc:
+        raise IpcProtocolError("IPC envelope is not JSON serializable") from exc
+    if not payload or len(payload) > MAX_FRAME_BYTES:
+        raise IpcProtocolError("IPC frame length is outside the allowed range")
+    return struct.pack(">I", len(payload)) + payload
+
+
+def _recv_exact(connection, length: int) -> bytes:
+    chunks = bytearray()
+    while len(chunks) < length:
+        chunk = connection.recv(length - len(chunks))
+        if not chunk:
+            raise ConnectionError("IPC peer disconnected during a frame")
+        chunks.extend(chunk)
+    return bytes(chunks)
+
+
+def read_frame(connection) -> dict[str, Any]:
+    header = _recv_exact(connection, 4)
+    length = struct.unpack(">I", header)[0]
+    if length == 0 or length > MAX_FRAME_BYTES:
+        raise IpcProtocolError("IPC frame length is outside the allowed range")
+    payload = _recv_exact(connection, length)
+    try:
+        envelope = json.loads(payload.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise IpcProtocolError("IPC frame is not valid UTF-8 JSON") from exc
+    validate_envelope(envelope)
+    return envelope
+
+
+class _WindowsNamedPipe:
+    """Small byte-mode named-pipe client using only the Python standard library."""
+
+    def __init__(self, pipe_name: str, timeout: float) -> None:
+        import ctypes
+        from ctypes import wintypes
+
+        self._ctypes = ctypes
+        self._wintypes = wintypes
+        self._kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        self._handle = None
+
+        kernel32 = self._kernel32
+        kernel32.WaitNamedPipeW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD]
+        kernel32.WaitNamedPipeW.restype = wintypes.BOOL
+        kernel32.CreateFileW.argtypes = [
+            wintypes.LPCWSTR,
+            wintypes.DWORD,
+            wintypes.DWORD,
+            wintypes.LPVOID,
+            wintypes.DWORD,
+            wintypes.DWORD,
+            wintypes.HANDLE,
+        ]
+        kernel32.CreateFileW.restype = wintypes.HANDLE
+        kernel32.SetNamedPipeHandleState.argtypes = [
+            wintypes.HANDLE,
+            ctypes.POINTER(wintypes.DWORD),
+            wintypes.LPVOID,
+            wintypes.LPVOID,
+        ]
+        kernel32.SetNamedPipeHandleState.restype = wintypes.BOOL
+        kernel32.ReadFile.argtypes = [
+            wintypes.HANDLE,
+            wintypes.LPVOID,
+            wintypes.DWORD,
+            ctypes.POINTER(wintypes.DWORD),
+            wintypes.LPVOID,
+        ]
+        kernel32.ReadFile.restype = wintypes.BOOL
+        kernel32.WriteFile.argtypes = [
+            wintypes.HANDLE,
+            wintypes.LPCVOID,
+            wintypes.DWORD,
+            ctypes.POINTER(wintypes.DWORD),
+            wintypes.LPVOID,
+        ]
+        kernel32.WriteFile.restype = wintypes.BOOL
+        kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+        kernel32.CloseHandle.restype = wintypes.BOOL
+
+        if not kernel32.WaitNamedPipeW(pipe_name, max(1, int(timeout * 1000))):
+            raise ctypes.WinError(ctypes.get_last_error())
+
+        handle = kernel32.CreateFileW(
+            pipe_name,
+            0x80000000 | 0x40000000,  # GENERIC_READ | GENERIC_WRITE
+            0,
+            None,
+            3,  # OPEN_EXISTING
+            0x80,  # FILE_ATTRIBUTE_NORMAL
+            None,
+        )
+        if handle == ctypes.c_void_p(-1).value:
+            raise ctypes.WinError(ctypes.get_last_error())
+        self._handle = handle
+
+        mode = wintypes.DWORD(0x00000000)  # PIPE_READMODE_BYTE
+        if not kernel32.SetNamedPipeHandleState(handle, ctypes.byref(mode), None, None):
+            error = ctypes.WinError(ctypes.get_last_error())
+            self.close()
+            raise error
+
+    def sendall(self, payload: bytes) -> None:
+        offset = 0
+        while offset < len(payload):
+            remaining = payload[offset:]
+            buffer = self._ctypes.create_string_buffer(remaining)
+            written = self._wintypes.DWORD()
+            ok = self._kernel32.WriteFile(
+                self._handle,
+                buffer,
+                len(remaining),
+                self._ctypes.byref(written),
+                None,
+            )
+            if not ok or written.value == 0:
+                raise self._ctypes.WinError(self._ctypes.get_last_error())
+            offset += written.value
+
+    def recv(self, length: int) -> bytes:
+        buffer = self._ctypes.create_string_buffer(length)
+        received = self._wintypes.DWORD()
+        ok = self._kernel32.ReadFile(
+            self._handle,
+            buffer,
+            length,
+            self._ctypes.byref(received),
+            None,
+        )
+        if not ok:
+            raise self._ctypes.WinError(self._ctypes.get_last_error())
+        if received.value == 0:
+            return b""
+        return buffer.raw[: received.value]
+
+    def close(self) -> None:
+        if self._handle is not None:
+            self._kernel32.CloseHandle(self._handle)
+            self._handle = None
+
+
+class LocalIpcClient:
+    """Request/response client; OS-level socket/pipe ACLs authenticate the peer."""
+
+    def __init__(self, address: str, timeout: float = 5.0) -> None:
+        self.address = address
+        self.timeout = timeout
+        self._connection = None
+
+    def connect(self) -> None:
+        if self._connection is not None:
+            return
+        if os.name == "nt":
+            pipe = self.address
+            if not pipe.startswith(r"\\.\pipe\\"):
+                pipe = r"\\.\pipe\\" + pipe
+            self._connection = _WindowsNamedPipe(pipe, self.timeout)
+        else:
+            connection = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            connection.settimeout(self.timeout)
+            try:
+                connection.connect(self.address)
+            except Exception:
+                connection.close()
+                raise
+            self._connection = connection
+
+    def request(self, envelope: dict[str, Any]) -> dict[str, Any]:
+        if self._connection is None:
+            self.connect()
+        self._connection.sendall(encode_frame(envelope))
+        return read_frame(self._connection)
+
+    def close(self) -> None:
+        if self._connection is not None:
+            self._connection.close()
+            self._connection = None
+
+    def __enter__(self) -> "LocalIpcClient":
+        self.connect()
+        return self
+
+    def __exit__(self, exc_type, exc, traceback) -> None:
+        self.close()
