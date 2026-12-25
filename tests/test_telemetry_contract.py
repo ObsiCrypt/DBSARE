@@ -43,3 +43,60 @@ def test_telemetry_schema_rejects_sensitive_process_fields():
     }
     errors = list(Draft202012Validator(SCHEMA).iter_errors(event))
     assert any("command_line" in error.message for error in errors)
+
+
+def test_python_telemetry_batch_validator_accepts_shared_fixture():
+    from dbsare.telemetry import validate_telemetry_batch
+
+    event = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    batch = {
+        "observed_at_unix_ms": event["observed_at_unix_ms"],
+        "events": [event],
+        "truncated": False,
+    }
+    assert validate_telemetry_batch(batch) == [event]
+
+
+def test_python_telemetry_batch_validator_rejects_mismatched_correlation():
+    from dbsare.telemetry import TelemetryValidationError, validate_telemetry_batch
+
+    event = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    event["correlation_id"] = "123e4567-e89b-42d3-a456-426614174000"
+    batch = {
+        "observed_at_unix_ms": event["observed_at_unix_ms"],
+        "events": [event],
+        "truncated": False,
+    }
+    with pytest.raises(TelemetryValidationError, match="correlation_id"):
+        validate_telemetry_batch(
+            batch,
+            expected_correlation_id="123e4567-e89b-42d3-a456-426614174001",
+        )
+
+
+def test_python_telemetry_validator_rejects_unknown_process_fields():
+    from dbsare.telemetry import TelemetryValidationError, validate_telemetry_event
+
+    event = {
+        "schema": "dbsare.telemetry-event",
+        "schema_version": 1,
+        "event_id": "123e4567-e89b-42d3-a456-426614174000",
+        "correlation_id": None,
+        "observed_at_unix_ms": 1798228800000,
+        "platform": "windows",
+        "event_type": "process.snapshot",
+        "collector": {"name": "dbsare.sysinfo", "version": "0.1.0", "method": "sysinfo"},
+        "sensitivity": "internal",
+        "payload": {
+            "pid": 42,
+            "parent_pid": None,
+            "name": "sample",
+            "status": "Run",
+            "cpu_usage_percent": None,
+            "memory_bytes": 1024,
+            "start_time_unix_seconds": 0,
+            "command_line": "must-not-be-collected",
+        },
+    }
+    with pytest.raises(TelemetryValidationError, match="payload fields"):
+        validate_telemetry_event(event)
