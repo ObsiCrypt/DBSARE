@@ -52,7 +52,7 @@ The following target decisions were explicitly approved by the Owner on 2026-12-
 ## Open decisions
 
 - IPC transport and service topology.
-- Exact schema serialization and compatibility tooling.
+- Compatibility tooling and migration policy for future contract families beyond Error/Audit Event v1.
 - Graph and long-term memory storage.
 - Dashboard frontend framework.
 - Sandbox/isolation technology.
@@ -61,5 +61,6 @@ The following target decisions were explicitly approved by the Owner on 2026-12-
 - Model quality evaluation and routing policy.
 - Windows privilege strategy and Linux service packaging.
 - Rust/Python process boundaries per subsystem.
+- Phase 2 IPC transport, local peer authentication, framing, and service topology.
 
 Each open item requires options, constraints, evidence, decision, consequences, and migration notes before acceptance.
