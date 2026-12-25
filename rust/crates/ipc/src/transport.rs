@@ -4,11 +4,11 @@ use std::io;
 #[cfg(unix)]
 use std::time::Duration;
 
-use interprocess::local_socket::{prelude::*, ListenerOptions};
 #[cfg(unix)]
 use interprocess::local_socket::GenericFilePath;
 #[cfg(windows)]
 use interprocess::local_socket::GenericNamespaced;
+use interprocess::local_socket::{prelude::*, ListenerOptions};
 
 #[cfg(unix)]
 use interprocess::os::unix::local_socket::ListenerOptionsExt as _;
