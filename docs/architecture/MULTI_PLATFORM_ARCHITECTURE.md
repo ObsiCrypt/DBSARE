@@ -1,6 +1,6 @@
 # Multi-Platform Architecture: Windows and Linux
 
-**Status:** Proposed  
+**Status:** Approved target architecture; implementation planned  
 **Parent:** ../MASTER_ARCHITECTURE.md
 
 ## 1. Goal
@@ -25,16 +25,7 @@ Potential sources include journald, procfs, process/service metadata, filesystem
 
 ## 5. Unified event envelope
 
-Every normalized event should include:
-- schema version and stable event ID;
-- event type and source platform;
-- host/asset identity;
-- observed and ingested timestamps;
-- collector identity and version;
-- raw evidence reference and integrity metadata;
-- normalized attributes;
-- provenance and confidence where applicable;
-- sensitivity and retention classification.
+Every normalized event should include schema version and stable event ID; event type and source platform; host/asset identity; observed and ingested timestamps; collector identity and version; raw evidence reference and integrity metadata; normalized attributes; provenance and confidence where applicable; sensitivity and retention classification.
 
 ## 6. Capability discovery
 
