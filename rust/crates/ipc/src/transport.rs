@@ -31,6 +31,12 @@ impl LocalIpcServer {
         use std::os::unix::ffi::OsStrExt;
         use std::os::unix::fs::MetadataExt;
 
+        if !path.is_absolute() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "Unix socket path must be absolute",
+            ));
+        }
         let parent = path.parent().ok_or_else(|| {
             io::Error::new(io::ErrorKind::InvalidInput, "socket path requires a parent")
         })?;
@@ -138,7 +144,11 @@ mod tests {
         std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o755)).unwrap();
 
         let result = LocalIpcServer::bind_unix(&root.join("server.sock"));
-        assert_eq!(result.unwrap_err().kind(), io::ErrorKind::PermissionDenied);
+        let error = match result {
+            Err(error) => error,
+            Ok(_) => panic!("permissive socket parent unexpectedly accepted"),
+        };
+        assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
         std::fs::remove_dir_all(root).unwrap();
     }
 
