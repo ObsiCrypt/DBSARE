@@ -108,7 +108,7 @@ impl std::fmt::Display for IpcError {
                 formatter,
                 "idempotency cache capacity must be greater than zero"
             ),
-            Self::IdempotencyResponseTooLarge => write!(
+            Self::IdempotencyEntryTooLarge => write!(
                 formatter,
                 "idempotency request/response entry exceeds the bounded cache byte budget"
             ),
@@ -186,10 +186,10 @@ impl IdempotencyCache {
 
         self.purge_expired();
         let fingerprint = serde_json::to_vec(request).map_err(IpcError::InvalidJson)?;
-        let response_size = serde_json::to_vec(response)
+        let entry_size = serde_json::to_vec(response)
             .map_err(IpcError::InvalidJson)?
             .len();
-        if response_size > MAX_IDEMPOTENCY_CACHE_BYTES {
+        if entry_size > MAX_IDEMPOTENCY_CACHE_BYTES {
             return Err(IpcError::IdempotencyEntryTooLarge);
         }
         if let Some(existing) = self.entries.get(&request.message_id) {
@@ -248,7 +248,7 @@ impl IdempotencyCache {
             }
             if let Some(key) = self.insertion_order.pop_front() {
                 if let Some(removed) = self.entries.remove(&key) {
-                    self.current_bytes = self.current_bytes.saturating_sub(removed.response_size);
+                    self.current_bytes = self.current_bytes.saturating_sub(removed.entry_size);
                 }
             }
         }
@@ -632,7 +632,7 @@ mod tests {
         let mut cache = IdempotencyCache::new(10, Duration::from_secs(60));
         assert!(matches!(
             cache.store(&request, &response),
-            Err(IpcError::IdempotencyResponseTooLarge)
+            Err(IpcError::IdempotencyEntryTooLarge)
         ));
         assert!(cache.is_empty());
     }
