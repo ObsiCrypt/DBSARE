@@ -114,7 +114,7 @@ Model Groups وAssignments تدعم Manual وGroup-Based وAutomatic وHybrid. �
 
 ## 9. حالة التنفيذ
 
-Phases 0–2 مكتملة ومتحقق منها عبر CI ضمن نطاق كل مرحلة. المرحلة التالية هي Phase 3 — Multi-Platform Telemetry.
+Phases 0–2 مكتملة ومتحقق منها عبر CI ضمن نطاق كل مرحلة. Phase 3 — Multi-Platform Telemetry قيد التنفيذ.
 
 - Phase 1 Shared Foundation مكتملة: IDs وCorrelation وObserve-only Configuration وStructured Logging وError/Health/Audit Contracts وCore Lifecycle.
 - Phase 2 Rust/Python Boundary مكتملة ضمن نطاق Local Observe-only IPC.
@@ -123,7 +123,8 @@ Phases 0–2 مكتملة ومتحقق منها عبر CI ضمن نطاق كل �
 - توجد OS-level peer controls وVersioned JSON Envelope v1 وFrame Limit بحجم 1 MiB وTimeouts وBackpressure وIdempotency.
 - Core يدير Startup وHealth Checks وGraceful Shutdown للـRust Runtime.
 - CI تحقق من Python وRust وCross-language IPC على Windows وLinux.
-- لا توجد Native Telemetry Collectors مكتملة بعد؛ ستبدأ في Phase 3.
+- تم تنفيذ أول Rust collector لقراءة Host وProcess وNetwork snapshots، مع نقل الأحداث عبر IPC وإدخالها إلى Evidence في Python Core؛ التحقق عبر CI ما زال جارياً.
+- Windows SCM وLinux systemd D-Bus service discovery وCapability Reporting ما زالت ضمن Phase 3.
 - Rust Enforcement Broker غير منفذ؛ لا توجد عمليات OS تعديلية أو Privileged ضمن IPC الحالي.
 - Brain وMemory وEvidence وReasoning وInvestigation لديها أساسات Python تحتاج إلى تطوير واختبارات إضافية.
 - Universal Model Registry وModel Groups وOrganization Engine والـCEO والـEmployee Agents والـWorkforce Dashboard ما زالت ضمن المراحل اللاحقة.
