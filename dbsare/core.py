@@ -1,4 +1,7 @@
 """DBSARE orchestration core."""
+import os
+from pathlib import Path
+
 from .audit import AuditEvent
 from .brain import Brain
 from .config import Config
@@ -8,6 +11,7 @@ from .evidence import Evidence, EvidencePipeline
 from .identifiers import correlation_scope, current_correlation_id, new_id
 from .investigation import InvestigationEngine
 from .investigator import InvestigationPlanner
+from .ipc import RustRuntimeSupervisor
 from .memory import Memory
 from .normalization import normalize
 from .policy import PolicyEngine
@@ -23,6 +27,8 @@ class DBSARECore:
         store: SQLiteStore | None = None,
         *,
         owns_store: bool = False,
+        runtime_supervisor: RustRuntimeSupervisor | None = None,
+        runtime_executable: str | Path | None = None,
     ) -> None:
         if owns_store and store is None:
             raise ValueError("owns_store requires an injected store")
@@ -41,8 +47,63 @@ class DBSARECore:
         self.service = DBSAREService()
         self._owns_store = owns_store
         self._closed = False
+
+        self.runtime_supervisor = runtime_supervisor
+        executable = runtime_executable or self.config.rust_runtime_executable
+        self._runtime_executable = str(executable) if executable is not None else None
+        self.runtime_address: str | None = None
+        self.runtime_dir: Path | None = None
+
         if owns_store and store is not None:
             self.service.add_hook(lambda: None, store.close)
+
+        if self._runtime_executable is not None:
+            if self.runtime_supervisor is None:
+                self.runtime_supervisor = RustRuntimeSupervisor()
+            runtime_id = new_id().replace("-", "")[:12]
+            if os.name == "nt":
+                self.runtime_address = f"dbsare-{runtime_id}"
+            else:
+                self.runtime_dir = Path(self.config.data_dir).expanduser() / "runtime"
+                self.runtime_address = str(self.runtime_dir / f"ipc-{runtime_id}.sock")
+            self.service.add_hook(self._start_rust_runtime, self._stop_rust_runtime)
+
+    def _start_rust_runtime(self) -> None:
+        if (
+            self.runtime_supervisor is None
+            or self._runtime_executable is None
+            or self.runtime_address is None
+        ):
+            raise RuntimeError("Rust runtime configuration is incomplete")
+        pid = self.runtime_supervisor.start(
+            self._runtime_executable,
+            self.runtime_address,
+            runtime_dir=self.runtime_dir,
+        )
+        self.record_audit("core", "rust_runtime_started", str(pid), "accepted")
+
+    def _stop_rust_runtime(self) -> None:
+        if self.runtime_supervisor is None:
+            return
+        exit_code = self.runtime_supervisor.stop()
+        self.record_audit(
+            "core",
+            "rust_runtime_stopped",
+            "unknown" if exit_code is None else str(exit_code),
+            "accepted",
+        )
+
+    def rust_health(self) -> dict:
+        if self.runtime_supervisor is None or not self.runtime_supervisor.is_running:
+            raise RuntimeError("Rust runtime is not running")
+        response = self.runtime_supervisor.health()
+        self.record_audit(
+            "core",
+            "rust_runtime_health_checked",
+            response["message_id"],
+            "accepted",
+        )
+        return response
 
     def start(self) -> None:
         """Start Core-managed lifecycle hooks; repeated starts are idempotent."""
@@ -89,10 +150,15 @@ class DBSARECore:
         return item
 
     def status(self) -> str:
+        if self.runtime_supervisor is None:
+            runtime_status = "not_configured"
+        else:
+            runtime_status = "running" if self.runtime_supervisor.is_running else "stopped"
         return (
             "DBSARE core initialized; "
             f"lifecycle={self.service.state.lifecycle.value}; "
             f"mode={self.config.mode}; "
+            f"rust_runtime={runtime_status}; "
             f"brain={len(self.brain.entities)}; "
             f"evidence={len(self.evidence.items)}; "
             f"memory={len(self.memory.entries)}"
