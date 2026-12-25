@@ -60,3 +60,17 @@ The reviewed baseline contains no Rust source files and no Cargo workspace. The 
 - plan.md — execution source of truth.
 - docs/architecture/DECISION_REGISTER.md — accepted, proposed, and open decisions.
 - docs/roadmap/MASTER_IMPLEMENTATION_ROADMAP.md — phase deliverables and exit criteria.
+
+## Alignment remediation record
+
+The following source-level remediation has been committed on the architecture branch and remains subject to execution testing:
+
+- Evidence correlation now reads source-specific attributes from the nested Evidence payload and maps service/host references to Brain entity identifiers.
+- Evidence computes a canonical digest, exposes integrity verification, returns defensive payload copies, and rejects modified evidence during export and SQLite persistence/retrieval.
+- The Python PolicyEngine permits only structurally valid read-only requests. It denies every modifying request until a trusted identity/approval verifier and Rust enforcement broker exist. Request-supplied permission claims and approval IDs are not trusted.
+- Investigation transitions now follow an explicit allowed-transition map.
+- The synthetic demo now uses the supported alert evidence kind and enters through DBSARECore.ingest_evidence.
+- Tests were expanded for nested correlation, tamper detection, storage integrity, fail-closed policy, investigation transitions, and core pipeline behavior.
+- pytest is declared as a development extra in pyproject.toml.
+
+These are committed code changes, not validated results. No test suite or platform integration suite has been executed in this audit/remediation session. The Python policy boundary is not the final privileged-action authority; modifying actions remain denied until the Rust enforcement architecture is implemented and independently verified.
