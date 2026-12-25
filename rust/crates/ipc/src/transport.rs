@@ -236,5 +236,4 @@ mod tests {
         assert_eq!(crate::read_envelope(&mut client).unwrap(), request);
         worker.join().unwrap();
     }
-
 }
