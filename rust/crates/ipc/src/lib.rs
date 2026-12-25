@@ -325,6 +325,25 @@ pub fn read_envelope_timeout<R: Read>(
     Ok(envelope)
 }
 
+/// Read a response-drain acknowledgement from a nonblocking local IPC stream.
+/// Some Windows named-pipe implementations report a temporary empty read as
+/// `Ok(0)`; unlike normal frame reads, this control read retries until timeout.
+pub fn read_envelope_ack_timeout<R: Read>(
+    reader: &mut R,
+    timeout: Duration,
+) -> Result<IpcEnvelope, IpcError> {
+    let deadline = Instant::now() + timeout;
+    let mut header = [0_u8; FRAME_HEADER_BYTES];
+    read_exact_until_mode(reader, &mut header, deadline, true)?;
+    let length = u32::from_be_bytes(header) as usize;
+    validate_frame_length(length)?;
+    let mut payload = vec![0_u8; length];
+    read_exact_until_mode(reader, &mut payload, deadline, true)?;
+    let envelope: IpcEnvelope = serde_json::from_slice(&payload).map_err(IpcError::InvalidJson)?;
+    envelope.validate()?;
+    Ok(envelope)
+}
+
 pub fn write_envelope_timeout<W: Write>(
     writer: &mut W,
     envelope: &IpcEnvelope,
@@ -340,9 +359,27 @@ fn read_exact_until<R: Read>(
     buffer: &mut [u8],
     deadline: Instant,
 ) -> Result<(), IpcError> {
+    read_exact_until_mode(reader, buffer, deadline, false)
+}
+
+fn read_exact_until_mode<R: Read>(
+    reader: &mut R,
+    buffer: &mut [u8],
+    deadline: Instant,
+    retry_empty_reads: bool,
+) -> Result<(), IpcError> {
     let mut offset = 0;
     while offset < buffer.len() {
         match reader.read(&mut buffer[offset..]) {
+            Ok(0) if retry_empty_reads => {
+                if Instant::now() >= deadline {
+                    return Err(IpcError::Io(io::Error::new(
+                        io::ErrorKind::TimedOut,
+                        "IPC acknowledgement read timed out",
+                    )));
+                }
+                std::thread::sleep(Duration::from_millis(2));
+            }
             Ok(0) => {
                 return Err(IpcError::Io(io::Error::new(
                     io::ErrorKind::UnexpectedEof,
