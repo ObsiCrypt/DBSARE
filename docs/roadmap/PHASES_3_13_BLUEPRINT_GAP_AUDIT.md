@@ -146,7 +146,7 @@ No source-code implementation is authorized or performed as part of this audit.
 
 ### Phase 12 — Controlled cyber lab
 
-**Existing coverage:** Isolated topology, scenario manifests, deny-egress, resource caps, snapshots/reset, synthetic behavior and evaluation metrics are described.
+**Existing coverage:** The plan now details the compromised-guest threat model, scenario manifest fields, isolation technology decision criteria, run lifecycle, host-enforced egress verification, snapshot/artifact integrity, emergency stop, resource caps and cleanup acceptance.
 
 **Remaining work:**
 - Define the lab threat model, trust boundaries and host compromise assumptions.
@@ -159,7 +159,7 @@ No source-code implementation is authorized or performed as part of this audit.
 
 ### Phase 13 — PFE demonstration and hardening
 
-**Existing coverage:** Security, reliability, performance, portability, reproducibility, PFE sequence and evidence provenance are covered.
+**Existing coverage:** The plan now details requirement-to-evidence lineage, benchmark protocol, residual-risk process, reliability fault injection, release/supply-chain evidence, PFE artifact package and demonstration gate.
 
 **Remaining work:**
 - Convert qualitative performance/resource goals into Owner-approved measurable thresholds tied to target hardware and representative workloads.
@@ -193,6 +193,6 @@ For each finding:
 
 ## 6. Current gate decision
 
-**Not ready to close.** Initial contract inventory, repository mapping, state-machine, data lifecycle, security traceability and acceptance traceability artifacts now exist; Phases 8 and 9 have received deeper engineering specifications. Remaining work includes canonical field-level schemas/fixtures, detailed state transitions, Owner decisions, exact test IDs/thresholds and repository-wide consistency review. This is a documentation readiness judgment only; it does not change the implementation status of any phase.
+**Not ready to close.** Cross-phase contract, repository mapping, state-machine, data lifecycle, security traceability and acceptance traceability artifacts exist. Phases 4–13 have received expanded engineering specifications, but canonical field-level schemas/fixtures, detailed state transitions, technology ADRs, Owner decisions, exact test IDs/thresholds and repository-wide consistency review remain. This is a documentation readiness judgment only; it does not change the implementation status of any phase.
 
 No Rust, Python, frontend, database, script or integration implementation is included or permitted by this audit.
