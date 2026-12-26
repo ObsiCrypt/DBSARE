@@ -1262,10 +1262,7 @@ mod tests {
             capability.state.as_str(),
             "available" | "available-truncated" | "permission-denied" | "unavailable"
         ));
-        assert_eq!(
-            capability.state == "available-truncated",
-            truncated
-        );
+        assert_eq!(capability.state == "available-truncated", truncated);
         assert!(services
             .iter()
             .filter(|service| service.name != "__capability__")
