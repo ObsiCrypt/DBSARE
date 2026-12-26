@@ -42,7 +42,7 @@ No source-code implementation is authorized or performed as part of this audit.
 
 ### Phase 4 — Evidence and environment
 
-**Existing coverage:** Evidence lifecycle, provenance, integrity, normalization, environment entities/relationships, correlation, SQLite baseline, migrations, retention and testing categories are described.
+**Existing coverage:** The plan now includes a field-level Evidence Record inventory, integrity/canonicalization semantics, entity/relationship fields and reversible resolution, correlation-rule requirements, transaction boundaries, retention/export/deletion semantics and failure recovery.
 
 **Remaining work:**
 - Define the versioned Evidence Record and Evidence Reference field-level schemas, canonicalization rules and digest algorithm semantics.
@@ -55,7 +55,7 @@ No source-code implementation is authorized or performed as part of this audit.
 
 ### Phase 5 — Security authority and execution
 
-**Existing coverage:** Owner authority, Agent non-authority, deny-by-default, action lifecycle, approval binding, Rust broker, bounded operation registry, fail-closed behavior and adversarial test categories are described.
+**Existing coverage:** The plan now details human/Agent/service/OS identity separation, capability grants, policy evaluation order, exact-action approval binding and cryptographic ADR options, Rust broker behavior, initial read-only operation scope, independent verification, audit failure semantics and crash recovery.
 
 **Remaining work:**
 - Specify actor/service identity claims and how the broker authenticates the IPC peer beyond caller-supplied IDs.
@@ -68,7 +68,7 @@ No source-code implementation is authorized or performed as part of this audit.
 
 ### Phase 6 — Universal model integration
 
-**Existing coverage:** Provider/model/artifact/runtime/adapter/capability separation, secrets, usage provenance, failure controls and local/cloud adapter test requirements are described.
+**Existing coverage:** The plan now details Provider/Model/Runtime/Adapter/Capability Proof fields, inference/stream/result contracts, capability validation lifecycle, adapter conformance, context/cancellation semantics, secret governance and recovery.
 
 **Remaining work:**
 - Define canonical request, streaming chunk, response, cancellation, tool-proposal, usage and error schemas.
@@ -81,7 +81,7 @@ No source-code implementation is authorized or performed as part of this audit.
 
 ### Phase 7 — Organization and agents
 
-**Existing coverage:** Owner/CEO/employee invariants, identity independent of model, direct Owner-to-Employee communication, delegation, Agent definitions and lifecycle components are described.
+**Existing coverage:** The plan now details structured Agent Definition fields, identity/configuration revisions, Task/Message/Delegation contracts, task lifecycle, Single/Multi/Hybrid semantics, context privacy and crash recovery.
 
 **Remaining work:**
 - Define the structured Agent configuration schema that complements human-readable `AGENT.md`, including versioning and validation.
