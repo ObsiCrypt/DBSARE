@@ -28,12 +28,12 @@ Exit evidence: Python, Rust, and Rust–Python IPC workflows pass on Windows/Lin
 
 ## Phase 3 — Multi-platform telemetry
 
-**Status:** In progress — event contract accepted; collector implementation underway.  
+**Status:** In progress — initial event contract, bounded host/process/network collectors, Windows SCM/Linux systemd service discovery and Python Evidence ingestion are implemented and Windows/Linux CI-validated; lifecycle and hardening acceptance remains open.  
 **Plan:** [PHASE_3_MULTI_PLATFORM_TELEMETRY.md](PHASE_3_MULTI_PLATFORM_TELEMETRY.md)
 
-Deliver: minimal read-only host/process/service/network telemetry on Linux and Windows, capability discovery, collector health.
+Deliver: minimal read-only host/process/service/network telemetry on Linux and Windows, capability discovery, bounded collection, collector lifecycle and health.
 
-Exit: normalized events pass the same schema tests on both platforms with provenance and source identity.
+Exit: normalized events pass the same schema tests on both platforms with provenance and source identity; timeout/permission-denial, resource-load and collector lifecycle/restart integration criteria pass. See the Phase 3 plan for the complete checklist.
 
 ## Phase 4 — Evidence and environment
 
