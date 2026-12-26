@@ -2,11 +2,11 @@
 
 **Purpose:** Track completeness of the engineering blueprint separately from implementation status.  
 **Authority for phase order and names:** repository root `plan.md`.  
-**Important:** A prepared plan is not implemented code and does not satisfy a phase's implementation exit criteria.
+**Current gate:** Documentation-only preparation. No application implementation or dependency installation.
 
 ## Planning-only work boundary
 
-The current preparation activity creates and revises Markdown documentation only: architecture, implementation plans, project trees, contracts, technology/dependency decisions, security, data lifecycle, test specifications, acceptance criteria and dependencies.
+The active preparation activity creates and revises Markdown documentation only: architecture, implementation plans, project trees, contracts, technology/dependency decisions, security, data lifecycle, test specifications, acceptance criteria and dependencies.
 
 No application source code, database implementation, runtime feature, tool installation or implementation work is authorized during this preparation stage. Existing repository code is left unchanged.
 
@@ -14,29 +14,41 @@ No application source code, database implementation, runtime feature, tool insta
 
 | Phase | Approved name | Planning document | Blueprint status | Planning coverage | Implementation status (separate) |
 |---:|---|---|---|---|---|
-| 3 | Multi-platform telemetry | [Phase 3 plan](PHASE_3_MULTI_PLATFORM_TELEMETRY.md) | Existing plan; review pending | Collector scope, privacy, contracts, lifecycle, tests, exit criteria | In progress; see [Phase Status](PHASE_STATUS.md) |
-| 4 | Evidence and environment | [Phase 4 plan](PHASE_4_EVIDENCE_AND_ENVIRONMENT.md) | Draft prepared; review pending | Evidence lifecycle, provenance, integrity, normalization, storage, correlation | Partial foundation |
-| 5 | Security authority and execution | [Phase 5 plan](PHASE_5_SECURITY_AUTHORITY_AND_EXECUTION.md) | Draft prepared; review pending | Identity, permissions, approvals, Rust broker, bounded execution, verification | Partial policy foundation |
-| 6 | Universal model integration | [Phase 6 plan](PHASE_6_UNIVERSAL_MODEL_INTEGRATION.md) | Draft prepared; review pending | Providers, models, runtimes, adapters, capability validation, secrets and usage | Partial adapter foundation |
-| 7 | Organization and agents | [Phase 7 plan](PHASE_7_ORGANIZATION_AND_AGENTS.md) | Draft prepared; review pending | Owner/CEO/employee model, lifecycle, messaging, delegation and governance | Not started |
-| 8 | Model workforce | [Phase 8 plan](PHASE_8_MODEL_WORKFORCE.md) | Draft prepared; review pending | Groups, assignment precedence, routing, scheduling, budgets and fallback | Not started |
-| 9 | Brain, Memory and reasoning | [Phase 9 plan](PHASE_9_BRAIN_MEMORY_AND_REASONING.md) | Draft prepared; review pending | Knowledge model, memory lifecycle, evidence-grounded reasoning and evaluation | Partial foundation |
-| 10 | Investigation and cyber intelligence | [Phase 10 plan](PHASE_10_INVESTIGATION_AND_CYBER_INTELLIGENCE.md) | Draft prepared; review pending | Case lifecycle, scope, timelines, hypotheses, intelligence adapters and reports | Partial foundation |
-| 11 | Dashboard and interfaces | [Phase 11 plan](PHASE_11_DASHBOARD_AND_INTERFACES.md) | Draft prepared; review pending | Dashboard, API, CLI, voice, authorization and accessibility | Partial placeholders |
-| 12 | Controlled cyber lab | [Phase 12 plan](PHASE_12_CONTROLLED_CYBER_LAB.md) | Draft prepared; review pending | Isolation, topology, scenario manifests, safety, reset and evaluation | Synthetic foundation only |
-| 13 | PFE demonstration and hardening | [Phase 13 plan](PHASE_13_PFE_DEMONSTRATION_AND_HARDENING.md) | Draft prepared; review pending | Security, reliability, portability, benchmarks, demo and release evidence | Not started |
+| 3 | Multi-platform telemetry | [Phase 3 plan](PHASE_3_MULTI_PLATFORM_TELEMETRY.md) | Existing plan; remediation review required | Collector scope, privacy, contracts, lifecycle, tests, exit criteria; branch reference and lifecycle/test gaps remain | In progress; see [Phase Status](PHASE_STATUS.md) |
+| 4 | Evidence and environment | [Phase 4 plan](PHASE_4_EVIDENCE_AND_ENVIRONMENT.md) | Draft; remediation review required | Evidence lifecycle, provenance, integrity, normalization, storage, correlation; field-level schemas and audit ownership remain | Partial foundation |
+| 5 | Security authority and execution | [Phase 5 plan](PHASE_5_SECURITY_AUTHORITY_AND_EXECUTION.md) | Draft; remediation review required | Identity, permissions, approvals, Rust broker, bounded execution, verification; identity proof, receipt cryptography and operation catalogue remain | Partial policy foundation |
+| 6 | Universal model integration | [Phase 6 plan](PHASE_6_UNIVERSAL_MODEL_INTEGRATION.md) | Draft; remediation review required | Providers, models, runtimes, adapters, capability validation, secrets and usage; canonical streaming/request contracts remain | Partial adapter foundation |
+| 7 | Organization and agents | [Phase 7 plan](PHASE_7_ORGANIZATION_AND_AGENTS.md) | Draft; remediation review required | Owner/CEO/employee model, lifecycle, messaging, delegation and governance; structured Agent/task/message schemas remain | Not started |
+| 8 | Model workforce | [Phase 8 plan](PHASE_8_MODEL_WORKFORCE.md) | Draft; substantial expansion required | Groups, assignment precedence, routing, scheduling, budgets and fallback; deterministic scheduler and resource contracts remain | Not started |
+| 9 | Brain, Memory and reasoning | [Phase 9 plan](PHASE_9_BRAIN_MEMORY_AND_REASONING.md) | Draft; remediation review required | Knowledge model, memory lifecycle, evidence-grounded reasoning and evaluation; schemas, retention and evaluation method remain | Partial foundation |
+| 10 | Investigation and cyber intelligence | [Phase 10 plan](PHASE_10_INVESTIGATION_AND_CYBER_INTELLIGENCE.md) | Draft; remediation review required | Case lifecycle, scope, timelines, hypotheses, intelligence adapters and reports; state machine and report contracts remain | Partial foundation |
+| 11 | Dashboard and interfaces | [Phase 11 plan](PHASE_11_DASHBOARD_AND_INTERFACES.md) | Draft; remediation review required | Dashboard, API, CLI, voice, authorization and accessibility; Core API/event contracts and session model remain | Partial placeholders |
+| 12 | Controlled cyber lab | [Phase 12 plan](PHASE_12_CONTROLLED_CYBER_LAB.md) | Draft; remediation review required | Isolation, topology, scenario manifests, safety, reset and evaluation; enforceable isolation verification remains | Synthetic foundation only |
+| 13 | PFE demonstration and hardening | [Phase 13 plan](PHASE_13_PFE_DEMONSTRATION_AND_HARDENING.md) | Draft; remediation review required | Security, reliability, portability, benchmarks, demo and release evidence; measurable thresholds and traceability remain | Not started |
+
+## Initial cross-document audit
+
+The first cross-phase review is recorded in [Phases 3–13 Blueprint Gap Audit](PHASES_3_13_BLUEPRINT_GAP_AUDIT.md).
+
+The audit found that the current documents are a useful first-pass blueprint but are not yet implementation-ready. Highest-priority remediation areas are:
+- Canonical contract schemas, field semantics, limits, negative fixtures and compatibility rules.
+- Repository-aligned target tree and subsystem ownership.
+- Durable audit lifecycle shared by Phases 1, 4 and 5.
+- Explicit state machines for Agent/task/assignment/investigation/approval/lab lifecycles.
+- Measurable acceptance criteria mapped to tests, benchmarks and evidence artifacts.
+- Phase 3 branch-reference reconciliation and remaining collector lifecycle/integration tests.
 
 ## Planning completeness criteria
 
 A phase blueprint is considered prepared only when it defines:
 - Goal, scope, explicit exclusions and dependencies.
 - Component responsibilities and authoritative Rust/Python ownership.
-- Logical project tree and module boundaries.
+- Repository-aligned logical project tree and module boundaries.
 - Data contracts, interfaces and lifecycle.
 - Candidate technologies/dependencies with rationale and unresolved decisions.
 - Security, privacy, trust boundaries and failure behavior.
 - Unit, contract, integration, security, platform and end-to-end test plan as applicable.
-- Measurable acceptance criteria and handoff conditions.
+- Measurable acceptance criteria with test/evidence traceability and handoff conditions.
 
 ## Shared engineering references
 
@@ -44,23 +56,23 @@ A phase blueprint is considered prepared only when it defines:
 - [Technology and dependency plan](PHASES_3_13_TECHNOLOGY_AND_DEPENDENCY_PLAN.md) — approved language allocation, candidate technology matrix, dependency selection gates, hardware constraints and open ADRs.
 - [Master implementation roadmap](MASTER_IMPLEMENTATION_ROADMAP.md) — approved phase delivery sequence.
 - [Phase execution companion](PHASE_EXECUTION.md) — phase-by-phase target work and implementation boundary.
+- [Documentation index](../README.md) — navigation across canonical project documentation.
 
-## Remaining blueprint review work
+## Next review sequence
 
-The phase plans are first-pass engineering blueprints. Before declaring planning complete, perform a cross-document review to:
-- Reconcile every proposed module/tree with the actual repository and avoid duplicate subsystem ownership.
-- Convert remaining conceptual payloads into versioned schema drafts and positive/negative fixtures where the owning phase requires them.
-- Resolve technology choices through ADRs only when evidence, platform compatibility, security and resource measurements justify a decision.
-- Verify exact upstream/downstream dependencies, failure semantics, retention and migration requirements.
-- Check every acceptance criterion is objectively measurable and has a corresponding test, benchmark or review artifact.
-- Reconcile the Phase 3 plan with the latest collector implementation and its remaining timeout, permission-denial, resource and lifecycle gaps.
+1. Reconcile the actual repository tree with every proposed module and identify existing code to preserve.
+2. Define the shared contract register and audit event lifecycle.
+3. Complete phase-level schemas, state machines, failure semantics and data lifecycle.
+4. Define test IDs and measurable acceptance/evidence mappings.
+5. Reconcile phase dependencies, technology decisions, documentation links and status semantics.
+6. Re-review each phase plan against the canonical architecture and accepted ADRs.
 
 No source-code implementation or dependency installation is part of this review stage.
 
 ## Status semantics
 
-- **Planning prepared:** documentation exists; it does not claim implementation.
-- **Planning needs review:** important architecture, contract, dependency or acceptance gaps remain.
+- **Planning prepared:** documentation satisfies the completeness criteria; it does not claim implementation.
+- **Planning needs remediation:** important architecture, contract, dependency, test or acceptance gaps remain.
 - **Implementation not started / partial / in progress / validated:** recorded only in `PHASE_STATUS.md` using repository evidence.
 
 Do not mark a phase implemented or complete because its planning document exists. Before implementation begins, reconcile all plans with the canonical architecture, decision register, actual repository tree and selected dependency versions.
