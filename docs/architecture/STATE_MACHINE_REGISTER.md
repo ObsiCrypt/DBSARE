@@ -23,8 +23,8 @@
 |---|---|---|---|---:|
 | Telemetry collector | Rust telemetry supervisor | configured → starting → running → stopping | degraded, failed, stopped | 3 |
 | Collection request | Core/telemetry scheduler | queued → admitted → collecting → emitted | denied, timed_out, cancelled, failed, partial | 3 |
-| Evidence record | Evidence service | received → validated → normalized → persisted | rejected, quarantined, superseded, export_pending | 4 |
-| Evidence export | Evidence service | requested → verifying → packaged → exported | rejected, failed, expired | 4 |
+| Evidence ingestion/raw record | Evidence Ingestion + Evidence Repository | received → bounded → validated → integrity_checked → persisted | rejected, quarantined, duplicate, conflict, failed | 4 |
+| Evidence export | Export service | requested → scope_validated → verifying → redacted → packaged → exported | denied, failed, expired, aborted | 4 |
 | Policy decision | Policy service; Rust broker rechecks | proposed → evaluated → allow/deny/approval_required | expired, indeterminate | 5 |
 | Approval request/receipt | Owner approval service + Rust broker consumption | pending → approved/denied; issued → consumed | expired, revoked, cancelled, invalidated | 5 |
 | Protected action | Rust broker | received → peer_authenticated → proposal_verified → policy_rechecked → approval_checked → audit_precommitted → executing → result_recorded → verifying | denied, expired, cancelled_before_execution, failed, partial, outcome_unknown, verification_failed, succeeded | 5 |
@@ -44,7 +44,7 @@
 | Benchmark run | Evaluation harness | planned → prepared → running → analyzed → accepted | failed, invalid, inconclusive | 13 |
 | Release candidate | Release process | assembled → verified → approved → published | rejected, withdrawn, superseded | 13 |
 
-## 3. Critical transition constraints\n\nPhase 5's authoritative transition tables, actor/precondition rules, atomic effects, audit events, retry/recovery semantics and named deterministic test catalogue are maintained in [Phase 5 Security Lifecycle and Transition Specification](../security/PHASE_5_SECURITY_STATE_TRANSITIONS.md). The summaries below remain the cross-phase index.
+## 3. Critical transition constraints\n\nPhase 4's authoritative ingestion, derivation, entity/relationship, merge/split, correlation, export and retention/deletion transition tables plus planned tests P4-SM-001–020 are maintained in [Phase 4 Evidence and Environment Lifecycle Specification](../evidence/PHASE_4_EVIDENCE_STATE_TRANSITIONS.md).\n\nPhase 5's authoritative transition tables, actor/precondition rules, atomic effects, audit events, retry/recovery semantics and named deterministic test catalogue are maintained in [Phase 5 Security Lifecycle and Transition Specification](../security/PHASE_5_SECURITY_STATE_TRANSITIONS.md). The summaries below remain the cross-phase index.
 
 ### 3.1 Telemetry and Evidence (Phases 3–4)
 
