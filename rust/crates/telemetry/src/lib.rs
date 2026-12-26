@@ -415,7 +415,208 @@ fn service_capability(manager: &str, state: &str) -> ServiceSnapshot {
 
 #[cfg(target_os = "windows")]
 fn platform_service_snapshots() -> Result<(Vec<ServiceSnapshot>, bool), TelemetryError> {
-    Ok((Vec::new(), false))
+    match collect_windows_services() {
+        Ok((services, truncated)) => {
+            let mut snapshots = Vec::with_capacity(services.len().saturating_add(1));
+            snapshots.push(service_capability(
+                "windows-scm",
+                if truncated {
+                    "available-truncated"
+                } else {
+                    "available"
+                },
+            ));
+            snapshots.extend(services);
+            Ok((snapshots, truncated))
+        }
+        Err(5) => Ok((vec![service_capability("windows-scm", "permission-denied")], false)),
+        Err(_) => Ok((vec![service_capability("windows-scm", "unavailable")], false)),
+    }
+}
+
+#[cfg(target_os = "windows")]
+#[repr(C)]
+struct ServiceStatusProcess {
+    service_type: u32,
+    current_state: u32,
+    controls_accepted: u32,
+    win32_exit_code: u32,
+    service_specific_exit_code: u32,
+    check_point: u32,
+    wait_hint: u32,
+    process_id: u32,
+    service_flags: u32,
+}
+
+#[cfg(target_os = "windows")]
+#[repr(C)]
+struct EnumServiceStatusProcessW {
+    service_name: *mut u16,
+    display_name: *mut u16,
+    status: ServiceStatusProcess,
+}
+
+#[cfg(target_os = "windows")]
+#[link(name = "advapi32")]
+extern "system" {
+    fn OpenSCManagerW(
+        machine_name: *const u16,
+        database_name: *const u16,
+        desired_access: u32,
+    ) -> *mut std::ffi::c_void;
+    fn EnumServicesStatusExW(
+        manager: *mut std::ffi::c_void,
+        info_level: u32,
+        service_type: u32,
+        service_state: u32,
+        services: *mut u8,
+        buffer_size: u32,
+        bytes_needed: *mut u32,
+        services_returned: *mut u32,
+        resume_handle: *mut u32,
+        group_name: *const u16,
+    ) -> i32;
+    fn CloseServiceHandle(handle: *mut std::ffi::c_void) -> i32;
+}
+
+#[cfg(target_os = "windows")]
+#[link(name = "kernel32")]
+extern "system" {
+    fn GetLastError() -> u32;
+}
+
+#[cfg(target_os = "windows")]
+struct ServiceManagerHandle(*mut std::ffi::c_void);
+
+#[cfg(target_os = "windows")]
+impl Drop for ServiceManagerHandle {
+    fn drop(&mut self) {
+        unsafe {
+            CloseServiceHandle(self.0);
+        }
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn collect_windows_services() -> Result<(Vec<ServiceSnapshot>, bool), u32> {
+    const SC_MANAGER_ENUMERATE_SERVICE: u32 = 0x0004;
+    const SC_ENUM_PROCESS_INFO: u32 = 0;
+    const SERVICE_WIN32: u32 = 0x0030;
+    const SERVICE_STATE_ALL: u32 = 0x0003;
+    const ERROR_MORE_DATA: u32 = 234;
+    const BUFFER_BYTES: usize = 256 * 1024;
+
+    let manager = unsafe {
+        OpenSCManagerW(
+            std::ptr::null(),
+            std::ptr::null(),
+            SC_MANAGER_ENUMERATE_SERVICE,
+        )
+    };
+    if manager.is_null() {
+        return Err(unsafe { GetLastError() });
+    }
+    let manager = ServiceManagerHandle(manager);
+
+    // u64 backing storage keeps the returned C structures correctly aligned.
+    let mut storage = vec![0_u64; BUFFER_BYTES / std::mem::size_of::<u64>()];
+    let mut bytes_needed = 0_u32;
+    let mut services_returned = 0_u32;
+    let mut resume_handle = 0_u32;
+    let success = unsafe {
+        EnumServicesStatusExW(
+            manager.0,
+            SC_ENUM_PROCESS_INFO,
+            SERVICE_WIN32,
+            SERVICE_STATE_ALL,
+            storage.as_mut_ptr().cast::<u8>(),
+            BUFFER_BYTES as u32,
+            &mut bytes_needed,
+            &mut services_returned,
+            &mut resume_handle,
+            std::ptr::null(),
+        )
+    };
+    let error = if success == 0 {
+        unsafe { GetLastError() }
+    } else {
+        0
+    };
+    if success == 0 && error != ERROR_MORE_DATA {
+        return Err(error);
+    }
+
+    let buffer_start = storage.as_ptr().cast::<u8>();
+    let buffer_end = unsafe { buffer_start.add(BUFFER_BYTES) };
+    let records = storage.as_ptr().cast::<EnumServiceStatusProcessW>();
+    let mut services = Vec::with_capacity(MAX_SERVICE_EVENTS.saturating_sub(1));
+    let mut truncated = error == ERROR_MORE_DATA || resume_handle != 0;
+
+    for index in 0..services_returned as usize {
+        if services.len() >= MAX_SERVICE_EVENTS.saturating_sub(1) {
+            truncated = true;
+            break;
+        }
+        let record = unsafe { &*records.add(index) };
+        let Some(name) = (unsafe {
+            read_service_name(record.service_name, buffer_start, buffer_end)
+        }) else {
+            truncated = true;
+            continue;
+        };
+        if name.is_empty() {
+            continue;
+        }
+        services.push(ServiceSnapshot {
+            manager: "windows-scm".to_owned(),
+            name,
+            state: windows_service_state(record.status.current_state).to_owned(),
+        });
+    }
+
+    if services_returned as usize > services.len() {
+        truncated = true;
+    }
+    let _ = bytes_needed;
+    Ok((services, truncated))
+}
+
+#[cfg(target_os = "windows")]
+unsafe fn read_service_name(
+    pointer: *const u16,
+    buffer_start: *const u8,
+    buffer_end: *const u8,
+) -> Option<String> {
+    if pointer.is_null() {
+        return None;
+    }
+    let address = pointer as usize;
+    let start = buffer_start as usize;
+    let end = buffer_end as usize;
+    if address < start || address >= end || address % std::mem::align_of::<u16>() != 0 {
+        return None;
+    }
+    let max_units = ((end - address) / std::mem::size_of::<u16>()).min(257);
+    let units = unsafe { std::slice::from_raw_parts(pointer, max_units) };
+    let terminator = units.iter().position(|unit| *unit == 0)?;
+    if terminator > 256 {
+        return None;
+    }
+    Some(String::from_utf16_lossy(&units[..terminator]))
+}
+
+#[cfg(target_os = "windows")]
+fn windows_service_state(state: u32) -> &'static str {
+    match state {
+        1 => "stopped",
+        2 => "start_pending",
+        3 => "stop_pending",
+        4 => "running",
+        5 => "continue_pending",
+        6 => "pause_pending",
+        7 => "paused",
+        _ => "unknown",
+    }
 }
 
 #[derive(Debug, Clone)]
