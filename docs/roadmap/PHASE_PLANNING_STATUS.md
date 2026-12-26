@@ -23,8 +23,8 @@ No application source code, database implementation, runtime feature, tool insta
 | 9 | Brain, Memory and reasoning | [Phase 9 plan](PHASE_9_BRAIN_MEMORY_AND_REASONING.md) | Expanded engineering specification; canonical schemas and evaluation fixtures still required | Knowledge/memory/hypothesis fields, epistemic semantics, scope isolation, retrieval, lifecycle, deletion, evaluation and recovery are now detailed | Partial foundation |
 | 10 | Investigation and cyber intelligence | [Phase 10 plan](PHASE_10_INVESTIGATION_AND_CYBER_INTELLIGENCE.md) | Expanded engineering specification; canonical schemas and source policy decisions remain | Case/evidence-request/timeline/hypothesis/finding fields, timestamp semantics, intelligence reliability, reproducible reports and recovery are detailed | Partial foundation |
 | 11 | Dashboard and interfaces | [Phase 11 plan](PHASE_11_DASHBOARD_AND_INTERFACES.md) | Expanded engineering specification; transport/framework/authentication ADRs remain | Core API domains, read/write semantics, event envelopes, session/browser security, freshness, UI workflows, CLI/voice parity and offline behavior are detailed | Partial placeholders |
-| 12 | Controlled cyber lab | [Phase 12 plan](PHASE_12_CONTROLLED_CYBER_LAB.md) | Draft; remediation review required | Isolation, topology, scenario manifests, safety, reset and evaluation; enforceable isolation verification remains | Synthetic foundation only |
-| 13 | PFE demonstration and hardening | [Phase 13 plan](PHASE_13_PFE_DEMONSTRATION_AND_HARDENING.md) | Draft; remediation review required | Security, reliability, portability, benchmarks, demo and release evidence; measurable thresholds and traceability remain | Not started |
+| 12 | Controlled cyber lab | [Phase 12 plan](PHASE_12_CONTROLLED_CYBER_LAB.md) | Expanded engineering specification; isolation technology ADR and scenario catalogue remain | Threat model, manifest fields, isolation decision criteria, lifecycle, egress verification, snapshots, emergency stop, resource caps and cleanup are detailed | Synthetic foundation only |
+| 13 | PFE demonstration and hardening | [Phase 13 plan](PHASE_13_PFE_DEMONSTRATION_AND_HARDENING.md) | Expanded engineering specification; Owner-approved thresholds and final evaluator rubric remain | Requirement-to-evidence chain, benchmark protocol, security residual-risk process, reliability recovery, release supply chain and demo gate are detailed | Not started |
 
 ## Initial cross-document audit
 
@@ -70,10 +70,11 @@ A phase blueprint is considered prepared only when it defines:
 2. Define the shared contract register and audit event lifecycle.
 3. Convert Phase 4–10 field inventories into canonical schema specifications and fixtures, prioritizing security, identity and action contracts.
 4. Complete phase-level state machines, failure semantics and data lifecycle.
-5. Refine the initial [Security Traceability Matrix](../security/SECURITY_TRACEABILITY_MATRIX.md) into phase-specific threat models and named tests.
-6. Refine the initial [Acceptance Traceability Matrix](../testing/ACCEPTANCE_TRACEABILITY_MATRIX.md) with exact test IDs, numeric thresholds and artifact locations.
-7. Reconcile phase dependencies, technology decisions, documentation links and status semantics.
-8. Re-review each phase plan against the canonical architecture and accepted ADRs.
+5. Finalize Phase 12 isolation technology comparison and Phase 13 Owner-approved benchmark/PFE acceptance thresholds.
+6. Refine the initial [Security Traceability Matrix](../security/SECURITY_TRACEABILITY_MATRIX.md) into phase-specific threat models and named tests.
+7. Refine the initial [Acceptance Traceability Matrix](../testing/ACCEPTANCE_TRACEABILITY_MATRIX.md) with exact test IDs, numeric thresholds and artifact locations.
+8. Reconcile phase dependencies, technology decisions, documentation links and status semantics.
+9. Re-review each phase plan against the canonical architecture and accepted ADRs.
 
 No source-code implementation or dependency installation is part of this review stage.
 
