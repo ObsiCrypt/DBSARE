@@ -44,7 +44,7 @@ No source-code implementation is authorized or performed as part of this audit.
 **Existing coverage:** The plan now includes a field-level Evidence Record inventory, integrity/canonicalization semantics, entity/relationship fields and reversible resolution, correlation-rule requirements, transaction boundaries, retention/export/deletion semantics and failure recovery.
 
 **Remaining work:**
-- Define the versioned Evidence Record and Evidence Reference field-level schemas, canonicalization rules and digest algorithm semantics.
+- The Phase 4–7 field-level Markdown draft now defines Evidence, Provenance, Entity, Relationship and Correlation fields. Remaining: settle exact payload bounds, canonicalization/digest ADR, fixture IDs, evidence-reference edge cases and audit-store ownership.
 - Specify immutable raw evidence versus derived-artifact versioning, supersession, duplicate handling and idempotency.
 - Define entity identity keys, merge/split policy, relationship cardinality and temporal validity.
 - Specify correlation rule format, deterministic ordering, confidence semantics and explanation payload.
@@ -58,7 +58,7 @@ No source-code implementation is authorized or performed as part of this audit.
 
 **Remaining work:**
 - Specify actor/service identity claims and how the broker authenticates the IPC peer beyond caller-supplied IDs.
-- Define exact Action Proposal, Policy Decision, Approval Receipt, Execution Result and Verification Result schemas.
+- The Phase 4–7 field-level Markdown draft now defines Actor Identity, Permission Grant, Action Proposal, Policy Decision, Approval Request/Receipt and Execution/Verification fields. Remaining: authenticate the broker peer, choose cryptographic/key lifecycle design through ADR, define the first read-only operation catalogue and parameter limits, and add adversarial fixture IDs.
 - Specify approval canonicalization, nonce/replay handling, signing/MAC choice, key custody, rotation and recovery as an explicit ADR decision.
 - Define the initial observe-only operation catalogue, parameter schemas, target binding and prohibited operation classes.
 - Specify broker startup, crash, restart, policy refresh, revocation propagation and audit-unavailable behavior.
@@ -70,7 +70,7 @@ No source-code implementation is authorized or performed as part of this audit.
 **Existing coverage:** The plan now details Provider/Model/Runtime/Adapter/Capability Proof fields, inference/stream/result contracts, capability validation lifecycle, adapter conformance, context/cancellation semantics, secret governance and recovery.
 
 **Remaining work:**
-- Define canonical request, streaming chunk, response, cancellation, tool-proposal, usage and error schemas.
+- The Phase 4–7 field-level Markdown draft now defines Provider/Model/Runtime/Adapter identities, Capability Proof, Inference Request, Stream, Response and Usage semantics. Remaining: choose initial runtime/provider, define native extension policy, specify exact context accounting and add reusable adapter conformance fixtures.
 - Specify capability states such as declared, discovered, tested, unsupported and degraded; define when a capability expires or must be retested.
 - Define model identity/version/artifact digest and endpoint identity semantics.
 - Specify context-window accounting, truncation policy, structured-output guarantees and streaming cancellation behavior.
@@ -83,7 +83,7 @@ No source-code implementation is authorized or performed as part of this audit.
 **Existing coverage:** The plan now details structured Agent Definition fields, identity/configuration revisions, Task/Message/Delegation contracts, task lifecycle, Single/Multi/Hybrid semantics, context privacy and crash recovery.
 
 **Remaining work:**
-- Define the structured Agent configuration schema that complements human-readable `AGENT.md`, including versioning and validation.
+- The Phase 4–7 field-level Markdown draft now defines Agent Definition, Task, Message and Delegation fields. Remaining: select the structured configuration format alongside `AGENT.md`, settle Owner approval boundaries and initial roles, and add lifecycle/privacy/duplicate-delivery fixtures.
 - Specify Agent lifecycle transitions, approval points, configuration activation/rollback and stale-version behavior.
 - Define task, message, delegation and parent-child scope-inheritance schemas.
 - Specify direct-chat privacy, shared context grants, retention and audit visibility.
@@ -171,7 +171,7 @@ No source-code implementation is authorized or performed as part of this audit.
 ## 4. Required shared artifacts before the blueprint gate closes
 
 1. **Repository-aligned target tree:** existing path → target owner → planned change → phase → migration note.
-2. **Contract register:** every shared schema/API/message with version, producer, consumer, owner, limits, failure semantics and fixtures.
+2. **Contract register:** every shared schema/API/message with version, producer, consumer, owner, limits, failure semantics and fixtures. The [Phase 4–7 Canonical Contract Specifications](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P4_P7.md) now provides the first consolidated field-level Markdown drafts; fixture IDs and exact limits remain open.
 3. **State-machine register:** [Cross-Phase State-Machine Register](../architecture/STATE_MACHINE_REGISTER.md) now provides the initial lifecycle inventory and transition constraints; each owning phase still needs detailed transition tables and test IDs.
 4. **Data lifecycle matrix:** [Data Lifecycle and Classification](../architecture/DATA_LIFECYCLE_AND_CLASSIFICATION.md) now establishes classifications and handling rules; retention periods, secret-store design, backup objectives and cloud-transfer policy remain Owner decisions.
 5. **Security traceability matrix:** [Security Traceability Matrix](../security/SECURITY_TRACEABILITY_MATRIX.md) now maps the initial threat set to controls and planned verification; detailed threat models and executed test evidence remain open.
@@ -192,6 +192,6 @@ For each finding:
 
 ## 6. Current gate decision
 
-**Not ready to close.** Cross-phase contract, repository mapping, state-machine, data lifecycle, security traceability and acceptance traceability artifacts exist. Phases 4–13 have received expanded engineering specifications, but canonical field-level schemas/fixtures, detailed state transitions, technology ADRs, Owner decisions, exact test IDs/thresholds and repository-wide consistency review remain. This is a documentation readiness judgment only; it does not change the implementation status of any phase.
+**Not ready to close.** Cross-phase contract, repository mapping, state-machine, data lifecycle, security traceability and acceptance traceability artifacts exist. A consolidated field-level Markdown draft now covers the first high-risk contracts in Phases 4–7; it is not an implementation schema. Fixture IDs, exact limits, Phase 8–13 field specifications, detailed state transitions, technology ADRs, Owner decisions, exact test IDs/thresholds and repository-wide consistency review remain. This is a documentation readiness judgment only; it does not change the implementation status of any phase.
 
 No Rust, Python, frontend, database, script or integration implementation is included or permitted by this audit.
