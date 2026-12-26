@@ -15,10 +15,10 @@ No application source code, database implementation, runtime feature, tool insta
 | Phase | Approved name | Planning document | Blueprint status | Planning coverage | Implementation status (separate) |
 |---:|---|---|---|---|---|
 | 3 | Multi-platform telemetry | [Phase 3 plan](PHASE_3_MULTI_PLATFORM_TELEMETRY.md) | Detailed implementation-backed plan; final lifecycle/hardening tests remain | Event v1, bounded collectors, SCM/systemd discovery, privacy, IPC ingestion and most acceptance evidence documented; live timeout/permission-denial, load and restart integration tests remain | In progress; see [Phase Status](PHASE_STATUS.md) |
-| 4 | Evidence and environment | [Phase 4 plan](PHASE_4_EVIDENCE_AND_ENVIRONMENT.md) | Expanded engineering specification; canonical schemas and storage/audit decisions remain | Evidence fields, integrity/provenance, entity resolution, correlation, transactions, retention/export/deletion and recovery are detailed | Partial foundation |
-| 5 | Security authority and execution | [Phase 5 plan](PHASE_5_SECURITY_AUTHORITY_AND_EXECUTION.md) | Expanded engineering specification; identity/cryptographic ADRs and broker contracts remain | Actor/service identity, grant model, policy order, approval binding, Rust broker, operation allowlist, verification, audit and crash recovery are detailed | Partial policy foundation |
-| 6 | Universal model integration | [Phase 6 plan](PHASE_6_UNIVERSAL_MODEL_INTEGRATION.md) | Expanded engineering specification; canonical schemas and first provider/runtime decisions remain | Registry fields, capability proofs, inference/stream contracts, adapter conformance, context/cancellation, secret governance and recovery are detailed | Partial adapter foundation |
-| 7 | Organization and agents | [Phase 7 plan](PHASE_7_ORGANIZATION_AND_AGENTS.md) | Expanded engineering specification; canonical schemas and initial organization roles remain | Structured Agent definition, stable identity/revisions, task/message/delegation contracts, lifecycle, privacy scopes, operating modes and recovery are detailed | Not started |
+| 4 | Evidence and environment | [Phase 4 plan](PHASE_4_EVIDENCE_AND_ENVIRONMENT.md) | Field-level Markdown contract draft added; audit/storage and fixture decisions remain | Evidence, provenance, entity, relationship and correlation semantics specified; exact limits, fixtures, audit ownership and retention decisions remain | Partial foundation |
+| 5 | Security authority and execution | [Phase 5 plan](PHASE_5_SECURITY_AUTHORITY_AND_EXECUTION.md) | Field-level Markdown contract draft added; cryptographic and broker decisions remain | Actor, grant, proposal, decision, approval, execution and verification fields specified; authenticated peer proof, crypto ADR, operation limits and fixtures remain | Partial policy foundation |
+| 6 | Universal model integration | [Phase 6 plan](PHASE_6_UNIVERSAL_MODEL_INTEGRATION.md) | Field-level Markdown contract draft added; provider/runtime and fixture decisions remain | Provider/model/runtime/adapter identity, capability proof, inference, stream, response and usage semantics specified; initial provider/runtime and conformance fixtures remain | Partial adapter foundation |
+| 7 | Organization and agents | [Phase 7 plan](PHASE_7_ORGANIZATION_AND_AGENTS.md) | Field-level Markdown contract draft added; canonical format and initial roles remain | Agent definition, task, message and delegation fields specified; structured format, Owner lifecycle rules, role catalogue and fixtures remain | Not started |
 | 8 | Model workforce | [Phase 8 plan](PHASE_8_MODEL_WORKFORCE.md) | Expanded engineering specification; schemas and algorithm/test IDs still required | Entity fields, deterministic routing, reservations, fairness, hardware admission, budget provenance, failure recovery and Owner decisions are now detailed | Not started |
 | 9 | Brain, Memory and reasoning | [Phase 9 plan](PHASE_9_BRAIN_MEMORY_AND_REASONING.md) | Expanded engineering specification; canonical schemas and evaluation fixtures still required | Knowledge/memory/hypothesis fields, epistemic semantics, scope isolation, retrieval, lifecycle, deletion, evaluation and recovery are now detailed | Partial foundation |
 | 10 | Investigation and cyber intelligence | [Phase 10 plan](PHASE_10_INVESTIGATION_AND_CYBER_INTELLIGENCE.md) | Expanded engineering specification; canonical schemas and source policy decisions remain | Case/evidence-request/timeline/hypothesis/finding fields, timestamp semantics, intelligence reliability, reproducible reports and recovery are detailed | Partial foundation |
@@ -52,7 +52,7 @@ A phase blueprint is considered prepared only when it defines:
 
 ## Shared engineering references
 
-- [Contract register](../architecture/CONTRACT_REGISTER.md) — confirmed schemas and planned contract families.
+- [Contract register](../architecture/CONTRACT_REGISTER.md) — confirmed schemas and planned contract families.\n- [Canonical Contract Specifications — Phases 4–7](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P4_P7.md) — field-level Markdown drafts for the first high-risk domain contracts.
 - [Repository target tree](../architecture/REPOSITORY_TARGET_TREE.md) — verified current modules and proposed target boundaries.
 - [State-machine register](../architecture/STATE_MACHINE_REGISTER.md) — cross-phase lifecycle design baseline.
 - [Data lifecycle and classification](../architecture/DATA_LIFECYCLE_AND_CLASSIFICATION.md) — cross-phase data handling baseline.
@@ -68,7 +68,7 @@ A phase blueprint is considered prepared only when it defines:
 
 1. Reconcile the actual repository tree with every proposed module and identify existing code to preserve.
 2. Define the shared contract register and audit event lifecycle.
-3. Convert Phase 4–10 field inventories into canonical schema specifications and fixtures, prioritizing security, identity and action contracts.
+3. Convert Phase 4–7 field specifications into named positive/negative/boundary fixtures and refine Phase 8–10 contract families using the same template.
 4. Complete phase-level state machines, failure semantics and data lifecycle.
 5. Finalize Phase 12 isolation technology comparison and Phase 13 Owner-approved benchmark/PFE acceptance thresholds.
 6. Refine the initial [Security Traceability Matrix](../security/SECURITY_TRACEABILITY_MATRIX.md) into phase-specific threat models and named tests.
