@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DBSARE IPC Envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "message_id",
+    "correlation_id",
+    "message_type",
+    "payload"
+  ],
+  "properties": {
+    "schema": { "const": "dbsare.ipc-envelope" },
+    "schema_version": { "const": 1 },
+    "message_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "correlation_id": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      ]
+    },
+    "message_type": {
+      "enum": ["health_request", "health_response", "shutdown_request", "shutdown_response", "telemetry_snapshot_request", "telemetry_snapshot_response", "response_ack", "error"]
+    },
+    "payload": { "type": "object" }
+  }
+}

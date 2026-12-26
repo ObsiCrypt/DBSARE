@@ -1,42 +1,36 @@
 # Architectural Decisions
 
-## ADR-001 — DBSARE is larger than its LLM
+**Canonical register:** DECISION_REGISTER.md  
+**Master target architecture:** ../MASTER_ARCHITECTURE.md
 
+This file preserves the initial foundational decisions. New target decisions and their acceptance states are maintained in DECISION_REGISTER.md.
+
+## ADR-001 — DBSARE is larger than its LLM
 **Decision:** The system architecture treats the LLM as a replaceable backend component.
 
-**Rationale:** Cybersecurity evidence, state, memory, permissions, investigation lifecycle and auditability cannot be delegated to a model context window.
-
 ## ADR-002 — Evidence has provenance
-
-**Decision:** Evidence records must preserve source, time, transformation/provenance and integrity/confidence metadata where applicable.
-
-**Rationale:** Cybersecurity conclusions must be traceable.
+**Decision:** Evidence records preserve source, time, transformation/provenance and integrity/confidence metadata where applicable.
 
 ## ADR-003 — Brain and Memory are separate concepts
-
 **Decision:** Brain models cyber-environment knowledge and relationships; Memory models retained experience/context/history.
 
-**Rationale:** A graph of the environment is not equivalent to a history of what the system retained.
-
 ## ADR-004 — No unrestricted autonomous shell
-
 **Decision:** Actions pass through policy and permission controls.
 
-**Rationale:** Prevent uncontrolled modification and privilege escalation.
-
 ## ADR-005 — Documentation is source of truth
+**Decision:** Architecture changes are documented before or with implementation. plan.md is the execution source of truth.
 
-**Decision:** Architecture changes must be documented before or with implementation.
+## Additional target decisions
 
-**Rationale:** Prevent implementation drift and silent architectural decisions.
+See DECISION_REGISTER.md for:
+- GitHub as sole project source of truth.
+- Windows + Linux target.
+- Hybrid Rust/Python boundaries.
+- Owner, CEO, and Employee Agent governance.
+- Model-independent Agent identity.
+- Universal model integration and model groups.
+- Single-Model, Multi-Model, and Hybrid operating modes.
 
 ## Open decisions
 
-- Exact graph/storage technology.
-- Exact memory storage technology.
-- LLM runtime and model selection.
-- Evidence schema serialization format.
-- Policy language and enforcement implementation.
-- GUI framework.
-- Voice/STT/TTS stack.
-- Sandbox/isolation mechanism.
+See DECISION_REGISTER.md for the current authoritative open-decision list.

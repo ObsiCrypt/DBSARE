@@ -1,0 +1,198 @@
+# Phases 3–13 — Engineering Blueprint Gap Audit
+
+**Review state:** Initial cross-document audit — remediation required  
+**Scope:** Documentation and planning consistency only  
+**Branch reviewed:** `phase-4/evidence-environment`  
+**Authority:** `plan.md`, `docs/MASTER_ARCHITECTURE.md`, accepted ADRs, phase plans and `PHASE_STATUS.md`
+
+## 1. Executive result
+
+The repository contains a first-pass plan for every phase from 3 through 13, plus a shared cross-phase contract plan and a technology/dependency plan. This is a substantial planning baseline, but it is **not yet a complete implementation-ready engineering specification**.
+
+The principal remaining work is not to add more high-level descriptions. It is to turn the current conceptual designs into mutually consistent, testable specifications: concrete schema drafts, state machines, API/interface contracts, exact limits and failure semantics, repository-aligned module boundaries, measurable acceptance thresholds, and traceability from requirements to tests.
+
+No source-code implementation is authorized or performed as part of this audit.
+
+## 2. Cross-repository findings
+
+| ID | Severity | Finding | Required documentation remediation |
+|---|---|---|---|
+| X-01 | Critical | The earlier root-plan wording authorized immediate implementation, while the current owner instruction limits the active stage to Markdown preparation. | Root `plan.md` now explicitly defines the Phase 3–13 documentation-only preparation gate and prohibits implementation changes until it is closed. |
+| X-02 | High | Phase 3 plan names `phase-3/multi-platform-telemetry` as its branch, but the branch reviewed is `phase-4/evidence-environment`. | Treat the phase-plan branch value as historical until verified; remove or qualify branch pointers that are not the current working branch. Do not infer branch ancestry from a status label. |
+| X-03 | High | A versioned Audit Event v1 envelope already exists at `schemas/v1/audit-event.schema.json`, but it does not by itself define authenticated identity, durable persistence, append-only/tamper-evidence guarantees, retention or failure behavior across Phases 1, 4 and 5. | Preserve the existing schema; specify its lifecycle, authoritative writers, actor identity binding, storage owner, append-only/integrity model, correlation, retention, access, export, failure behavior and recovery in the [Contract Register](../architecture/CONTRACT_REGISTER.md). |
+| X-04 | High | Cross-phase contract tables are useful inventories, but most domain contract families are not yet backed by concrete schema drafts, field tables, negative fixtures and compatibility rules. Existing telemetry, audit, error and health schema files must be reused and reviewed rather than duplicated. | Maintain the [Contract Register](../architecture/CONTRACT_REGISTER.md), identify existing canonical schemas, and specify missing domain contracts with owner, version, producer/consumer, field semantics, limits, error states and fixture/test mapping. |
+| X-05 | High | Proposed phase project trees are logical sketches and have not been reconciled against the actual repository tree and existing modules. | Maintain [Repository-Aligned Target Tree](../architecture/REPOSITORY_TARGET_TREE.md). The initial mapping now covers the confirmed Core, Evidence, Brain/Memory/Reasoning, Policy/Audit, Investigation, LLM, IPC, CLI, Rust workspace and schema paths. Full package/test inventory and compatibility migration details remain open. |
+| X-06 | Medium | Acceptance criteria are mostly qualitative checkboxes; several have no numeric threshold, test ID or named evidence artifact. | Add requirement IDs and a verification matrix mapping each criterion to a deterministic test, benchmark, review artifact or accepted limitation. Numeric thresholds must be justified and recorded, not invented. |
+| X-07 | Medium | Technology candidates are listed, but selected versions and adoption status are intentionally deferred. | Preserve candidate-vs-approved distinction. For each eventual selection record license, maintenance, platform support, security, resource impact, version pin, fallback and replacement plan in an ADR or dependency record. |
+| X-08 | Medium | Phase dependency and parallelism rules need a single machine-reviewable register; some phase documents refer to broad prerequisites without identifying the exact contract or handoff artifact. | Add dependency IDs and explicit entry/exit artifacts, including which work can proceed in parallel without destabilizing shared contracts. |
+
+## 3. Phase-by-phase gap register
+
+### Phase 3 — Multi-platform telemetry
+
+**Existing coverage:** Telemetry Event v1, data minimization, bounded host/process/network collection, Windows SCM and Linux systemd discovery, IPC acknowledgement, Python ingestion, platform tests and open exit criteria are documented.
+
+**Remaining work:**
+- Reconcile the historical branch reference with the branch actually being reviewed.
+- Specify collector scheduling cadence, ownership, cancellation, restart/backoff, shutdown ordering and resource budgets.
+- Define exact timeout and permission-denial integration-test setup for Windows SCM and Linux D-Bus, including deterministic CI strategy.
+- Define host identity stability and clock/time semantics without collecting prohibited personal or sensitive fields.
+- Map each telemetry event/capability state to its exact schema fields, size limits and negative fixtures.
+- Tie remaining Phase 3 acceptance items to named tests and CI evidence artifacts.
+
+### Phase 4 — Evidence and environment
+
+**Existing coverage:** Evidence lifecycle, provenance, integrity, normalization, environment entities/relationships, correlation, SQLite baseline, migrations, retention and testing categories are described.
+
+**Remaining work:**
+- Define the versioned Evidence Record and Evidence Reference field-level schemas, canonicalization rules and digest algorithm semantics.
+- Specify immutable raw evidence versus derived-artifact versioning, supersession, duplicate handling and idempotency.
+- Define entity identity keys, merge/split policy, relationship cardinality and temporal validity.
+- Specify correlation rule format, deterministic ordering, confidence semantics and explanation payload.
+- Detail retention, legal/operational deletion, redaction, export, backup/restore and migration behavior.
+- Define audit persistence ownership with Phase 5 and Phase 1 contracts; do not silently assume the Evidence repository is also the audit store.
+- Map the logical tree to the existing Python package and storage implementation.
+
+### Phase 5 — Security authority and execution
+
+**Existing coverage:** Owner authority, Agent non-authority, deny-by-default, action lifecycle, approval binding, Rust broker, bounded operation registry, fail-closed behavior and adversarial test categories are described.
+
+**Remaining work:**
+- Specify actor/service identity claims and how the broker authenticates the IPC peer beyond caller-supplied IDs.
+- Define exact Action Proposal, Policy Decision, Approval Receipt, Execution Result and Verification Result schemas.
+- Specify approval canonicalization, nonce/replay handling, signing/MAC choice, key custody, rotation and recovery as an explicit ADR decision.
+- Define the initial observe-only operation catalogue, parameter schemas, target binding and prohibited operation classes.
+- Specify broker startup, crash, restart, policy refresh, revocation propagation and audit-unavailable behavior.
+- Define independent postcondition evidence sources and what happens when verification is inconclusive.
+- Add a threat-to-control-to-test traceability matrix and platform-specific privilege/identity model.
+
+### Phase 6 — Universal model integration
+
+**Existing coverage:** Provider/model/artifact/runtime/adapter/capability separation, secrets, usage provenance, failure controls and local/cloud adapter test requirements are described.
+
+**Remaining work:**
+- Define canonical request, streaming chunk, response, cancellation, tool-proposal, usage and error schemas.
+- Specify capability states such as declared, discovered, tested, unsupported and degraded; define when a capability expires or must be retested.
+- Define model identity/version/artifact digest and endpoint identity semantics.
+- Specify context-window accounting, truncation policy, structured-output guarantees and streaming cancellation behavior.
+- Define adapter conformance levels and a reusable contract-test suite.
+- Record the initial local runtime and first cloud provider as open Owner decisions; do not claim a universal compatibility promise.
+- Define secret-reference lifecycle, provider data-classification matrix and exact cost/usage provenance states.
+
+### Phase 7 — Organization and agents
+
+**Existing coverage:** Owner/CEO/employee invariants, identity independent of model, direct Owner-to-Employee communication, delegation, Agent definitions and lifecycle components are described.
+
+**Remaining work:**
+- Define the structured Agent configuration schema that complements human-readable `AGENT.md`, including versioning and validation.
+- Specify Agent lifecycle transitions, approval points, configuration activation/rollback and stale-version behavior.
+- Define task, message, delegation and parent-child scope-inheritance schemas.
+- Specify direct-chat privacy, shared context grants, retention and audit visibility.
+- Define cancellation, retries, duplicate delivery, task recovery and dead-letter behavior.
+- Specify CEO replacement and single-model mode behavior without changing Agent identity or granting authority.
+- Define tool capability requests separately from actual Phase 5 grants.
+
+### Phase 8 — Model workforce
+
+**Existing coverage:** Groups, assignment precedence, Single/Multi/Hybrid modes, resource-aware scheduling, budgets, usage semantics and failure tests are introduced.
+
+**Remaining work:**
+- Expand the concise plan into a full component and lifecycle specification.
+- Define Model Group, Assignment, Routing Policy, Reservation, Queue Item and Usage Ledger schemas.
+- Make assignment precedence deterministic, including ties, disabled models, unavailable groups and owner overrides.
+- Specify scheduler fairness, queue bounds, priorities, concurrency, cancellation, starvation prevention and resource reservation/release.
+- Define CPU/RAM/GPU/VRAM admission behavior for unknown or stale telemetry and for shared model instances.
+- Define budget enforcement across provider/model/Agent/department/system scopes, including unknown prices and provider-reported usage.
+- Specify fallback limits and ensure fallback cannot cross data-classification, provider allowlist or policy boundaries.
+
+### Phase 9 — Brain, Memory and reasoning
+
+**Existing coverage:** Evidence/Environment/Brain/Memory/Reasoning semantic separation, confidence and traceability are stated.
+
+**Remaining work:**
+- Define canonical entity, relation, knowledge assertion, memory item, hypothesis and reasoning-summary schemas.
+- Specify source-evidence linkage and how conflicting, stale or superseded observations are represented.
+- Define memory classes, scope, access policy, expiry, retention, deletion and cross-Agent isolation.
+- Specify retrieval ranking, context budget, provenance display and deterministic handling of duplicate memories.
+- Define confidence semantics and distinguish calibrated probability from heuristic confidence or model-reported certainty.
+- Add evaluation datasets, scoring methodology, hallucination/unsupported-claim checks and reproducibility criteria.
+- Map ownership and persistence to the actual Brain/Memory/Reasoning modules.
+
+### Phase 10 — Investigation and cyber intelligence
+
+**Existing coverage:** Defensive investigation scope, case lifecycle, evidence timelines, hypotheses, missing-evidence planning, intelligence adapters and reports are described.
+
+**Remaining work:**
+- Define a complete investigation state machine with legal transitions, terminal states, reopen rules and concurrency behavior.
+- Specify Case, Timeline Event, Hypothesis, Evidence Request, Intelligence Finding and Report schemas.
+- Define source reliability, timestamp normalization, attribution and confidence semantics for external intelligence.
+- Specify bounded collection requests and Phase 5 approval behavior for any operation that changes system state.
+- Define reproducible report generation, versioned rules, source citations and evidence snapshots.
+- Add abuse cases for malicious imported intelligence, prompt injection, stale indicators and conflicting sources.
+- Map the proposed workflow to current investigation/planner foundations and identify migration gaps.
+
+### Phase 11 — Dashboard and interfaces
+
+**Existing coverage:** Desktop-first information architecture, GUI/CLI/voice boundary, authorization, privacy, accessibility and testing categories are described.
+
+**Remaining work:**
+- Define the Core API surface and versioned request/response/event contracts before selecting a GUI framework.
+- Specify authentication/session lifecycle, CSRF/origin protections where relevant, local IPC/API exposure and permission checks.
+- Define dashboard query/read models and refresh/streaming semantics for live telemetry, tasks, model usage and audit.
+- Specify direct Agent chat, CEO delegation, approval inbox and action-result workflows.
+- Define keyboard/accessibility requirements, error states, offline behavior and safe confirmation patterns.
+- Add a platform packaging/update strategy and document why the selected GUI/API stack fits the constrained hardware.
+- Keep voice optional and define explicit confirmation for ambiguous or sensitive commands.
+
+### Phase 12 — Controlled cyber lab
+
+**Existing coverage:** Isolated topology, scenario manifests, deny-egress, resource caps, snapshots/reset, synthetic behavior and evaluation metrics are described.
+
+**Remaining work:**
+- Define the lab threat model, trust boundaries and host compromise assumptions.
+- Specify enforceable isolation controls for each candidate technology; documentation-only network diagrams are not sufficient.
+- Define scenario lifecycle, image provenance, snapshot integrity, emergency stop and cleanup verification contracts.
+- Define allowed simulator behavior and a safe scenario catalogue limited to lab-owned/authorized targets.
+- Specify egress-denial tests, escape tests, resource exhaustion tests and recovery tests for each supported host OS.
+- Define whether local laptop scenarios are reduced profiles and how remote lab execution is authenticated and bounded.
+- Keep the virtualization/sandbox selection open until a comparative ADR is complete.
+
+### Phase 13 — PFE demonstration and hardening
+
+**Existing coverage:** Security, reliability, performance, portability, reproducibility, PFE sequence and evidence provenance are covered.
+
+**Remaining work:**
+- Convert qualitative performance/resource goals into Owner-approved measurable thresholds tied to target hardware and representative workloads.
+- Define a final requirements traceability matrix from PFE claims to implementation commits, tests, benchmarks and artifacts.
+- Specify release build provenance, dependency/license inventory, SBOM/signing/checksum and rollback evidence as applicable.
+- Define severity classification and acceptance/mitigation rules for residual security findings.
+- Define benchmark datasets, repetitions, percentile reporting, variance and raw artifact retention.
+- Ensure demo actions are constrained to safe lab operations and that any modifying action is optional, separately approved and independently verified.
+
+## 4. Required shared artifacts before the blueprint gate closes
+
+1. **Repository-aligned target tree:** existing path → target owner → planned change → phase → migration note.
+2. **Contract register:** every shared schema/API/message with version, producer, consumer, owner, limits, failure semantics and fixtures.
+3. **State-machine register:** Agent, task, assignment, investigation, lab scenario, approval and action lifecycles.
+4. **Security traceability matrix:** threat → boundary/control → owner → test → evidence.
+5. **Data lifecycle matrix:** classification → collection → storage → access → retention → export → deletion.
+6. **Dependency decision register:** candidate/selected status, version, license, OS support, maintenance, resource cost and ADR link.
+7. **Acceptance traceability matrix:** requirement ID → phase → measurable criterion → test/benchmark/review → artifact.
+8. **Phase handoff matrix:** prerequisite artifact, consumer phase, compatibility rule and gate condition.
+
+## 5. Review protocol
+
+For each finding:
+1. Verify the relevant canonical architecture and accepted ADR.
+2. Inspect the actual repository modules and schemas before proposing a target path.
+3. Record conflicts as an Architectural Observation.
+4. Update Markdown specifications only during the current preparation stage.
+5. Keep uncertain technology choices open until supported by evidence and a decision record.
+6. Recheck all links, phase names, ownership, dependencies and acceptance mappings after edits.
+7. Update `PHASE_PLANNING_STATUS.md` only when the relevant coverage is actually complete.
+
+## 6. Current gate decision
+
+**Not ready to close.** The current documents are a useful first-pass blueprint, but the cross-phase contract, repository tree, audit lifecycle, state machines and acceptance traceability still need to be specified and reviewed. This is a documentation readiness judgment only; it does not change the implementation status of any phase.
+
+No Rust, Python, frontend, database, script or integration implementation is included or permitted by this audit.

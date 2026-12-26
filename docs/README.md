@@ -1,0 +1,49 @@
+# DBSARE Documentation Index
+
+This directory contains the canonical architecture, phase plans, engineering specifications and project review records.
+
+## Authority
+
+- [Master Architecture](MASTER_ARCHITECTURE.md) — target system architecture.
+- [Master Plan](../plan.md) — authoritative phase sequence, execution rules and current preparation gate.
+- [Architectural Decision Register](architecture/DECISION_REGISTER.md) — accepted decisions and unresolved observations.
+- [Master Phase Status](roadmap/PHASE_STATUS.md) — implementation status based on repository evidence.
+- [Phase Planning Readiness](roadmap/PHASE_PLANNING_STATUS.md) — blueprint preparation status, separate from implementation.
+
+## Phases 3–13 planning
+
+- [Phase 3 — Multi-platform Telemetry](roadmap/PHASE_3_MULTI_PLATFORM_TELEMETRY.md)
+- [Phase 4 — Evidence and Environment](roadmap/PHASE_4_EVIDENCE_AND_ENVIRONMENT.md)
+- [Phase 5 — Security Authority and Execution](roadmap/PHASE_5_SECURITY_AUTHORITY_AND_EXECUTION.md)
+- [Phase 6 — Universal Model Integration](roadmap/PHASE_6_UNIVERSAL_MODEL_INTEGRATION.md)
+- [Phase 7 — Organization and Agents](roadmap/PHASE_7_ORGANIZATION_AND_AGENTS.md)
+- [Phase 8 — Model Workforce](roadmap/PHASE_8_MODEL_WORKFORCE.md)
+- [Phase 9 — Brain, Memory and Reasoning](roadmap/PHASE_9_BRAIN_MEMORY_AND_REASONING.md)
+- [Phase 10 — Investigation and Cyber Intelligence](roadmap/PHASE_10_INVESTIGATION_AND_CYBER_INTELLIGENCE.md)
+- [Phase 11 — Dashboard and Interfaces](roadmap/PHASE_11_DASHBOARD_AND_INTERFACES.md)
+- [Phase 12 — Controlled Cyber Lab](roadmap/PHASE_12_CONTROLLED_CYBER_LAB.md)
+- [Phase 13 — PFE Demonstration and Hardening](roadmap/PHASE_13_PFE_DEMONSTRATION_AND_HARDENING.md)
+
+## Shared engineering plans
+
+- [Cross-phase Contracts](roadmap/PHASES_3_13_CROSS_PHASE_CONTRACTS.md)
+- [Technology and Dependency Plan](roadmap/PHASES_3_13_TECHNOLOGY_AND_DEPENDENCY_PLAN.md)
+- [Master Implementation Roadmap](roadmap/MASTER_IMPLEMENTATION_ROADMAP.md)
+- [Phase Execution Companion](roadmap/PHASE_EXECUTION.md)
+- [Blueprint Gap Audit](roadmap/PHASES_3_13_BLUEPRINT_GAP_AUDIT.md)
+
+## Architecture domains
+
+- [Platform architecture](architecture/MULTI_PLATFORM_ARCHITECTURE.md)
+- [Rust/Python boundaries](architecture/RUST_PYTHON_BOUNDARIES.md)
+- [Cross-language contracts](architecture/CROSS_LANGUAGE_CONTRACTS.md)
+- [Contract register](architecture/CONTRACT_REGISTER.md) — existing schema inventory and planned cross-phase contracts.
+- [Repository target tree](architecture/REPOSITORY_TARGET_TREE.md) — verified current paths mapped to proposed phase boundaries.
+- [Organization architecture](organization/ORGANIZATION_ARCHITECTURE.md)
+- [Universal model architecture](models/UNIVERSAL_MODEL_ARCHITECTURE.md)
+- [Model groups and assignments](models/MODEL_GROUPS_AND_ASSIGNMENTS.md)
+- [Security architecture](security/SECURITY_ARCHITECTURE.md)
+- [Dashboard architecture](dashboard/WORKFORCE_DASHBOARD.md)
+- [Testing strategy](testing/CROSS_LANGUAGE_TESTING.md)
+
+Planning documents describe intended work; they do not establish implementation or validation. Only repository code and reproducible evidence can change implementation status.

@@ -1,0 +1,24 @@
+{
+  "schema": "dbsare.telemetry-event",
+  "schema_version": 1,
+  "event_id": "123e4567-e89b-42d3-a456-426614174001",
+  "correlation_id": "123e4567-e89b-42d3-a456-426614174000",
+  "observed_at_unix_ms": 1798228800000,
+  "platform": "windows",
+  "event_type": "process.snapshot",
+  "collector": {
+    "name": "dbsare.telemetry",
+    "version": "0.1.0",
+    "method": "windows.toolhelp32"
+  },
+  "sensitivity": "internal",
+  "payload": {
+    "pid": 4242,
+    "parent_pid": 1000,
+    "name": "sample.exe",
+    "status": "running",
+    "cpu_usage_percent": null,
+    "memory_bytes": null,
+    "start_time_unix_seconds": null
+  }
+}
