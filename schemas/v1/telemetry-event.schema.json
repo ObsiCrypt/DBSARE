@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dbsare.local/schemas/v1/telemetry-event.schema.json",
+  "title": "DBSARE Telemetry Event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "event_id",
+    "correlation_id",
+    "observed_at_unix_ms",
+    "platform",
+    "event_type",
+    "collector",
+    "sensitivity",
+    "payload"
+  ],
+  "properties": {
+    "schema": { "const": "dbsare.telemetry-event" },
+    "schema_version": { "const": 1 },
+    "event_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "correlation_id": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        }
+      ]
+    },
+    "observed_at_unix_ms": { "type": "integer", "minimum": 0 },
+    "platform": { "enum": ["windows", "linux"] },
+    "event_type": {
+      "enum": [
+        "host.snapshot",
+        "process.snapshot",
+        "network_interface.snapshot",
+        "service.snapshot"
+      ]
+    },
+    "collector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "method"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "method": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    },
+    "sensitivity": { "enum": ["internal", "restricted"] },
+    "payload": { "type": "object" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "event_type": { "const": "host.snapshot" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "os_name",
+              "os_version",
+              "kernel_version",
+              "architecture",
+              "cpu_count",
+              "memory_total_bytes",
+              "memory_used_bytes",
+              "uptime_seconds"
+            ],
+            "properties": {
+              "os_name": { "type": ["string", "null"], "maxLength": 128 },
+              "os_version": { "type": ["string", "null"], "maxLength": 128 },
+              "kernel_version": { "type": ["string", "null"], "maxLength": 128 },
+              "architecture": { "type": "string", "minLength": 1, "maxLength": 32 },
+              "cpu_count": { "type": "integer", "minimum": 0 },
+              "memory_total_bytes": { "type": "integer", "minimum": 0 },
+              "memory_used_bytes": { "type": "integer", "minimum": 0 },
+              "uptime_seconds": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "event_type": { "const": "process.snapshot" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pid",
+              "parent_pid",
+              "name",
+              "status",
+              "cpu_usage_percent",
+              "memory_bytes",
+              "start_time_unix_seconds"
+            ],
+            "properties": {
+              "pid": { "type": "integer", "minimum": 0 },
+              "parent_pid": { "type": ["integer", "null"], "minimum": 0 },
+              "name": { "type": "string", "maxLength": 128 },
+              "status": { "type": "string", "maxLength": 64 },
+              "cpu_usage_percent": { "type": ["number", "null"], "minimum": 0, "maximum": 100000 },
+              "memory_bytes": { "type": ["integer", "null"], "minimum": 0 },
+              "start_time_unix_seconds": { "type": ["integer", "null"], "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "event_type": { "const": "network_interface.snapshot" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "interface_name",
+              "bytes_received_total",
+              "bytes_transmitted_total",
+              "bytes_received_delta",
+              "bytes_transmitted_delta"
+            ],
+            "properties": {
+              "interface_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "bytes_received_total": { "type": "integer", "minimum": 0 },
+              "bytes_transmitted_total": { "type": "integer", "minimum": 0 },
+              "bytes_received_delta": { "type": "integer", "minimum": 0 },
+              "bytes_transmitted_delta": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "event_type": { "const": "service.snapshot" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["manager", "name", "state"],
+            "properties": {
+              "manager": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "name": { "type": "string", "minLength": 1, "maxLength": 256 },
+              "state": { "type": "string", "minLength": 1, "maxLength": 64 }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

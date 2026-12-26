@@ -38,6 +38,10 @@ The Rust `interprocess` crate currently provides cross-platform local sockets: U
 - JSON Schema and the existing Error/Audit contracts preserve a readable, versioned boundary.
 - A custom byte protocol avoids coupling the Rust runtime to Python object serialization.
 
+## Response drain acknowledgement
+
+Phase 3 adds a `response_ack` control envelope for telemetry snapshot responses only. The Python client sends it after reading and validating the complete frame, reusing the response `message_id` and `correlation_id`. The Rust server holds that one-shot connection open until acknowledgement or a bounded timeout. Health and shutdown responses retain the Phase 2 flow. The Rust writer treats zero-byte writes as transient backpressure and retries until the bounded write deadline. The Windows named-pipe request and response readers, and the telemetry acknowledgement reader, tolerate transient empty reads and stop at their bounded deadlines. Unix stream EOF retains normal disconnect semantics. This is required for reliable larger responses over Windows named pipes; it does not grant authority or trigger a second application operation.
+
 ## Consequences
 
 - Phase 2 introduces a small Rust transport dependency and a Windows-only Python adapter dependency.

@@ -5,7 +5,14 @@
 **Owner approval:** Master target architecture approved on 2026-12-25.
 
 ## ADR-014 — Local IPC Transport
-**Status:** Accepted for Phase 2 implementation. Linux Unix domain sockets; Windows named pipes; Rust `interprocess` listener; Python native client adapters; 4-byte big-endian JSON framing; OS-level peer access controls. See [ADR-014](ADR-014-LOCAL-IPC-TRANSPORT.md).
+**Status:** Accepted and implemented for the Phase 2 observe-only boundary. Linux Unix domain sockets; Windows named pipes; Rust `interprocess` listener; Python native client adapters; 4-byte big-endian JSON framing; OS-level peer access controls. See [ADR-014](ADR-014-LOCAL-IPC-TRANSPORT.md).
+
+## ADR-015 — Multi-Platform Telemetry Event Contract
+**Status:** Accepted for Phase 3 implementation. Rust owns read-only Windows/Linux collection and emits a shared, provenance-bearing Telemetry Event v1 contract. Initial scope: host, process, and network-interface snapshots; service enumeration remains a platform-specific Phase 3 work package. See [ADR-015](ADR-015-TELEMETRY-EVENT-CONTRACT.md).
+
+### ADR-016 — Rust Toolchain and MSRV Baseline
+
+**Status:** Accepted. The Rust workspace and Windows/Linux CI pin Rust 1.89.0 to support bounded systemd D-Bus calls through zbus 5.12.0. See [ADR-016](ADR-016-RUST-TOOLCHAIN-BASELINE.md).
 
 ## Accepted decisions
 
@@ -54,7 +61,6 @@ The following target decisions were explicitly approved by the Owner on 2026-12-
 
 ## Open decisions
 
-- IPC transport and service topology.
 - Compatibility tooling and migration policy for future contract families beyond Error/Audit Event v1.
 - Graph and long-term memory storage.
 - Dashboard frontend framework.
@@ -64,6 +70,8 @@ The following target decisions were explicitly approved by the Owner on 2026-12-
 - Model quality evaluation and routing policy.
 - Windows privilege strategy and Linux service packaging.
 - Rust/Python process boundaries per subsystem.
-- Phase 2 protocol details: authentication challenge policy beyond OS peer identity, connection concurrency limits, and timeout values.
+- Future multi-version IPC negotiation and process-instance authentication beyond the OS-user trust principal.
+- Service discovery is implemented for Windows SCM and Linux systemd D-Bus with explicit capability events; deterministic timeout/truncation/permission-denial coverage remains open.
+- Telemetry retention, scheduling cadence, and stable host identity policy.
 
 Each open item requires options, constraints, evidence, decision, consequences, and migration notes before acceptance.

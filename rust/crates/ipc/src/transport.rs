@@ -244,7 +244,8 @@ mod tests {
         let worker = std::thread::spawn(move || {
             let mut stream = server.accept_authenticated().unwrap();
             let request =
-                crate::read_envelope_timeout(&mut stream, Duration::from_secs(1)).unwrap();
+                crate::read_envelope_retry_empty_timeout(&mut stream, Duration::from_secs(1))
+                    .unwrap();
             crate::write_envelope_timeout(&mut stream, &request, Duration::from_secs(1)).unwrap();
         });
 
@@ -252,7 +253,10 @@ mod tests {
         let mut client = LocalSocketStream::connect(name).unwrap();
         let request = shared_fixture();
         crate::write_envelope(&mut client, &request).unwrap();
-        assert_eq!(crate::read_envelope(&mut client).unwrap(), request);
+        assert_eq!(
+            crate::read_envelope_retry_empty_timeout(&mut client, Duration::from_secs(1)).unwrap(),
+            request
+        );
         worker.join().unwrap();
     }
 

@@ -1,6 +1,6 @@
 # Cross-Language Contracts
 
-**Status:** Initial Error and Audit Event v1 contracts implemented; full contract families remain planned.  
+**Status:** Error, Audit Event, and local IPC envelope v1 implemented; Telemetry Event v1 schema accepted for Phase 3 implementation.  
 **Parent:** ../MASTER_ARCHITECTURE.md
 
 ## 1. Purpose
@@ -14,7 +14,8 @@ Define stable, versioned interfaces between Rust infrastructure and Python intel
 | Error Envelope v1 | Implemented in Python and Rust; shared fixture and schema validation |
 | Audit Event v1 | Implemented in Python and Rust; shared fixture and schema validation |
 | Health Report v1 | Python process-health producer and JSON Schema validation; Rust producer deferred |
-| Telemetry event / evidence reference | Planned for telemetry phases |
+| Telemetry Event v1 | Schema and shared host fixture added; Rust collector implementation in Phase 3 |
+| Evidence reference | Planned for Phase 4 |
 | Action proposal / execution request | Planned for security authority phase |
 | Permission grant / approval receipt | Planned for security authority phase |
 | Task envelope / task result | Planned for IPC and organization phases |
@@ -25,7 +26,7 @@ The selected Rust/Python fixtures live under `tests/fixtures/contracts/`. Rust t
 
 ## 3. Transport selection
 
-Keep transport replaceable. Evaluate gRPC/Protocol Buffers, JSON over authenticated local IPC, and other bounded transports against deployment topology, streaming needs, trust boundaries, versioning, observability, and operational complexity. Do not select IPC solely by familiarity.
+ADR-014 selects authenticated local JSON IPC: Linux UDS and Windows named pipes. The transport remains replaceable behind the DBSARE adapter; do not expose crate-specific transport types in Core contracts.
 
 ## 4. Contract requirements
 

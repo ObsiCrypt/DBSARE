@@ -7,12 +7,14 @@ on:
       - architecture/master-plan-2026-12
       - phase-1/shared-foundation
       - phase-2/rust-python-boundary
+      - phase-3/multi-platform-telemetry
   pull_request:
     branches:
       - main
       - architecture/master-plan-2026-12
       - phase-1/shared-foundation
       - phase-2/rust-python-boundary
+      - phase-3/multi-platform-telemetry
   workflow_dispatch:
 
 concurrency:
