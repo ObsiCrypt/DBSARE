@@ -175,10 +175,9 @@ No source-code implementation is authorized or performed as part of this audit.
 2. **Contract register:** every shared schema/API/message with version, producer, consumer, owner, limits, failure semantics and fixtures.
 3. **State-machine register:** [Cross-Phase State-Machine Register](../architecture/STATE_MACHINE_REGISTER.md) now provides the initial lifecycle inventory and transition constraints; each owning phase still needs detailed transition tables and test IDs.
 4. **Data lifecycle matrix:** [Data Lifecycle and Classification](../architecture/DATA_LIFECYCLE_AND_CLASSIFICATION.md) now establishes classifications and handling rules; retention periods, secret-store design, backup objectives and cloud-transfer policy remain Owner decisions.
-5. **Security traceability matrix:** threat → boundary/control → owner → test → evidence.
-6. **Acceptance traceability matrix:** requirement ID → phase → measurable criterion → test/benchmark/review → artifact.
+5. **Security traceability matrix:** [Security Traceability Matrix](../security/SECURITY_TRACEABILITY_MATRIX.md) now maps the initial threat set to controls and planned verification; detailed threat models and executed test evidence remain open.
+6. **Acceptance traceability matrix:** [Acceptance Traceability Matrix](../testing/ACCEPTANCE_TRACEABILITY_MATRIX.md) now defines phase-level requirements and expected artifacts; exact test IDs, approved numeric thresholds and artifact locations remain open.
 7. **Dependency decision register:** candidate/selected status, version, license, OS support, maintenance, resource cost and ADR link.
-
 8. **Phase handoff matrix:** prerequisite artifact, consumer phase, compatibility rule and gate condition.
 
 ## 5. Review protocol
@@ -194,6 +193,6 @@ For each finding:
 
 ## 6. Current gate decision
 
-**Not ready to close.** The current documents are a useful first-pass blueprint, but the cross-phase contract, repository tree, audit lifecycle, state machines and acceptance traceability still need to be specified and reviewed. This is a documentation readiness judgment only; it does not change the implementation status of any phase.
+**Not ready to close.** Initial contract inventory, repository mapping, state-machine, data lifecycle, security traceability and acceptance traceability artifacts now exist. They still require detailed phase-level refinement, Owner decisions, exact test IDs/thresholds and repository-wide consistency review. This is a documentation readiness judgment only; it does not change the implementation status of any phase.
 
 No Rust, Python, frontend, database, script or integration implementation is included or permitted by this audit.
