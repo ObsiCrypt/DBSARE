@@ -209,14 +209,14 @@ DBSARE is evaluated in an isolated, authorized environment containing attacker s
 
 ## Implementation status
 
-**Phases 0–2 are complete and CI-validated for their documented scopes. The initial Phase 3 host/process/network telemetry slice and Python Evidence ingestion are also Windows/Linux CI-validated. Service discovery, capability reporting, scheduling, and full Phase 3 acceptance remain open.** Approval of a design does not mean later components are implemented or validated.
+**Phases 0–2 are complete and CI-validated for their documented scopes. Phase 3 now includes Windows SCM and Linux systemd read-only service discovery, in addition to host/process/network telemetry and Python Evidence ingestion. The implemented slice passes Windows/Linux CI; scheduling, lifecycle hardening, and full Phase 3 acceptance remain open.** Approval of a design does not mean later components are implemented or validated.
 
 | Area | Current repository status |
 |---|---|
 | Python foundation | Phase 1 complete and CI-validated; Core now supervises the Rust runtime through the Phase 2 client adapter |
-| Rust runtime / Cargo workspace | Pinned Rust 1.85.0 workspace with shared contracts, local IPC, and initial host/process/network telemetry collector; Windows/Linux CI passed for this slice; no enforcement broker |
-| Windows native telemetry | Initial host/process/network snapshot collector implemented and CI-validated; service discovery remains open |
-| Linux telemetry | Initial host/process/network snapshot collector implemented and CI-validated; service discovery remains open |
+| Rust runtime / Cargo workspace | Pinned Rust 1.89.0 workspace with shared contracts, local IPC, host/process/network telemetry, Windows SCM and Linux systemd service discovery; Windows/Linux CI passed; no enforcement broker |
+| Windows native telemetry | Host/process/network snapshots plus bounded read-only SCM service enumeration and capability reporting implemented; Windows CI passed |
+| Linux telemetry | Host/process/network snapshots plus bounded systemd D-Bus service enumeration and unsupported/unavailable capability reporting implemented; Linux CI passed |
 | Evidence, Brain, Memory, Reasoning, Investigation | Python foundations present; require further validation and development |
 | Policy / Audit | Foundation present; final enforcement architecture remains planned |
 | Model adapters | Limited existing adapter foundation; not a universal registry |
@@ -226,7 +226,7 @@ DBSARE is evaluated in an isolated, authorized environment containing attacker s
 | Voice | Contract/foundation only; adapters incomplete |
 | Controlled lab | Synthetic scenario foundation; full isolated deployment incomplete |
 
-Phase 2 adds Linux Unix-domain sockets and Windows named pipes, a Rust-owned listener, Python client adapters, OS-level peer controls, v1 JSON envelopes, bounded framing/timeouts, one-in-flight backpressure, idempotency, and Core-managed startup/health/shutdown. Phase 3 adds bounded read-only host/process/network snapshots, strict Telemetry Event v1 validation, and Python Evidence ingestion. Service discovery and Phase 3 cross-platform acceptance remain open. See [Phase 2](docs/roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md) and [Phase 3](docs/roadmap/PHASE_3_MULTI_PLATFORM_TELEMETRY.md).
+Phase 2 adds Linux Unix-domain sockets and Windows named pipes, a Rust-owned listener, Python client adapters, OS-level peer controls, v1 JSON envelopes, bounded framing/timeouts, one-in-flight backpressure, idempotency, and Core-managed startup/health/shutdown. Phase 3 adds bounded read-only host/process/network snapshots, Windows SCM and Linux systemd D-Bus service discovery, strict Telemetry Event v1 validation, capability reporting, and Python Evidence ingestion. Scheduling/lifecycle hardening and the remaining exit criteria remain open. See [Phase 2](docs/roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md) and [Phase 3](docs/roadmap/PHASE_3_MULTI_PLATFORM_TELEMETRY.md).
 
 A component is **Implemented** only when its implementation exists in this repository. It is **Validated** only when reproducible checks pass and evidence is recorded. Diagrams and roadmap entries do not prove implementation.
 
@@ -384,7 +384,7 @@ Verification والتحقق
 - لا يمكن لـPython أو لأي Model تجاوز Rust Enforcement Broker عند تنفيذ العمليات ذات الصلاحيات المرتفعة.
 - لا يتم نقل أي مكوّن مستقر إلى Rust لمجرد تغيير اللغة؛ يجب إثبات التكافؤ والأمان والأداء بالاختبارات.
 
-تم تنفيذ Rust Runtime وLocal IPC وأول Host/Process/Network Telemetry slice على Windows وLinux والتحقق منها عبر CI. لا يعني ذلك اكتمال Service Discovery أو Enforcement Broker أو بقية مراحل المشروع.
+تم تنفيذ Rust Runtime وLocal IPC وHost/Process/Network Telemetry، إضافة إلى Windows SCM وLinux systemd D-Bus read-only service discovery. نجحت اختبارات Windows/Linux عبر CI. ما زالت Scheduling وLifecycle hardening وEnforcement Broker وبقية مراحل المشروع مفتوحة.
 
 ## Organization Engine والـAgents
 
@@ -437,12 +437,12 @@ Verification والتحقق
 
 ## حالة التنفيذ الحالية
 
-**Phases 0–2 مكتملة ضمن نطاقها، والـInitial Telemetry slice من Phase 3 منفذ ومتحقق منه عبر CI على Windows وLinux. Phase 3 ما زالت قيد التنفيذ على `phase-3/multi-platform-telemetry`.**
+**Phases 0–2 مكتملة ضمن نطاقها. Phase 3 تتضمن الآن Host/Process/Network Telemetry وWindows SCM وLinux systemd service discovery، وقد نجحت اختبارات Rust وPython وIPC على Windows وLinux. Phase 3 ما زالت قيد التنفيذ على `phase-3/multi-platform-telemetry`.**
 
 - توجد Python Foundation داخل المستودع.
-- Rust Workspace داخل `rust/` يحتوي على Foundation وLocal IPC وأول Host/Process/Network Telemetry Collector. تم التحقق من هذه الشريحة عبر CI على Windows وLinux؛ Service Discovery وEnforcement Broker ما زالا غير مكتملين.
-- تم تنفيذ أول Windows Host/Process/Network Telemetry Collector والتحقق منه عبر CI؛ Windows SCM service discovery ما زال مفتوحًا.
-- تم تنفيذ أول Linux Host/Process/Network Telemetry Collector والتحقق منه عبر CI؛ systemd D-Bus service discovery ما زال مفتوحًا.
+- Rust Workspace داخل `rust/` يحتوي على Foundation وLocal IPC وHost/Process/Network Telemetry، مع Windows SCM وLinux systemd D-Bus service discovery. تم التحقق من الشريحة الحالية عبر CI على Windows وLinux؛ Enforcement Broker ما زال غير مكتمل.
+- تم تنفيذ Windows Host/Process/Network Telemetry وread-only SCM service enumeration مع capability reporting؛ اختبارات Windows CI ناجحة.
+- تم تنفيذ Linux Host/Process/Network Telemetry وread-only systemd D-Bus service enumeration، مع حالات unsupported/unavailable؛ اختبارات Linux CI ناجحة.
 - Brain وMemory وEvidence وReasoning وInvestigation لها أساسات Python تحتاج إلى تطوير واختبارات.
 - Universal Model Registry وModel Groups وOrganization Engine والـCEO والـEmployee Agents والـWorkforce Dashboard ما زالت ضمن العمل المخطط.
 - Voice وControlled Lab غير مكتملين.
