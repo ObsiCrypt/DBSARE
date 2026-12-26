@@ -3,16 +3,13 @@ use std::error::Error;
 use std::io::{self, Write};
 use std::time::Duration;
 
+#[cfg(windows)]
+use dbsare_ipc::read_envelope_retry_empty_timeout;
 use dbsare_ipc::transport::LocalIpcServer;
 use dbsare_ipc::{
-    read_envelope_ack_timeout, read_envelope_timeout,
-    write_envelope_timeout, IdempotencyCache,
+    read_envelope_ack_timeout, read_envelope_timeout, write_envelope_timeout, IdempotencyCache,
     IpcEnvelope, IpcError, MessageType, ENVELOPE_SCHEMA, SCHEMA_VERSION,
 };
-#[cfg(windows)]
-use dbsare_ipc::read_envelope_retry_empty_timeout;
-#[cfg(windows)]
-use dbsare_ipc::read_envelope_retry_empty_timeout;
 use dbsare_telemetry::TelemetryCollector;
 
 fn response_for(request: &IpcEnvelope, telemetry: &mut TelemetryCollector) -> IpcEnvelope {
