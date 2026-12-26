@@ -292,7 +292,6 @@ impl TelemetryCollector {
     }
 }
 
-
 #[derive(Debug, Clone)]
 struct ServiceSnapshot {
     manager: String,
@@ -382,7 +381,18 @@ fn collect_systemd_services() -> Result<Vec<ServiceSnapshot>, TelemetryError> {
 
     let mut services = Vec::with_capacity(MAX_SERVICE_EVENTS);
     for unit in units {
-        let (name, _description, load_state, active_state, sub_state, _following, _path, _job_id, _job_type, _job_path) = unit;
+        let (
+            name,
+            _description,
+            load_state,
+            active_state,
+            sub_state,
+            _following,
+            _path,
+            _job_id,
+            _job_type,
+            _job_path,
+        ) = unit;
         if !name.ends_with(".service") || load_state == "not-found" {
             continue;
         }
