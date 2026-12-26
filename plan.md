@@ -1,6 +1,7 @@
 # DBSARE Master Plan
 
-**Status:** Approved execution baseline — Owner approval recorded 2026-12-25  
+**Status:** Approved architecture and phase sequence — Owner approval recorded 2026-12-25  
+**Current repository activity:** Phase 3–13 engineering blueprint preparation — Markdown documentation only  
 **Authority:** Single execution plan for this repository  
 **Target platforms:** Windows and Linux  
 **Languages:** Rust and Python
@@ -95,31 +96,42 @@ A model can serve multiple agents. Agent identity, job, permissions, memory scop
 | 12 | Controlled cyber lab | Isolated reproducible scenarios and end-to-end validation |
 | 13 | PFE demonstration and hardening | Measured performance, security evaluation, documentation and reproducible demo |
 
-## 8. Execution rules
+## 8. Execution and preparation rules
 
-1. Inspect current GitHub state before each implementation phase.
-2. Update architecture/contracts before implementation.
-3. Implement one vertical slice at a time.
+1. Inspect current GitHub state before each phase of work.
+2. Reconcile architecture and contracts before implementation.
+3. Implement one vertical slice at a time, only after the preparation gate is closed.
 4. Keep changes small, reviewable, and testable.
 5. Do not delete or replace existing foundations until parity tests prove the replacement.
-6. Add unit, contract, integration, security, and end-to-end tests as appropriate.
+6. Add unit, contract, integration, security, platform, and end-to-end tests as appropriate.
 7. Record benchmarks before moving performance-sensitive code from Python to Rust.
 8. Update this plan and phase status only with repository evidence.
 9. No production action or destructive operation without required approval.
 10. Do not mark a phase complete based only on documentation or placeholder interfaces.
 
-## 9. Immediate next actions
+### Current preparation gate — documentation only
 
-1. Phase 0 — Architecture consolidation is complete and remains the approved architecture baseline.
-2. Phase 1 — Shared foundation is complete on `phase-1/shared-foundation`. It includes Python/Rust UUIDv4 validation, correlation context, observe-only configuration, structured diagnostics with field/message redaction, Error/Audit contracts, Health schema validation, Core lifecycle integration, and cross-language fixtures.
-3. Phase 1 validation passed on code commit `d031385b0cffa23cc0683a02f08c450e21274eaa`:
+The active task is to complete and cross-review the engineering blueprints for Phases 3–13. Until that gate is explicitly closed:
+
+- Permitted changes are Markdown documentation: architecture, phase plans, project trees, contract specifications, dependency research, security/privacy design, data lifecycle, test specifications, acceptance criteria, traceability and planning registers.
+- Do not write, modify, generate or commit application implementation code in Rust, Python, frontend, scripts, database migrations, or tool integrations.
+- Do not install dependencies or tools, create runtime features, or claim implementation progress from documentation.
+- Existing source code and current implementation status remain untouched by this preparation work.
+- Record unresolved technical choices as open decisions with options and decision criteria; do not silently promote candidates to approved dependencies.
+- Once every Phase 3–13 blueprint passes the documented completeness and consistency review, the repository can move to implementation planning/execution from the beginning of the approved phase sequence. The implementation stage must use the completed blueprints and preserve phase exit gates.
+
+## 9. Current repository evidence and next actions
+
+1. Phase 0 — Architecture consolidation is recorded complete in the repository status.
+2. Phase 1 — Shared foundation is recorded complete on `phase-1/shared-foundation`. The repository records Python/Rust UUIDv4 validation, correlation context, observe-only configuration, structured diagnostics with field/message redaction, Error/Audit contracts, Health schema validation, Core lifecycle integration, and cross-language fixtures.
+3. Phase 1 validation is recorded against code commit `d031385b0cffa23cc0683a02f08c450e21274eaa`:
    - Python Push [51832593817](https://github.com/ObsiCrypt/DBSARE/actions/runs/51832593817) and Pull Request [51832601334](https://github.com/ObsiCrypt/DBSARE/actions/runs/51832601334): all six Ubuntu/Windows × Python 3.10/3.11/3.12 jobs passed.
    - Rust Push [51832593839](https://github.com/ObsiCrypt/DBSARE/actions/runs/51832593839) and Pull Request [51832601389](https://github.com/ObsiCrypt/DBSARE/actions/runs/51832601389): both operating-system jobs passed on pinned Rust 1.85.0, including formatting, Clippy, and tests.
-4. Phase 2 — Rust/Python boundary is complete on `phase-2/rust-python-boundary`. ADR-014 selects Linux UDS + Windows named pipes, Rust `interprocess` 2.4.11, a Python standard-library/ctypes client, OS-level peer controls, versioned JSON framing, bounded I/O and in-flight requests, idempotency, and Core-managed Rust runtime lifecycle. Latest validated code commit: `db901227a9ea7ad8cd5e1eb34dc5d7b6545e71a9`; Python, Rust, and IPC Push/Pull Request CI passed on Windows/Linux. See `docs/roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md`.
-5. Phase 3 — Multi-Platform Telemetry is active on `phase-3/multi-platform-telemetry`. ADR-015, ADR-016, Telemetry Event v1 schema/fixtures, bounded Rust host/process/network collectors, Windows SCM and Linux systemd D-Bus read-only service discovery, explicit capability events, IPC response acknowledgement/backpressure handling, and Python Evidence ingestion are implemented. Windows/Linux CI passes at `eefed3c00f36cc0a6cc6edc81a3d2903eb436791` (Rust [51953739471](https://github.com/ObsiCrypt/DBSARE/actions/runs/51953739471), Python [51953739464](https://github.com/ObsiCrypt/DBSARE/actions/runs/51953739464), IPC [51953739467](https://github.com/ObsiCrypt/DBSARE/actions/runs/51953739467)). Deterministic service-count/truncation, capability-state, configured D-Bus timeout, and Windows state-mapping tests are included. Next: live timeout/permission-denial tests, resource-load and collector scheduling/lifecycle, and full Phase 3 acceptance. See `docs/roadmap/PHASE_3_MULTI_PLATFORM_TELEMETRY.md`.
-6. Continue through the approved master phases; update plan and phase status only when implementation and reproducible validation evidence exist.
-
-**Approval boundary:** The Owner authorizes continued implementation and ordinary technical decisions across the approved plan without repeated per-step confirmation. Destructive operations, production deployment, privileged OS modifications, and external account changes remain separately gated by their security requirements.
+4. Phase 2 — Rust/Python boundary is recorded complete on `phase-2/rust-python-boundary`. ADR-014 selects Linux UDS + Windows named pipes, Rust `interprocess` 2.4.11, a Python standard-library/ctypes client, OS-level peer controls, versioned JSON framing, bounded I/O and in-flight requests, idempotency, and Core-managed Rust runtime lifecycle. Latest validated code commit recorded by the repository: `db901227a9ea7ad8cd5e1eb34dc5d7b6545e71a9`.
+5. Phase 3 — Multi-platform Telemetry remains in progress. The current phase plan records bounded Rust host/process/network collectors, Windows SCM and Linux systemd D-Bus read-only service discovery, Telemetry Event v1, Python validation and Evidence ingestion, and Windows/Linux CI evidence. Live timeout/permission-denial, resource-load and collector lifecycle/restart acceptance items remain open. The phase plan's historical branch reference must be reconciled with the current working branch during the blueprint audit.
+6. Phases 4–13 have individual planning documents, but their blueprints remain subject to the cross-document completeness and consistency review tracked in `docs/roadmap/PHASE_PLANNING_STATUS.md`.
+7. Continue the documentation-only review using `docs/roadmap/PHASES_3_13_BLUEPRINT_GAP_AUDIT.md`, then reconcile the audit findings and update planning status based on evidence.
+8. Do not infer implementation completion from a plan, directory proposal, schema draft, or architecture diagram.
 
 ## 10. Open Architectural Observations
 
@@ -131,3 +143,5 @@ A model can serve multiple agents. Agent identity, job, permissions, memory scop
 - Define provider priority and routing policy after real capability/price/latency data is available.
 - Define the telemetry event schema and platform capability contract before Phase 3 collector implementation.
 - Decide whether Rust components run in-process or as isolated services per subsystem.
+- Define durable audit ownership, retention, integrity and recovery semantics across Phases 1, 4 and 5.
+- Define versioned Agent configuration schemas, model-routing/assignment contracts and lifecycle compatibility before their implementation phases.
