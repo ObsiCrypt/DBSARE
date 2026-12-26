@@ -1248,6 +1248,39 @@ mod tests {
             .all(|service| service.name.ends_with(".service")));
     }
 
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn windows_scm_capability_is_reported_without_fabricating_service_state() {
+        let (services, truncated) = platform_service_snapshots().unwrap();
+        assert!(!services.is_empty());
+        let capability = services
+            .iter()
+            .find(|service| service.name == "__capability__")
+            .unwrap();
+        assert_eq!(capability.manager, "windows-scm");
+        assert!(matches!(
+            capability.state.as_str(),
+            "available" | "available-truncated" | "permission-denied" | "unavailable"
+        ));
+        assert_eq!(
+            capability.state == "available-truncated",
+            truncated
+        );
+        assert!(services
+            .iter()
+            .filter(|service| service.name != "__capability__")
+            .all(|service| !service.name.is_empty()));
+    }
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn windows_service_states_are_normalized() {
+        assert_eq!(windows_service_state(1), "stopped");
+        assert_eq!(windows_service_state(4), "running");
+        assert_eq!(windows_service_state(7), "paused");
+        assert_eq!(windows_service_state(99), "unknown");
+    }
+
     #[test]
     fn collector_propagates_correlation_id() {
         let mut collector = TelemetryCollector::new();
