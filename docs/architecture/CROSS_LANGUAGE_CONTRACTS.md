@@ -1,6 +1,6 @@
 # Cross-Language Contracts
 
-**Status:** Error, Audit Event, and local IPC envelope v1 implemented; Telemetry Event v1 schema accepted for Phase 3 implementation.  
+**Status:** Error and Audit Event v1 are implemented in Python/Rust; local IPC envelope v1 is implemented; Telemetry Event v1 schema, Rust collectors and Python ingestion are implemented for the initial Phase 3 scope. Remaining Phase 3 lifecycle and hardening tests are tracked separately.  
 **Parent:** ../MASTER_ARCHITECTURE.md
 
 ## 1. Purpose
@@ -14,7 +14,7 @@ Define stable, versioned interfaces between Rust infrastructure and Python intel
 | Error Envelope v1 | Implemented in Python and Rust; shared fixture and schema validation |
 | Audit Event v1 | Implemented in Python and Rust; shared fixture and schema validation |
 | Health Report v1 | Python process-health producer and JSON Schema validation; Rust producer deferred |
-| Telemetry Event v1 | Schema and shared host fixture added; Rust collector implementation in Phase 3 |
+| Telemetry Event v1 | Versioned schema and shared host/process/network fixtures; bounded Rust host/process/network and Windows SCM/Linux systemd collectors; Python ingestion; initial Windows/Linux CI validated. Remaining Phase 3 hardening is open |
 | Evidence reference | Planned for Phase 4 |
 | Action proposal / execution request | Planned for security authority phase |
 | Permission grant / approval receipt | Planned for security authority phase |
@@ -49,4 +49,4 @@ Use explicit additive evolution where possible. Breaking changes require a new m
 
 ## 7. Validation
 
-The initial Error and Audit Event v1 fixtures are checked by both language implementations. Broader contract families require matching producer/consumer fixtures and negative tests before being considered implemented.
+Error and Audit Event v1 fixtures are checked by both language implementations. Telemetry Event v1 has shared fixtures and Windows/Linux collector/ingestion coverage for its implemented scope. Broader contract families require matching producer/consumer fixtures and negative tests before being considered implemented.
