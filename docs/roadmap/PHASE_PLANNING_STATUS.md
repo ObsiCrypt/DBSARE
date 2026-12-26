@@ -56,6 +56,8 @@ A phase blueprint is considered prepared only when it defines:
 - [Repository target tree](../architecture/REPOSITORY_TARGET_TREE.md) — verified current modules and proposed target boundaries.
 - [State-machine register](../architecture/STATE_MACHINE_REGISTER.md) — cross-phase lifecycle design baseline.
 - [Data lifecycle and classification](../architecture/DATA_LIFECYCLE_AND_CLASSIFICATION.md) — cross-phase data handling baseline.
+- [Security traceability matrix](../security/SECURITY_TRACEABILITY_MATRIX.md) — threat/control/verification mapping.
+- [Acceptance traceability matrix](../testing/ACCEPTANCE_TRACEABILITY_MATRIX.md) — phase exit requirements and expected evidence.
 - [Cross-phase contracts](PHASES_3_13_CROSS_PHASE_CONTRACTS.md) — contract producers/consumers, Rust/Python ownership, trust boundaries, integration order and compatibility.
 - [Technology and dependency plan](PHASES_3_13_TECHNOLOGY_AND_DEPENDENCY_PLAN.md) — approved language allocation, candidate technology matrix, dependency selection gates, hardware constraints and open ADRs.
 - [Master implementation roadmap](MASTER_IMPLEMENTATION_ROADMAP.md) — approved phase delivery sequence.
@@ -67,9 +69,10 @@ A phase blueprint is considered prepared only when it defines:
 1. Reconcile the actual repository tree with every proposed module and identify existing code to preserve.
 2. Define the shared contract register and audit event lifecycle.
 3. Complete phase-level schemas, state machines, failure semantics and data lifecycle.
-4. Define test IDs and measurable acceptance/evidence mappings.
-5. Reconcile phase dependencies, technology decisions, documentation links and status semantics.
-6. Re-review each phase plan against the canonical architecture and accepted ADRs.
+4. Refine the initial [Security Traceability Matrix](../security/SECURITY_TRACEABILITY_MATRIX.md) into phase-specific threat models and named tests.
+5. Refine the initial [Acceptance Traceability Matrix](../testing/ACCEPTANCE_TRACEABILITY_MATRIX.md) with exact test IDs, numeric thresholds and artifact locations.
+6. Reconcile phase dependencies, technology decisions, documentation links and status semantics.
+7. Re-review each phase plan against the canonical architecture and accepted ADRs.
 
 No source-code implementation or dependency installation is part of this review stage.
 
