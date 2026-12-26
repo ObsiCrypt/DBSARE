@@ -309,8 +309,10 @@ fn service_collection_method() -> &'static str {
     }
 }
 
+#[cfg(any(target_os = "linux", test))]
 const SYSTEMD_DBUS_METHOD_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(3);
 
+#[cfg(any(target_os = "linux", test))]
 fn bounded_service_records<I>(records: I, limit: usize) -> (Vec<ServiceSnapshot>, bool)
 where
     I: IntoIterator<Item = ServiceSnapshot>,
@@ -336,6 +338,7 @@ fn windows_scm_capability_state(error: Option<u32>, truncated: bool) -> &'static
     }
 }
 
+#[cfg(any(target_os = "linux", test))]
 fn systemd_capability_state(
     systemd_present: bool,
     bus_available: bool,
