@@ -1,7 +1,7 @@
 # Phase 3 — Multi-Platform Telemetry
 
 **Status:** In progress — host/process/network collectors, Windows SCM and Linux systemd D-Bus service discovery, capability events, and Python Evidence ingestion implemented; Windows/Linux CI passed. Scheduling/lifecycle and remaining hardening criteria are open.  
-**Branch:** `phase-3/multi-platform-telemetry` (based on the validated Phase 2 baseline)  
+**Implementation history:** The original Phase 3 work was associated with `phase-3/multi-platform-telemetry`. The current documentation review is being performed on `phase-4/evidence-environment`; branch labels are historical references, not a claim about the current checked-out branch.  
 **Authority:** `plan.md` and ADR-015.
 
 ## Goal
@@ -12,7 +12,7 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 
 ### P3.1 — Event contract and privacy baseline
 
-**Status: Implemented in this branch.**
+**Status: Implemented in the repository baseline.**
 
 - ADR-015 accepted.
 - JSON Schema Draft 2020-12: `schemas/v1/telemetry-event.schema.json`.
