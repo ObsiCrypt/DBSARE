@@ -320,7 +320,11 @@ fn platform_service_snapshots() -> Result<(Vec<ServiceSnapshot>, bool), Telemetr
             let mut snapshots = Vec::with_capacity(services.len().saturating_add(1));
             snapshots.push(service_capability(
                 "systemd",
-                if truncated { "available-truncated" } else { "available" },
+                if truncated {
+                    "available-truncated"
+                } else {
+                    "available"
+                },
             ));
             snapshots.extend(services);
             Ok((snapshots, truncated))
