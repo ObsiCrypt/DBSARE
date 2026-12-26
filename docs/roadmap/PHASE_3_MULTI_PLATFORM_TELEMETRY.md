@@ -1,6 +1,6 @@
 # Phase 3 — Multi-Platform Telemetry
 
-**Status:** In progress — initial host/process/network collector and Python Evidence ingestion implemented; Windows/Linux CI passed. Service discovery and remaining Phase 3 acceptance are open.  
+**Status:** In progress — host/process/network collectors, Windows SCM and Linux systemd D-Bus service discovery, capability events, and Python Evidence ingestion implemented; Windows/Linux CI passed. Scheduling/lifecycle and remaining hardening criteria are open.  
 **Branch:** `phase-3/multi-platform-telemetry` (based on the validated Phase 2 baseline)  
 **Authority:** `plan.md` and ADR-015.
 
@@ -25,7 +25,7 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 **Status: Initial slice implemented; Windows/Linux CI passed.**
 
 - Dedicated `dbsare-telemetry` crate.
-- Host memory snapshots use pinned `sysinfo 0.36.1` (MSRV 1.75; compatible with Rust 1.85.0).
+- Host memory snapshots use pinned `sysinfo 0.36.1` (MSRV 1.75). Workspace MSRV is Rust 1.89.0 under ADR-016 to support bounded `zbus 5.12.0` method calls.
 - Process snapshots use bounded native enumeration: Linux `/proc` with a bounded PID heap; Windows Toolhelp32 with a 128-record cap. Metrics unavailable on a platform are explicitly `null`.
 - Network counters use Linux `/proc/net/dev` and Windows IP Helper `GetIfTable`; the adapter extracts only interface index/name and byte counters, not MAC/IP data.
 - Host snapshot, bounded process snapshots, and network-interface counters.
@@ -49,22 +49,22 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 
 ### P3.4 — Service discovery
 
-**Status: Pending.**
+**Status: Implemented; capability and platform tests pass, with remaining deterministic hardening tests open.**
 
-- Windows: Service Control Manager read-only enumeration.
-- Linux: systemd D-Bus read-only enumeration where systemd is available.
-- Non-systemd Linux must report service-manager capability as unsupported rather than inventing service state.
+- Windows: read-only Service Control Manager enumeration through `OpenSCManagerW` and `EnumServicesStatusExW`, using enumerate-only access. Output is capped at 255 services plus one capability event; the response buffer is capped at 256 KiB.
+- Linux: read-only systemd D-Bus `ListUnits` through pinned `zbus 5.12.0`; only `.service` units are emitted, capped at 255 plus one capability event. The D-Bus method-call timeout is 3 seconds.
+- A `service.snapshot` capability event uses the reserved name `__capability__` and explicit states such as `available`, `available-truncated`, `unsupported`, `unavailable`, and `permission-denied`. It does not fabricate a service state.
+- Non-systemd Linux reports the systemd manager as unsupported. A present systemd marker without a usable bus reports unavailable.
 - No shell invocation, arbitrary command execution, service start/stop, or configuration changes.
 
 ### P3.5 — Capability reporting, lifecycle, and hardening
 
-**Status: Pending.**
+**Status: Partially implemented.**
 
-- Report supported, unsupported, unavailable, permission-denied, and unhealthy states explicitly.
-- Expose collector health and platform capability metadata.
-- Bound collection time, memory, process count, event count, and serialized response size; current batch cap is 40 KiB.
-- Add Windows/Linux integration tests and malformed/oversized event tests.
-- Validate graceful collector shutdown and restart behavior.
+- Platform capability metadata is emitted for Windows SCM and Linux systemd.
+- Service enumeration is bounded by event count, buffer size, and D-Bus timeout; the serialized telemetry batch remains capped at 40 KiB.
+- Rust unit tests exercise platform capability reporting and Windows service-state normalization; cross-platform CI passes.
+- Deterministic permission-denied, timeout, truncation, resource-load, and service-manager lifecycle/restart tests remain open.
 
 ## Security and privacy invariants
 
@@ -82,7 +82,7 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 - [x] Windows and Linux host snapshots pass the shared v1 schema.
 - [x] Windows and Linux process snapshots pass the shared v1 schema and data-minimization tests.
 - [x] Windows and Linux network-interface counters pass the shared v1 schema.
-- [ ] Windows SCM and Linux systemd capability reporting is tested, including unsupported systemd environments.
+- [x] Windows SCM and Linux systemd capability reporting is exercised by Windows/Linux tests, including explicit unsupported/unavailable capability states.
 - [x] Telemetry request/response messages pass Rust/Python contract tests.
 - [x] Python Core ingests telemetry into Evidence with correlation and provenance preserved.
 - [ ] Limits, timeouts, truncation, permission denial, and unsupported states are tested.
