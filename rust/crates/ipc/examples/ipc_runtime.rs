@@ -11,6 +11,8 @@ use dbsare_ipc::{
 };
 #[cfg(windows)]
 use dbsare_ipc::read_envelope_retry_empty_timeout;
+#[cfg(windows)]
+use dbsare_ipc::read_envelope_retry_empty_timeout;
 use dbsare_telemetry::TelemetryCollector;
 
 fn response_for(request: &IpcEnvelope, telemetry: &mut TelemetryCollector) -> IpcEnvelope {
@@ -76,8 +78,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         };
 
         #[cfg(windows)]
-        let request_result =
-            read_envelope_retry_empty_timeout(&mut stream, Duration::from_secs(5));
+        let request_result = read_envelope_retry_empty_timeout(&mut stream, Duration::from_secs(5));
         #[cfg(unix)]
         let request_result = read_envelope_timeout(&mut stream, Duration::from_secs(5));
         let request = match request_result {
