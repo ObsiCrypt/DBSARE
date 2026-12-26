@@ -1,6 +1,6 @@
 # DBSARE Contract Register
 
-**Status:** Initial inventory — field-level specification and cross-phase review in progress  
+**Status:** Inventory plus Phase 4–7 field-level draft specifications — cross-phase review in progress  
 **Authority:** `plan.md`, `docs/MASTER_ARCHITECTURE.md`, accepted ADRs  
 **Purpose:** Identify each shared contract, its current evidence, semantic owner, producers/consumers and remaining specification work. This register does not claim that conceptual entries are implemented schemas.
 
@@ -43,7 +43,7 @@ The presence of a schema file does not by itself prove that every producer/consu
 | Lab Scenario / Run / Result | Phase 12 plan | Scenario registry/orchestrator → evaluator and DBSARE adapters | 12 | Manifest, image digest, topology, resource caps, allowed actions, ground truth, reset and emergency stop. |
 | Benchmark / Security Finding / Release Evidence | Phase 13 plan | CI/evaluation/security review → PFE and release package | 13 | Commit/environment binding, method, threshold, raw artifact, severity, disposition, checksum and reproducibility. |
 
-## 4. Audit contract ownership and lifecycle
+## 4. Phase 4–7 canonical field specifications\n\nThe first consolidated field-level draft is maintained in [Canonical Contract Specifications — Phases 4–7](CANONICAL_CONTRACT_SPECIFICATIONS_P4_P7.md). It defines required/optional semantics, types, trust boundaries, provenance, lifecycle constraints and open decisions for Evidence, Environment Entity/Relationship, Phase 5 identity/grant/action/approval/execution, Phase 6 provider/model/runtime/inference/usage, and Phase 7 Agent/task/message/delegation contracts. It remains a Markdown design specification, not a generated schema or implementation. Exact per-field payload limits, selected cryptographic mechanisms, provider/runtime choices and fixture IDs remain open.\n\n## 5. Audit contract ownership and lifecycle
 
 The existing Audit Event v1 JSON Schema is a useful shared envelope, but the target system still needs an explicit lifecycle specification.
 
@@ -58,7 +58,7 @@ Required design decisions:
 
 **Important:** A schema-valid audit envelope is not proof of authenticated actor identity, durable persistence, append-only storage or tamper resistance. These properties must be specified and tested separately. The storage owner and retention policy remain open decisions spanning Phases 1, 4 and 5.
 
-## 5. Mandatory contract specification template
+## 6. Mandatory contract specification template
 
 Every canonical contract must document:
 
@@ -75,7 +75,7 @@ Every canonical contract must document:
 - Migration, deprecation and unknown-version behavior.
 - Unit/contract/integration tests and their CI evidence.
 
-## 6. Immediate specification order
+## 7. Immediate specification order
 
 1. Audit Event lifecycle and actor identity (cross-cutting prerequisite for Phase 5).
 2. Evidence Record and Environment Entity/Relationship schemas (Phase 4).
