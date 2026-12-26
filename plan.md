@@ -141,7 +141,7 @@ The active task is to complete and cross-review the engineering blueprints for P
 - Select sandbox technology after threat model and platform capability review.
 - Define exact department and employee roster after capabilities and workload are mapped.
 - Define provider priority and routing policy after real capability/price/latency data is available.
-- Define the telemetry event schema and platform capability contract before Phase 3 collector implementation.
+- Preserve the accepted Telemetry Event v1 schema and evolve it only through reviewed, versioned compatibility changes; keep platform capability semantics aligned with the Phase 3 contract.
 - Decide whether Rust components run in-process or as isolated services per subsystem.
 - Define durable audit ownership, retention, integrity and recovery semantics across Phases 1, 4 and 5.
 - Define versioned Agent configuration schemas, model-routing/assignment contracts and lifecycle compatibility before their implementation phases.
