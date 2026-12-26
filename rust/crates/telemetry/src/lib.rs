@@ -309,13 +309,9 @@ fn service_collection_method() -> &'static str {
     }
 }
 
-const SYSTEMD_DBUS_METHOD_TIMEOUT: std::time::Duration =
-    std::time::Duration::from_secs(3);
+const SYSTEMD_DBUS_METHOD_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(3);
 
-fn bounded_service_records<I>(
-    records: I,
-    limit: usize,
-) -> (Vec<ServiceSnapshot>, bool)
+fn bounded_service_records<I>(records: I, limit: usize) -> (Vec<ServiceSnapshot>, bool)
 where
     I: IntoIterator<Item = ServiceSnapshot>,
 {
