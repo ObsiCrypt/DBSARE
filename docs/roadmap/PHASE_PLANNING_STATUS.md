@@ -53,6 +53,7 @@ A phase blueprint is considered prepared only when it defines:
 ## Shared engineering references
 
 - [Contract register](../architecture/CONTRACT_REGISTER.md) — confirmed schemas and planned contract families.
+- [Repository target tree](../architecture/REPOSITORY_TARGET_TREE.md) — verified current modules and proposed target boundaries.
 - [Cross-phase contracts](PHASES_3_13_CROSS_PHASE_CONTRACTS.md) — contract producers/consumers, Rust/Python ownership, trust boundaries, integration order and compatibility.
 - [Technology and dependency plan](PHASES_3_13_TECHNOLOGY_AND_DEPENDENCY_PLAN.md) — approved language allocation, candidate technology matrix, dependency selection gates, hardware constraints and open ADRs.
 - [Master implementation roadmap](MASTER_IMPLEMENTATION_ROADMAP.md) — approved phase delivery sequence.
