@@ -5,7 +5,8 @@ use std::time::Duration;
 
 use dbsare_ipc::transport::LocalIpcServer;
 use dbsare_ipc::{
-    read_envelope_ack_timeout, read_envelope_timeout, write_envelope_timeout, IdempotencyCache,
+    read_envelope_ack_timeout, read_envelope_retry_empty_timeout, read_envelope_timeout,
+    write_envelope_timeout, IdempotencyCache,
     IpcEnvelope, IpcError, MessageType, ENVELOPE_SCHEMA, SCHEMA_VERSION,
 };
 use dbsare_telemetry::TelemetryCollector;
@@ -72,7 +73,12 @@ fn main() -> Result<(), Box<dyn Error>> {
             Err(_) => continue,
         };
 
-        let request = match read_envelope_timeout(&mut stream, Duration::from_secs(5)) {
+        #[cfg(windows)]
+        let request_result =
+            read_envelope_retry_empty_timeout(&mut stream, Duration::from_secs(5));
+        #[cfg(unix)]
+        let request_result = read_envelope_timeout(&mut stream, Duration::from_secs(5));
+        let request = match request_result {
             Ok(request) => request,
             Err(IpcError::Io(error)) if error.kind() == io::ErrorKind::TimedOut => continue,
             Err(_) => continue,
