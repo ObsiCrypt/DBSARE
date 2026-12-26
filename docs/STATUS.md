@@ -74,7 +74,7 @@ Latest Phase 2 code commit: `db901227a9ea7ad8cd5e1eb34dc5d7b6545e71a9`.
 - Observe-only is the only supported operating mode.
 - Modifying operations remain denied by default.
 - Configuration, IDs, correlation metadata, model output, and IPC payloads cannot grant authority.
-- IPC supports health/status, shutdown lifecycle, read-only telemetry snapshots, telemetry response acknowledgements, and bounded backpressure handling.
+- IPC supports health/status, shutdown lifecycle, read-only telemetry snapshots, telemetry response acknowledgements, bounded write backpressure, and bounded transient-empty-read retry for Windows named pipes.
 - Rust enforcement remains the planned final gate for privileged OS actions; it is not implemented.
 - The IPC trust principal is the local OS user. Process-instance authentication beyond that principal is not implemented.
 - Windows CI validates protected DACL listener creation and owner-client interoperability; a separate cross-account DACL-denial test remains a hardening follow-up.
@@ -82,7 +82,7 @@ Latest Phase 2 code commit: `db901227a9ea7ad8cd5e1eb34dc5d7b6545e71a9`.
 
 ## Phase 3 progress record
 
-The initial host/process/network collector and Python Evidence ingestion are implemented and Windows/Linux CI-validated on `phase-3/multi-platform-telemetry` (validated implementation commit `c1fc564c401802ca1703045f44d45f216b4c758d`; later commits on this branch update documentation only). Rust foundation: [run 51848888066](https://github.com/ObsiCrypt/DBSARE/actions/runs/51848888066); Python matrix: [run 51848888113](https://github.com/ObsiCrypt/DBSARE/actions/runs/51848888113); Rust–Python IPC: [run 51848888038](https://github.com/ObsiCrypt/DBSARE/actions/runs/51848888038). Windows SCM and Linux systemd D-Bus service discovery, capability reporting, and bounded scheduling remain open. See [PHASE_3_MULTI_PLATFORM_TELEMETRY.md](roadmap/PHASE_3_MULTI_PLATFORM_TELEMETRY.md).
+The initial host/process/network collector and Python Evidence ingestion are implemented and Windows/Linux CI-validated on `phase-3/multi-platform-telemetry` (validated implementation commit `be0b461cd445a366100fa1cb0f3a4742315a9b31`). Rust foundation: [run 51949718033](https://github.com/ObsiCrypt/DBSARE/actions/runs/51949718033); Python matrix: [run 51949718021](https://github.com/ObsiCrypt/DBSARE/actions/runs/51949718021); Rust–Python IPC: [run 51949718024](https://github.com/ObsiCrypt/DBSARE/actions/runs/51949718024). Windows SCM and Linux systemd D-Bus service discovery, capability reporting, and bounded scheduling remain open. See [PHASE_3_MULTI_PLATFORM_TELEMETRY.md](roadmap/PHASE_3_MULTI_PLATFORM_TELEMETRY.md).
 
 ## Phase 2 exit record
 
