@@ -94,7 +94,7 @@ No source-code implementation is authorized or performed as part of this audit.
 
 ### Phase 8 — Model workforce
 
-**Existing coverage:** Groups, assignment precedence, Single/Multi/Hybrid modes, resource-aware scheduling, budgets, usage semantics and failure tests are introduced.
+**Existing coverage:** The phase plan now includes field inventories for Model Group, Assignment, Routing Decision, Resource Reservation and Usage Ledger; deterministic routing steps; scheduler fairness/overload behavior; resource admission; budget semantics; failure recovery; additional acceptance requirements and Owner decisions.
 
 **Remaining work:**
 - Expand the concise plan into a full component and lifecycle specification.
@@ -107,7 +107,7 @@ No source-code implementation is authorized or performed as part of this audit.
 
 ### Phase 9 — Brain, Memory and reasoning
 
-**Existing coverage:** Evidence/Environment/Brain/Memory/Reasoning semantic separation, confidence and traceability are stated.
+**Existing coverage:** The phase plan now includes Knowledge Entity/Relationship/Assertion, Memory Item and Hypothesis field inventories; epistemic/confidence semantics; scope isolation; bounded retrieval; promotion/deletion lifecycle; evaluation metrics; failure recovery and Owner decisions.
 
 **Remaining work:**
 - Define canonical entity, relation, knowledge assertion, memory item, hypothesis and reasoning-summary schemas.
@@ -193,6 +193,6 @@ For each finding:
 
 ## 6. Current gate decision
 
-**Not ready to close.** Initial contract inventory, repository mapping, state-machine, data lifecycle, security traceability and acceptance traceability artifacts now exist. They still require detailed phase-level refinement, Owner decisions, exact test IDs/thresholds and repository-wide consistency review. This is a documentation readiness judgment only; it does not change the implementation status of any phase.
+**Not ready to close.** Initial contract inventory, repository mapping, state-machine, data lifecycle, security traceability and acceptance traceability artifacts now exist; Phases 8 and 9 have received deeper engineering specifications. Remaining work includes canonical field-level schemas/fixtures, detailed state transitions, Owner decisions, exact test IDs/thresholds and repository-wide consistency review. This is a documentation readiness judgment only; it does not change the implementation status of any phase.
 
 No Rust, Python, frontend, database, script or integration implementation is included or permitted by this audit.
