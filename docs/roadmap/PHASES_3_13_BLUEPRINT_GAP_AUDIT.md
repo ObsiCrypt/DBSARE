@@ -120,7 +120,7 @@ No source-code implementation is authorized or performed as part of this audit.
 
 ### Phase 10 — Investigation and cyber intelligence
 
-**Existing coverage:** Defensive investigation scope, case lifecycle, evidence timelines, hypotheses, missing-evidence planning, intelligence adapters and reports are described.
+**Existing coverage:** The plan now details Case, Timeline Event, Hypothesis, Finding and Evidence Request fields; source-time semantics; intelligence adapter/reliability contracts; reproducible report inputs; failure recovery and additional acceptance requirements.
 
 **Remaining work:**
 - Define a complete investigation state machine with legal transitions, terminal states, reopen rules and concurrency behavior.
@@ -133,7 +133,7 @@ No source-code implementation is authorized or performed as part of this audit.
 
 ### Phase 11 — Dashboard and interfaces
 
-**Existing coverage:** Desktop-first information architecture, GUI/CLI/voice boundary, authorization, privacy, accessibility and testing categories are described.
+**Existing coverage:** The plan now details Core API domains, read/write/idempotency semantics, event envelope and reconnect behavior, session/local exposure security, metric freshness/provenance, required workflows, CLI/voice parity, accessibility/offline behavior and failure recovery.
 
 **Remaining work:**
 - Define the Core API surface and versioned request/response/event contracts before selecting a GUI framework.
