@@ -105,7 +105,7 @@ DBSARE uses a deliberate hybrid architecture. It is not a blanket rewrite and do
 3. Python may prepare requests, but cannot bypass the Rust enforcement boundary for privileged operations.
 4. Rust is adopted where native integration, measured performance, resource control, or security isolation justifies it.
 5. Existing Python foundations remain until replacement components pass parity, contract, security, and performance tests.
-6. The Rust workspace under `rust/` includes shared foundation primitives, local IPC, and the initial read-only host/process/network telemetry collector. It is not the complete service telemetry suite or enforcement broker.
+6. The Rust workspace under `rust/` includes shared foundation primitives, local IPC, bounded host/process/network collectors, read-only Windows SCM and Linux systemd service discovery, and explicit capability events. It is not the enforcement broker or complete telemetry hardening suite.
 
 See [Rust/Python Boundaries](docs/architecture/RUST_PYTHON_BOUNDARIES.md) and [Cross-Language Contracts](docs/architecture/CROSS_LANGUAGE_CONTRACTS.md).
 
