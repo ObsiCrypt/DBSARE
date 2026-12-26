@@ -429,8 +429,14 @@ fn platform_service_snapshots() -> Result<(Vec<ServiceSnapshot>, bool), Telemetr
             snapshots.extend(services);
             Ok((snapshots, truncated))
         }
-        Err(5) => Ok((vec![service_capability("windows-scm", "permission-denied")], false)),
-        Err(_) => Ok((vec![service_capability("windows-scm", "unavailable")], false)),
+        Err(5) => Ok((
+            vec![service_capability("windows-scm", "permission-denied")],
+            false,
+        )),
+        Err(_) => Ok((
+            vec![service_capability("windows-scm", "unavailable")],
+            false,
+        )),
     }
 }
 
@@ -558,9 +564,9 @@ fn collect_windows_services() -> Result<(Vec<ServiceSnapshot>, bool), u32> {
             break;
         }
         let record = unsafe { &*records.add(index) };
-        let Some(name) = (unsafe {
-            read_service_name(record.service_name, buffer_start, buffer_end)
-        }) else {
+        let Some(name) =
+            (unsafe { read_service_name(record.service_name, buffer_start, buffer_end) })
+        else {
             truncated = true;
             continue;
         };
