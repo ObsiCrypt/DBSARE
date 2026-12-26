@@ -64,7 +64,8 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 - Platform capability metadata is emitted for Windows SCM and Linux systemd.
 - Service enumeration is bounded by event count, buffer size, and D-Bus timeout; the serialized telemetry batch remains capped at 40 KiB.
 - Rust unit tests exercise platform capability reporting and Windows service-state normalization; cross-platform CI passes.
-- Deterministic permission-denied, timeout, truncation, resource-load, and service-manager lifecycle/restart tests remain open.
+- Deterministic service-record count/truncation, capability-state mapping, configured 3-second D-Bus deadline, and Windows service-state normalization tests are implemented.
+- Live D-Bus timeout, SCM permission-denial, resource-load, and service-manager lifecycle/restart tests remain open.
 
 ## Security and privacy invariants
 
@@ -85,7 +86,8 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 - [x] Windows SCM and Linux systemd capability reporting is exercised by Windows/Linux tests, including explicit unsupported/unavailable capability states.
 - [x] Telemetry request/response messages pass Rust/Python contract tests.
 - [x] Python Core ingests telemetry into Evidence with correlation and provenance preserved.
-- [ ] Limits, timeouts, truncation, permission denial, and unsupported states are tested.
+- [x] Deterministic service-record limits/truncation, capability mapping, configured D-Bus timeout, and Windows state normalization are unit-tested.
+- [ ] Live D-Bus timeout and SCM permission-denial behavior, resource-load, and collector lifecycle/restart are integration-tested.
 - [x] CI validates host/process/network and Windows SCM/Linux systemd service collectors, Python contracts, and Rust–Python IPC on Windows and Linux.
 - [x] No modifying or privileged operation is available in the Phase 3 collector/runtime surface.
 
