@@ -1178,6 +1178,24 @@ mod tests {
     }
 
     #[test]
+    fn service_capability_event_matches_telemetry_v1_contract() {
+        let event = build_event(
+            "service.snapshot",
+            json!({
+                "manager": "systemd",
+                "name": "__capability__",
+                "state": "unsupported",
+            }),
+            now_unix_ms(),
+            None,
+            "systemd.capability",
+        )
+        .unwrap();
+        assert_eq!(event.event_type, "service.snapshot");
+        assert!(event.validate().is_ok());
+    }
+
+    #[test]
     fn collector_emits_bounded_host_process_and_network_events() {
         let mut collector = TelemetryCollector::new();
         let batch = collector.collect(None).unwrap();
@@ -1231,13 +1249,13 @@ mod tests {
     #[test]
     fn service_capability_is_reported_without_fabricating_service_state() {
         let (services, truncated) = platform_service_snapshots().unwrap();
-        assert!(!truncated);
         assert!(!services.is_empty());
         let capability = services
             .iter()
             .find(|service| service.name == "__capability__")
             .unwrap();
         assert_eq!(capability.manager, "systemd");
+        assert_eq!(capability.state == "available-truncated", truncated);
         assert!(matches!(
             capability.state.as_str(),
             "available" | "available-truncated" | "unsupported" | "unavailable"
