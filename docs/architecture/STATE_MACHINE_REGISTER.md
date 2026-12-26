@@ -25,9 +25,9 @@
 | Collection request | Core/telemetry scheduler | queued → admitted → collecting → emitted | denied, timed_out, cancelled, failed, partial | 3 |
 | Evidence record | Evidence service | received → validated → normalized → persisted | rejected, quarantined, superseded, export_pending | 4 |
 | Evidence export | Evidence service | requested → verifying → packaged → exported | rejected, failed, expired | 4 |
-| Policy decision | Policy service + Rust broker | proposed → evaluated → allowed/denied | expired, indeterminate | 5 |
-| Approval request | Owner approval service | pending → approved/denied | expired, revoked, cancelled | 5 |
-| Protected action | Rust broker | received → authenticated → policy_checked → approval_checked → executing → verifying | denied, expired, cancelled_before_execution, failed, partial, outcome_unknown, succeeded | 5 |
+| Policy decision | Policy service; Rust broker rechecks | proposed → evaluated → allow/deny/approval_required | expired, indeterminate | 5 |
+| Approval request/receipt | Owner approval service + Rust broker consumption | pending → approved/denied; issued → consumed | expired, revoked, cancelled, invalidated | 5 |
+| Protected action | Rust broker | received → peer_authenticated → proposal_verified → policy_rechecked → approval_checked → audit_precommitted → executing → result_recorded → verifying | denied, expired, cancelled_before_execution, failed, partial, outcome_unknown, verification_failed, succeeded | 5 |
 | Provider connection | Model adapter registry | configured → validating → ready | degraded, disabled, failed | 6 |
 | Inference request | Agent/Core + adapter | queued → dispatched → streaming → completed | rejected, timed_out, cancelled, rate_limited, failed, outcome_unknown | 6 |
 | Agent definition | Organization registry | draft → validated → active → suspended | retired, rejected | 7 |
@@ -44,7 +44,7 @@
 | Benchmark run | Evaluation harness | planned → prepared → running → analyzed → accepted | failed, invalid, inconclusive | 13 |
 | Release candidate | Release process | assembled → verified → approved → published | rejected, withdrawn, superseded | 13 |
 
-## 3. Critical transition constraints
+## 3. Critical transition constraints\n\nPhase 5's authoritative transition tables, actor/precondition rules, atomic effects, audit events, retry/recovery semantics and named deterministic test catalogue are maintained in [Phase 5 Security Lifecycle and Transition Specification](../security/PHASE_5_SECURITY_STATE_TRANSITIONS.md). The summaries below remain the cross-phase index.
 
 ### 3.1 Telemetry and Evidence (Phases 3–4)
 
