@@ -100,3 +100,151 @@ Run shared adapter contract tests for malformed requests, structured output, str
 ## 12. Dependencies and handoff
 
 Depends on Phase 1 contracts and Phase 2 IPC where local runtime supervision requires it. Feeds Phases 7–9 and 11. Does not create Agent identity or grant model-originated tool authority.
+
+## Detailed engineering specification
+
+### 1. Canonical registry entities
+
+**Provider**
+- Stable provider ID, provider kind (local, hosted API, gateway/custom endpoint).
+- Display name, endpoint identity and allowed regions/locations.
+- Authentication method and secret reference (never credential value).
+- Supported API/protocol versions, data-classification allowlist and policy state.
+- Rate-limit metadata, terms/retention review date, health and lifecycle state.
+
+**Model**
+- Stable logical model ID, provider ID, public/model-family name and version.
+- Model artifact digest or remote model/deployment reference.
+- Context limit and modality metadata with provenance.
+- License/usage restrictions, deprecation state and owner-configured tags.
+- Capability profile references and last validation time.
+
+**Runtime**
+- Stable runtime ID, type and exact version/build.
+- Host/platform identity, executable/artifact digest and configuration profile.
+- Local endpoint/process identity, resource envelope and health.
+- Start/stop/readiness lifecycle and crash/restart policy.
+
+**Adapter**
+- Stable adapter ID/version and protocol implementation.
+- Provider/runtime compatibility matrix and tested API versions.
+- Supported contract features, known deviations and conformance report.
+- Timeout/retry/cancellation behavior and safe error mapping.
+
+**Capability Proof**
+- Capability name and version.
+- State: declared, discovered, tested, unsupported, degraded or expired.
+- Evidence source, test suite/version, observed result and timestamp.
+- Constraints (modality, context size, structured output, streaming, tool proposal format).
+- Expiry/revalidation trigger and adapter/model/runtime versions tested.
+
+A model name or provider marketing page may populate declared metadata but cannot set a capability to tested.
+
+### 2. Inference request/response/stream contracts
+
+**Inference Request**
+- Request ID, requesting Agent/task/service identity and correlation IDs.
+- Provider/model/runtime/adapter references or routing constraints.
+- Required capability set and input modality.
+- Messages/content with explicit trust labels and classification.
+- Generation parameters with bounded ranges and defaults.
+- Output format/schema reference and maximum output size/tokens.
+- Deadline, cancellation reference, retry policy and idempotency scope.
+- Credential reference resolved only inside the adapter boundary.
+
+**Stream Event**
+- Request ID and monotonically increasing sequence number.
+- Event kind: started, text/content delta, structured data, tool proposal, usage update, warning, terminal finish or error.
+- Payload type, bounded content and timestamp.
+- Terminal finish reason; duplicate/out-of-order events are detected.
+- Partial output marker and provider/runtime provenance.
+
+**Inference Result**
+- Request ID, provider/model/runtime/adapter versions.
+- Output content and modality, structured-output validation state.
+- Finish reason, start/end timestamps and latency.
+- Usage metrics with provenance and missing/unknown indicators.
+- Warnings, normalized error and retry/fallback lineage.
+- Tool calls represented as proposals only.
+
+### 3. Capability validation lifecycle
+
+1. Provider/model/runtime metadata enters as declared.
+2. Registry validates identity, version, endpoint and artifact provenance.
+3. Adapter performs bounded discovery where supported.
+4. Contract test suite verifies each capability independently.
+5. Capability becomes tested only for the exact model/runtime/adapter/version combination tested.
+6. Health monitor may mark capability degraded when live behavior diverges.
+7. Capability expires when the tested artifact/version changes or validation TTL elapses.
+8. Revalidation creates a new proof; prior proof remains auditable.
+
+Capabilities must be granular. A model tested for text streaming is not automatically tested for vision, JSON schema enforcement, audio or tool proposals.
+
+### 4. Adapter conformance requirements
+
+Every adapter must implement the same canonical operations where supported:
+- Validate configuration and secret reference.
+- Probe health and report readiness/degraded state.
+- Submit bounded inference request.
+- Stream ordered events with explicit terminal state.
+- Cancel request and report cancellation support/limitations.
+- Normalize provider errors without leaking credentials.
+- Report usage with source/provenance or explicit unknown.
+- Expose capability proof and compatibility metadata.
+- Apply rate-limit backoff, request timeout and bounded retry.
+- Close/release runtime resources cleanly.
+
+Provider-specific features are exposed as declared extensions; they must not silently alter shared semantics.
+
+### 5. Context, streaming and cancellation semantics
+
+- Context accounting includes system/developer/task context, retrieved memory, tool outputs and requested output budget.
+- If context exceeds the tested limit, apply a documented deterministic truncation/summarization policy; never silently drop security or provenance metadata.
+- Streaming preserves sequence and detects missing/duplicate terminal events.
+- Cancellation stops local delivery immediately and propagates to the provider/runtime when supported.
+- A provider that cannot cancel may continue billing; report cancellation as locally detached/provider outcome unknown rather than claiming remote cancellation.
+- Partial output is retained only under task retention policy and is never marked as a completed response.
+- Retries are bounded and only automatic where duplicate request/billing semantics are acceptable; side-effecting tool proposals are never replayed automatically.
+
+### 6. Secrets and provider data governance
+
+- Credential values are resolved only by the adapter/credential boundary at request time.
+- Agent configuration and dashboard show credential reference/status, never value.
+- Secret rotation invalidates cached credentials according to policy.
+- Provider/endpoint allowlist and data classification are checked before serialization/transmission.
+- Request logs store identifiers, sizes, timings and normalized errors, not raw sensitive prompts by default.
+- Provider region, retention and training/data-use terms are recorded as reviewed metadata with review date; unsupported claims remain unknown.
+- Local runtime artifacts are pinned by digest and license/source provenance.
+
+### 7. Failure and recovery matrix
+
+| Failure | Required behavior |
+|---|---|
+| Invalid provider credentials | Fail request with normalized auth error; never print credential or retry indefinitely. |
+| Capability proof expired | Reject routing for that capability until revalidated. |
+| Provider rate limit | Respect bounded backoff/deadline; expose rate-limited state. |
+| Stream sequence gap | Mark response incomplete/invalid; do not claim success. |
+| Cancellation unsupported remotely | Stop local wait/delivery; report remote execution/billing outcome unknown where appropriate. |
+| Runtime crash | Mark in-flight request failed/unknown, release or reconcile resource reservation and avoid blind duplicate dispatch. |
+| Context overflow | Return explicit overflow or apply approved deterministic truncation policy. |
+| Usage missing | Preserve Unknown; do not estimate unless a separate estimate is labelled. |
+| Provider policy changes | Suspend endpoint pending review when data handling/region constraints are no longer verified. |
+
+### 8. Phase 6 additional acceptance requirements
+
+- One shared adapter conformance suite runs against local and cloud-compatible adapters.
+- Capability proofs are bound to exact model/runtime/adapter versions and expire on material changes.
+- Streaming sequence, partial output, cancellation and terminal state are deterministic.
+- Every provider request records classification/policy decision and provider/model/endpoint identity.
+- Credentials never appear in source control, Agent prompts, logs, traces or ordinary UI/API responses.
+- Provider fallback repeats data classification, allowlist, region, capability, budget and policy checks.
+- Local runtime startup/unload/crash recovery is bounded on Windows and Linux.
+
+### 9. Owner decisions still open
+
+1. Which local runtime is the first supported runtime for the target hardware and Linux/Windows requirements?
+2. Which cloud provider is first, and which data classes may it receive?
+3. Is the initial adapter contract OpenAI-compatible only, or should native provider features be represented from the first release?
+4. Which model capability test suite and expiry policy are required?
+5. Which provider endpoint regions/retention terms are acceptable?
+6. Which credential store is approved on Windows and Linux?
