@@ -33,12 +33,11 @@ No source-code implementation is authorized or performed as part of this audit.
 **Existing coverage:** Telemetry Event v1, data minimization, bounded host/process/network collection, Windows SCM and Linux systemd discovery, IPC acknowledgement, Python ingestion, platform tests and open exit criteria are documented.
 
 **Remaining work:**
-- Reconcile the historical branch reference with the branch actually being reviewed.
 - Specify collector scheduling cadence, ownership, cancellation, restart/backoff, shutdown ordering and resource budgets.
 - Define exact timeout and permission-denial integration-test setup for Windows SCM and Linux D-Bus, including deterministic CI strategy.
 - Define host identity stability and clock/time semantics without collecting prohibited personal or sensitive fields.
 - Map each telemetry event/capability state to its exact schema fields, size limits and negative fixtures.
-- Tie remaining Phase 3 acceptance items to named tests and CI evidence artifacts.
+- Tie remaining Phase 3 live timeout/permission-denial, load and restart integration criteria to named tests and CI evidence artifacts.
 
 ### Phase 4 — Evidence and environment
 
