@@ -326,6 +326,7 @@ where
     (bounded, records.next().is_some())
 }
 
+#[cfg(any(target_os = "windows", test))]
 fn windows_scm_capability_state(error: Option<u32>, truncated: bool) -> &'static str {
     match error {
         Some(5) => "permission-denied",
