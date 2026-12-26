@@ -47,5 +47,7 @@ This directory contains the canonical architecture, phase plans, engineering spe
 - [Security architecture](security/SECURITY_ARCHITECTURE.md)
 - [Dashboard architecture](dashboard/WORKFORCE_DASHBOARD.md)
 - [Testing strategy](testing/CROSS_LANGUAGE_TESTING.md)
+- [Acceptance traceability matrix](testing/ACCEPTANCE_TRACEABILITY_MATRIX.md) — planned verification requirements and expected evidence for every phase.
+- [Security traceability matrix](security/SECURITY_TRACEABILITY_MATRIX.md) — threat-to-control-to-test mapping.
 
 Planning documents describe intended work; they do not establish implementation or validation. Only repository code and reproducible evidence can change implementation status.
