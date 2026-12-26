@@ -309,10 +309,63 @@ fn service_collection_method() -> &'static str {
     }
 }
 
+const SYSTEMD_DBUS_METHOD_TIMEOUT: std::time::Duration =
+    std::time::Duration::from_secs(3);
+
+fn bounded_service_records<I>(
+    records: I,
+    limit: usize,
+) -> (Vec<ServiceSnapshot>, bool)
+where
+    I: IntoIterator<Item = ServiceSnapshot>,
+{
+    let mut records = records.into_iter();
+    let mut bounded = Vec::with_capacity(limit);
+    while bounded.len() < limit {
+        match records.next() {
+            Some(record) => bounded.push(record),
+            None => return (bounded, false),
+        }
+    }
+    (bounded, records.next().is_some())
+}
+
+fn windows_scm_capability_state(error: Option<u32>, truncated: bool) -> &'static str {
+    match error {
+        Some(5) => "permission-denied",
+        Some(_) => "unavailable",
+        None if truncated => "available-truncated",
+        None => "available",
+    }
+}
+
+fn systemd_capability_state(
+    systemd_present: bool,
+    bus_available: bool,
+    truncated: bool,
+) -> &'static str {
+    if !systemd_present {
+        "unsupported"
+    } else if !bus_available {
+        "unavailable"
+    } else if truncated {
+        "available-truncated"
+    } else {
+        "available"
+    }
+}
+
 #[cfg(target_os = "linux")]
 fn platform_service_snapshots() -> Result<(Vec<ServiceSnapshot>, bool), TelemetryError> {
-    if !std::path::Path::new("/run/systemd/system").exists() {
-        return Ok((vec![service_capability("systemd", "unsupported")], false));
+    let systemd_present = std::path::Path::new("/run/systemd/system").exists();
+    if !systemd_present {
+        return Ok((
+            vec![service_capability(
+                "systemd",
+                systemd_capability_state(false, false, false),
+            )],
+            false,
+        ));
     }
 
     match collect_systemd_services() {
@@ -320,22 +373,23 @@ fn platform_service_snapshots() -> Result<(Vec<ServiceSnapshot>, bool), Telemetr
             let mut snapshots = Vec::with_capacity(services.len().saturating_add(1));
             snapshots.push(service_capability(
                 "systemd",
-                if truncated {
-                    "available-truncated"
-                } else {
-                    "available"
-                },
+                systemd_capability_state(true, true, truncated),
             ));
             snapshots.extend(services);
             Ok((snapshots, truncated))
         }
-        Err(_) => Ok((vec![service_capability("systemd", "unavailable")], false)),
+        Err(_) => Ok((
+            vec![service_capability(
+                "systemd",
+                systemd_capability_state(true, false, false),
+            )],
+            false,
+        )),
     }
 }
 
 #[cfg(target_os = "linux")]
 fn collect_systemd_services() -> Result<(Vec<ServiceSnapshot>, bool), TelemetryError> {
-    use std::time::Duration;
     use zbus::blocking::connection::Builder;
 
     type UnitRow = (
@@ -353,7 +407,7 @@ fn collect_systemd_services() -> Result<(Vec<ServiceSnapshot>, bool), TelemetryE
 
     let connection = Builder::system()
         .map_err(|error| TelemetryError::Collection(error.to_string()))?
-        .method_timeout(Duration::from_secs(3))
+        .method_timeout(SYSTEMD_DBUS_METHOD_TIMEOUT)
         .max_queued(16)
         .build()
         .map_err(|error| TelemetryError::Collection(error.to_string()))?;
@@ -373,9 +427,7 @@ fn collect_systemd_services() -> Result<(Vec<ServiceSnapshot>, bool), TelemetryE
         .deserialize()
         .map_err(|error| TelemetryError::Collection(error.to_string()))?;
 
-    let mut services = Vec::with_capacity(MAX_SERVICE_EVENTS.saturating_sub(1));
-    let mut truncated = false;
-    for unit in units {
+    let service_records = units.into_iter().filter_map(|unit| {
         let (
             name,
             _description,
@@ -389,20 +441,19 @@ fn collect_systemd_services() -> Result<(Vec<ServiceSnapshot>, bool), TelemetryE
             _job_path,
         ) = unit;
         if !name.ends_with(".service") || load_state == "not-found" {
-            continue;
-        }
-        if services.len() >= MAX_SERVICE_EVENTS.saturating_sub(1) {
-            truncated = true;
-            break;
+            return None;
         }
         let state = format!("{active_state}/{sub_state}");
-        services.push(ServiceSnapshot {
+        Some(ServiceSnapshot {
             manager: "systemd".to_owned(),
             name: name.chars().take(256).collect(),
             state: state.chars().take(64).collect(),
-        });
-    }
-    Ok((services, truncated))
+        })
+    });
+    Ok(bounded_service_records(
+        service_records,
+        MAX_SERVICE_EVENTS.saturating_sub(1),
+    ))
 }
 
 fn service_capability(manager: &str, state: &str) -> ServiceSnapshot {
@@ -420,21 +471,16 @@ fn platform_service_snapshots() -> Result<(Vec<ServiceSnapshot>, bool), Telemetr
             let mut snapshots = Vec::with_capacity(services.len().saturating_add(1));
             snapshots.push(service_capability(
                 "windows-scm",
-                if truncated {
-                    "available-truncated"
-                } else {
-                    "available"
-                },
+                windows_scm_capability_state(None, truncated),
             ));
             snapshots.extend(services);
             Ok((snapshots, truncated))
         }
-        Err(5) => Ok((
-            vec![service_capability("windows-scm", "permission-denied")],
-            false,
-        )),
-        Err(_) => Ok((
-            vec![service_capability("windows-scm", "unavailable")],
+        Err(error) => Ok((
+            vec![service_capability(
+                "windows-scm",
+                windows_scm_capability_state(Some(error), false),
+            )],
             false,
         )),
     }
@@ -1175,6 +1221,59 @@ mod tests {
         network_event.validate().unwrap();
         assert_eq!(process_event.event_type, "process.snapshot");
         assert_eq!(network_event.event_type, "network_interface.snapshot");
+    }
+
+    #[test]
+    fn bounded_service_records_enforce_limit_and_report_truncation() {
+        let records = (0..300).map(|index| ServiceSnapshot {
+            manager: "test".to_owned(),
+            name: format!("service-{index}"),
+            state: "running".to_owned(),
+        });
+        let (bounded, truncated) = bounded_service_records(records, 255);
+        assert_eq!(bounded.len(), 255);
+        assert!(truncated);
+
+        let records = (0..255).map(|index| ServiceSnapshot {
+            manager: "test".to_owned(),
+            name: format!("service-{index}"),
+            state: "running".to_owned(),
+        });
+        let (bounded, truncated) = bounded_service_records(records, 255);
+        assert_eq!(bounded.len(), 255);
+        assert!(!truncated);
+    }
+
+    #[test]
+    fn platform_capability_states_are_explicit() {
+        assert_eq!(systemd_capability_state(false, false, false), "unsupported");
+        assert_eq!(systemd_capability_state(true, false, false), "unavailable");
+        assert_eq!(systemd_capability_state(true, true, false), "available");
+        assert_eq!(
+            systemd_capability_state(true, true, true),
+            "available-truncated"
+        );
+        assert_eq!(
+            windows_scm_capability_state(Some(5), false),
+            "permission-denied"
+        );
+        assert_eq!(
+            windows_scm_capability_state(Some(1060), false),
+            "unavailable"
+        );
+        assert_eq!(
+            windows_scm_capability_state(None, true),
+            "available-truncated"
+        );
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn systemd_dbus_method_timeout_is_three_seconds() {
+        assert_eq!(
+            SYSTEMD_DBUS_METHOD_TIMEOUT,
+            std::time::Duration::from_secs(3)
+        );
     }
 
     #[test]
