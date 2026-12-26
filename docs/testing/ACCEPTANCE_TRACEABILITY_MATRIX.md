@@ -45,7 +45,7 @@ A requirement must not be called complete merely because it is specified or impl
 | P5-AC-05 | Execution outcome is independently verified; unknown remains unknown | Fault injection at every execution boundary | Broker crash/recovery and postcondition report |
 | P5-AC-06 | Required audit evidence is durable and correlated with decisions/actions | Audit crash/tamper/restore tests | Audit integrity and recovery report |
 
-## 5. Phase 6 — Universal model integration
+**Phase 5 deterministic lifecycle test mapping:** The detailed planned IDs `P5-SM-001` through `P5-SM-020`, expected outcomes and required evidence artifacts are defined in [Phase 5 Security Lifecycle and Transition Specification](../security/PHASE_5_SECURITY_STATE_TRANSITIONS.md). These IDs are planned verification cases only; none is marked executed or passed by this document.\n\n## 5. Phase 6 — Universal model integration
 
 | Requirement ID | Acceptance requirement | Verification method | Evidence expected |
 |---|---|---|---|
