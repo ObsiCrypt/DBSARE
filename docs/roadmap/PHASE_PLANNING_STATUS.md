@@ -38,6 +38,25 @@ A phase blueprint is considered prepared only when it defines:
 - Unit, contract, integration, security, platform and end-to-end test plan as applicable.
 - Measurable acceptance criteria and handoff conditions.
 
+## Shared engineering references
+
+- [Cross-phase contracts](PHASES_3_13_CROSS_PHASE_CONTRACTS.md) — contract producers/consumers, Rust/Python ownership, trust boundaries, integration order and compatibility.
+- [Technology and dependency plan](PHASES_3_13_TECHNOLOGY_AND_DEPENDENCY_PLAN.md) — approved language allocation, candidate technology matrix, dependency selection gates, hardware constraints and open ADRs.
+- [Master implementation roadmap](MASTER_IMPLEMENTATION_ROADMAP.md) — approved phase delivery sequence.
+- [Phase execution companion](PHASE_EXECUTION.md) — phase-by-phase target work and implementation boundary.
+
+## Remaining blueprint review work
+
+The phase plans are first-pass engineering blueprints. Before declaring planning complete, perform a cross-document review to:
+- Reconcile every proposed module/tree with the actual repository and avoid duplicate subsystem ownership.
+- Convert remaining conceptual payloads into versioned schema drafts and positive/negative fixtures where the owning phase requires them.
+- Resolve technology choices through ADRs only when evidence, platform compatibility, security and resource measurements justify a decision.
+- Verify exact upstream/downstream dependencies, failure semantics, retention and migration requirements.
+- Check every acceptance criterion is objectively measurable and has a corresponding test, benchmark or review artifact.
+- Reconcile the Phase 3 plan with the latest collector implementation and its remaining timeout, permission-denial, resource and lifecycle gaps.
+
+No source-code implementation or dependency installation is part of this review stage.
+
 ## Status semantics
 
 - **Planning prepared:** documentation exists; it does not claim implementation.
