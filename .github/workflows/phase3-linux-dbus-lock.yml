@@ -20,6 +20,11 @@ jobs:
         working-directory: rust
         run: |
           cargo generate-lockfile
+          cargo update -p zbus_macros --precise 5.12.0
+          cargo update -p zbus_names --precise 4.2.0
+          cargo update -p zvariant --precise 5.5.2
+          cargo update -p zvariant_derive --precise 5.5.2
+          cargo update -p zvariant_utils --precise 3.2.0
           cargo check --workspace --all-targets
       - name: Emit Cargo.lock
         run: |
