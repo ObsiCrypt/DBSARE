@@ -5,9 +5,9 @@
 | Capability | Current repository evidence | Target / next step |
 |---|---|---|
 | Python Core | dbsare/core.py and related modules | Validate lifecycle, boundaries, and integration |
-| Rust foundation and IPC workspace | `rust/` with pinned 1.85.0, shared contracts, local IPC listener/runtime, Windows/Linux CI | Phase 2 observe-only IPC validated; telemetry/enforcement later |
-| Windows platform | Named-pipe IPC adapter implemented; no native telemetry collector suite | Phase 3 read-only telemetry |
-| Linux platform | Unix-domain-socket IPC adapter implemented; no native telemetry collector suite | Phase 3 read-only telemetry |
+| Rust workspace | `rust/` foundation, IPC and telemetry crates; current MSRV/toolchain 1.89.0; locked dependencies; Windows/Linux CI | Phase 2 observe-only IPC validated; Phase 3 telemetry initial slice validated; enforcement broker remains planned |
+| Windows platform | Named-pipe IPC; bounded host/process/network telemetry; read-only SCM service enumeration | Phase 3 deterministic permission-denial, scheduling/lifecycle and full acceptance remain open |
+| Linux platform | UDS IPC; bounded host/process/network telemetry; read-only systemd D-Bus service enumeration | Phase 3 live timeout, unsupported-manager, scheduling/lifecycle and full acceptance remain open |
 | CLI | dbsare/cli.py | Harden safe entry points |
 | Evidence | Evidence modules and JSON collector | Strengthen provenance, integrity, schema versioning |
 | Normalization | Normalization foundation | Define canonical event contracts |
