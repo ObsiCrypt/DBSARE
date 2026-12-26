@@ -67,7 +67,25 @@ A subsystem has one authoritative owner. Rust adoption requires a native integra
 7. Model routing cannot expand provider/model allowlists, data-sharing rules or budgets.
 8. Lab operations are confined to isolated, authorized scenario assets.
 
-## 5. Integration sequence
+## 5. Phase dependency graph
+
+The approved phase order remains defined by `plan.md`. The following edges make the main engineering prerequisites explicit; they do not authorize skipping phase exit criteria.
+
+- **Phase 3** depends on Phases 1–2; provides telemetry to Phase 4 and lab scenarios.
+- **Phase 4** depends on Phase 3 contracts; provides trusted Evidence/Environment data to Phases 5, 9, 10, 11 and 12.
+- **Phase 5** depends on Phases 1–2 and Phase 4 audit/evidence foundations; gates protected operations in Phases 7–12.
+- **Phase 6** depends on Phases 1–2; provides provider/model/runtime adapters to Phases 7–9 and 11.
+- **Phase 7** depends on Phases 5–6; provides stable Agent/task identity to Phases 8–11.
+- **Phase 8** depends on Phases 6–7; provides model assignment, routing and resource-aware scheduling to Phases 9–11.
+- **Phase 9** depends on Phases 4 and 7; may consume Phase 8 routing/usage metadata; provides knowledge and reasoning to Phases 10–11.
+- **Phase 10** depends on Phases 4, 5, 7 and 9; provides investigation results to Phases 11–13.
+- **Phase 11** integrates Phases 4–10 through authorized shared APIs.
+- **Phase 12** depends on the integrated contracts and capabilities from Phases 3–11.
+- **Phase 13** validates the complete accepted system from Phases 0–12.
+
+Phase 6 may be developed in parallel with Phase 4 only if shared contract changes remain isolated and reviewed. Phase 5's final broker cannot be accepted before its Phase 4 audit/evidence dependencies are validated. Any other overlap requires stable contracts and explicit dependency review.
+
+## 6. Integration sequence
 
 ```text
 Phase 3 Telemetry
@@ -89,7 +107,7 @@ Phases 3–11
   -> Phase 13 PFE Evidence and Hardening
 ```
 
-## 6. Compatibility and evolution
+## 7. Compatibility and evolution
 
 - Use schema-first contracts and shared fixtures.
 - Additive evolution is allowed only when old consumers remain safe.
@@ -99,7 +117,7 @@ Phases 3–11
 - State-changing requests require idempotency semantics.
 - Retries must be bounded and must not duplicate side effects.
 
-## 7. Cross-phase acceptance
+## 8. Cross-phase acceptance
 
 Before any implementation phase starts, its contract must have:
 - A named producer and consumer.
