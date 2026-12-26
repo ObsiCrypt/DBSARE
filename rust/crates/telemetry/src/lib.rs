@@ -231,8 +231,7 @@ impl TelemetryCollector {
             )?);
         }
 
-        let service_snapshots = platform_service_snapshots()?;
-        let service_truncated = service_snapshots.len() > MAX_SERVICE_EVENTS;
+        let (service_snapshots, service_truncated) = platform_service_snapshots()?;
         for service in service_snapshots.into_iter().take(MAX_SERVICE_EVENTS) {
             events.push(build_event(
                 "service.snapshot",
@@ -311,36 +310,27 @@ fn service_collection_method() -> &'static str {
 }
 
 #[cfg(target_os = "linux")]
-fn platform_service_snapshots() -> Result<Vec<ServiceSnapshot>, TelemetryError> {
+fn platform_service_snapshots() -> Result<(Vec<ServiceSnapshot>, bool), TelemetryError> {
     if !std::path::Path::new("/run/systemd/system").exists() {
-        return Ok(vec![ServiceSnapshot {
-            manager: "systemd".to_owned(),
-            name: "__capability__".to_owned(),
-            state: "unsupported".to_owned(),
-        }]);
+        return Ok((vec![service_capability("systemd", "unsupported")], false));
     }
 
     match collect_systemd_services() {
-        Ok(services) => {
+        Ok((services, truncated)) => {
             let mut snapshots = Vec::with_capacity(services.len().saturating_add(1));
-            snapshots.push(ServiceSnapshot {
-                manager: "systemd".to_owned(),
-                name: "__capability__".to_owned(),
-                state: "available".to_owned(),
-            });
+            snapshots.push(service_capability(
+                "systemd",
+                if truncated { "available-truncated" } else { "available" },
+            ));
             snapshots.extend(services);
-            Ok(snapshots)
+            Ok((snapshots, truncated))
         }
-        Err(_) => Ok(vec![ServiceSnapshot {
-            manager: "systemd".to_owned(),
-            name: "__capability__".to_owned(),
-            state: "unavailable".to_owned(),
-        }]),
+        Err(_) => Ok((vec![service_capability("systemd", "unavailable")], false)),
     }
 }
 
 #[cfg(target_os = "linux")]
-fn collect_systemd_services() -> Result<Vec<ServiceSnapshot>, TelemetryError> {
+fn collect_systemd_services() -> Result<(Vec<ServiceSnapshot>, bool), TelemetryError> {
     use std::time::Duration;
     use zbus::blocking::connection::Builder;
 
@@ -379,7 +369,8 @@ fn collect_systemd_services() -> Result<Vec<ServiceSnapshot>, TelemetryError> {
         .deserialize()
         .map_err(|error| TelemetryError::Collection(error.to_string()))?;
 
-    let mut services = Vec::with_capacity(MAX_SERVICE_EVENTS);
+    let mut services = Vec::with_capacity(MAX_SERVICE_EVENTS.saturating_sub(1));
+    let mut truncated = false;
     for unit in units {
         let (
             name,
@@ -397,6 +388,7 @@ fn collect_systemd_services() -> Result<Vec<ServiceSnapshot>, TelemetryError> {
             continue;
         }
         if services.len() >= MAX_SERVICE_EVENTS.saturating_sub(1) {
+            truncated = true;
             break;
         }
         let state = format!("{active_state}/{sub_state}");
@@ -406,12 +398,20 @@ fn collect_systemd_services() -> Result<Vec<ServiceSnapshot>, TelemetryError> {
             state: state.chars().take(64).collect(),
         });
     }
-    Ok(services)
+    Ok((services, truncated))
+}
+
+fn service_capability(manager: &str, state: &str) -> ServiceSnapshot {
+    ServiceSnapshot {
+        manager: manager.to_owned(),
+        name: "__capability__".to_owned(),
+        state: state.to_owned(),
+    }
 }
 
 #[cfg(target_os = "windows")]
-fn platform_service_snapshots() -> Result<Vec<ServiceSnapshot>, TelemetryError> {
-    Ok(Vec::new())
+fn platform_service_snapshots() -> Result<(Vec<ServiceSnapshot>, bool), TelemetryError> {
+    Ok((Vec::new(), false))
 }
 
 #[derive(Debug, Clone)]
@@ -1014,6 +1014,27 @@ mod tests {
             assert!(!payload.contains_key("mac_address"));
             assert!(!payload.contains_key("ip_addresses"));
         }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn service_capability_is_reported_without_fabricating_service_state() {
+        let (services, truncated) = platform_service_snapshots().unwrap();
+        assert!(!truncated);
+        assert!(!services.is_empty());
+        let capability = services
+            .iter()
+            .find(|service| service.name == "__capability__")
+            .unwrap();
+        assert_eq!(capability.manager, "systemd");
+        assert!(matches!(
+            capability.state.as_str(),
+            "available" | "available-truncated" | "unsupported" | "unavailable"
+        ));
+        assert!(services
+            .iter()
+            .filter(|service| service.name != "__capability__")
+            .all(|service| service.name.ends_with(".service")));
     }
 
     #[test]
