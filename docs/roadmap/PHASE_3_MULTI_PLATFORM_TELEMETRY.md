@@ -86,7 +86,7 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 - [x] Telemetry request/response messages pass Rust/Python contract tests.
 - [x] Python Core ingests telemetry into Evidence with correlation and provenance preserved.
 - [ ] Limits, timeouts, truncation, permission denial, and unsupported states are tested.
-- [x] CI validates the initial Rust and Python telemetry slice on Windows and Linux.
+- [x] CI validates host/process/network and Windows SCM/Linux systemd service collectors, Python contracts, and Rust–Python IPC on Windows and Linux.
 - [x] No modifying or privileged operation is available in the Phase 3 collector/runtime surface.
 
 Phase 3 must not be marked complete until every exit criterion is met.
