@@ -173,11 +173,12 @@ No source-code implementation is authorized or performed as part of this audit.
 
 1. **Repository-aligned target tree:** existing path → target owner → planned change → phase → migration note.
 2. **Contract register:** every shared schema/API/message with version, producer, consumer, owner, limits, failure semantics and fixtures.
-3. **State-machine register:** Agent, task, assignment, investigation, lab scenario, approval and action lifecycles.
-4. **Security traceability matrix:** threat → boundary/control → owner → test → evidence.
-5. **Data lifecycle matrix:** classification → collection → storage → access → retention → export → deletion.
-6. **Dependency decision register:** candidate/selected status, version, license, OS support, maintenance, resource cost and ADR link.
-7. **Acceptance traceability matrix:** requirement ID → phase → measurable criterion → test/benchmark/review → artifact.
+3. **State-machine register:** [Cross-Phase State-Machine Register](../architecture/STATE_MACHINE_REGISTER.md) now provides the initial lifecycle inventory and transition constraints; each owning phase still needs detailed transition tables and test IDs.
+4. **Data lifecycle matrix:** [Data Lifecycle and Classification](../architecture/DATA_LIFECYCLE_AND_CLASSIFICATION.md) now establishes classifications and handling rules; retention periods, secret-store design, backup objectives and cloud-transfer policy remain Owner decisions.
+5. **Security traceability matrix:** threat → boundary/control → owner → test → evidence.
+6. **Acceptance traceability matrix:** requirement ID → phase → measurable criterion → test/benchmark/review → artifact.
+7. **Dependency decision register:** candidate/selected status, version, license, OS support, maintenance, resource cost and ADR link.
+
 8. **Phase handoff matrix:** prerequisite artifact, consumer phase, compatibility rule and gate condition.
 
 ## 5. Review protocol
