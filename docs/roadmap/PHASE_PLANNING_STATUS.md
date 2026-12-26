@@ -28,7 +28,7 @@ No application source code, database implementation, runtime feature, tool insta
 
 ## Initial cross-document audit
 
-The first cross-phase review is recorded in [Phases 3–13 Blueprint Gap Audit](PHASES_3_13_BLUEPRINT_GAP_AUDIT.md).
+The first cross-phase review is recorded in [Phases 3–13 Blueprint Gap Audit](PHASES_3_13_BLUEPRINT_GAP_AUDIT.md). The initial lifecycle and data governance baselines are now recorded in the [State-Machine Register](../architecture/STATE_MACHINE_REGISTER.md) and [Data Lifecycle and Classification Matrix](../architecture/DATA_LIFECYCLE_AND_CLASSIFICATION.md); phase-level refinement and Owner decisions remain open.
 
 The audit found that the current documents are a useful first-pass blueprint but are not yet implementation-ready. Highest-priority remediation areas are:
 - Canonical contract schemas, field semantics, limits, negative fixtures and compatibility rules.
@@ -54,6 +54,8 @@ A phase blueprint is considered prepared only when it defines:
 
 - [Contract register](../architecture/CONTRACT_REGISTER.md) — confirmed schemas and planned contract families.
 - [Repository target tree](../architecture/REPOSITORY_TARGET_TREE.md) — verified current modules and proposed target boundaries.
+- [State-machine register](../architecture/STATE_MACHINE_REGISTER.md) — cross-phase lifecycle design baseline.
+- [Data lifecycle and classification](../architecture/DATA_LIFECYCLE_AND_CLASSIFICATION.md) — cross-phase data handling baseline.
 - [Cross-phase contracts](PHASES_3_13_CROSS_PHASE_CONTRACTS.md) — contract producers/consumers, Rust/Python ownership, trust boundaries, integration order and compatibility.
 - [Technology and dependency plan](PHASES_3_13_TECHNOLOGY_AND_DEPENDENCY_PLAN.md) — approved language allocation, candidate technology matrix, dependency selection gates, hardware constraints and open ADRs.
 - [Master implementation roadmap](MASTER_IMPLEMENTATION_ROADMAP.md) — approved phase delivery sequence.
