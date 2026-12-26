@@ -19,8 +19,8 @@ No application source code, database implementation, runtime feature, tool insta
 | 5 | Security authority and execution | [Phase 5 plan](PHASE_5_SECURITY_AUTHORITY_AND_EXECUTION.md) | Draft; remediation review required | Identity, permissions, approvals, Rust broker, bounded execution, verification; identity proof, receipt cryptography and operation catalogue remain | Partial policy foundation |
 | 6 | Universal model integration | [Phase 6 plan](PHASE_6_UNIVERSAL_MODEL_INTEGRATION.md) | Draft; remediation review required | Providers, models, runtimes, adapters, capability validation, secrets and usage; canonical streaming/request contracts remain | Partial adapter foundation |
 | 7 | Organization and agents | [Phase 7 plan](PHASE_7_ORGANIZATION_AND_AGENTS.md) | Draft; remediation review required | Owner/CEO/employee model, lifecycle, messaging, delegation and governance; structured Agent/task/message schemas remain | Not started |
-| 8 | Model workforce | [Phase 8 plan](PHASE_8_MODEL_WORKFORCE.md) | Draft; substantial expansion required | Groups, assignment precedence, routing, scheduling, budgets and fallback; deterministic scheduler and resource contracts remain | Not started |
-| 9 | Brain, Memory and reasoning | [Phase 9 plan](PHASE_9_BRAIN_MEMORY_AND_REASONING.md) | Draft; remediation review required | Knowledge model, memory lifecycle, evidence-grounded reasoning and evaluation; schemas, retention and evaluation method remain | Partial foundation |
+| 8 | Model workforce | [Phase 8 plan](PHASE_8_MODEL_WORKFORCE.md) | Expanded engineering specification; schemas and algorithm/test IDs still required | Entity fields, deterministic routing, reservations, fairness, hardware admission, budget provenance, failure recovery and Owner decisions are now detailed | Not started |
+| 9 | Brain, Memory and reasoning | [Phase 9 plan](PHASE_9_BRAIN_MEMORY_AND_REASONING.md) | Expanded engineering specification; canonical schemas and evaluation fixtures still required | Knowledge/memory/hypothesis fields, epistemic semantics, scope isolation, retrieval, lifecycle, deletion, evaluation and recovery are now detailed | Partial foundation |
 | 10 | Investigation and cyber intelligence | [Phase 10 plan](PHASE_10_INVESTIGATION_AND_CYBER_INTELLIGENCE.md) | Draft; remediation review required | Case lifecycle, scope, timelines, hypotheses, intelligence adapters and reports; state machine and report contracts remain | Partial foundation |
 | 11 | Dashboard and interfaces | [Phase 11 plan](PHASE_11_DASHBOARD_AND_INTERFACES.md) | Draft; remediation review required | Dashboard, API, CLI, voice, authorization and accessibility; Core API/event contracts and session model remain | Partial placeholders |
 | 12 | Controlled cyber lab | [Phase 12 plan](PHASE_12_CONTROLLED_CYBER_LAB.md) | Draft; remediation review required | Isolation, topology, scenario manifests, safety, reset and evaluation; enforceable isolation verification remains | Synthetic foundation only |
@@ -68,11 +68,12 @@ A phase blueprint is considered prepared only when it defines:
 
 1. Reconcile the actual repository tree with every proposed module and identify existing code to preserve.
 2. Define the shared contract register and audit event lifecycle.
-3. Complete phase-level schemas, state machines, failure semantics and data lifecycle.
-4. Refine the initial [Security Traceability Matrix](../security/SECURITY_TRACEABILITY_MATRIX.md) into phase-specific threat models and named tests.
-5. Refine the initial [Acceptance Traceability Matrix](../testing/ACCEPTANCE_TRACEABILITY_MATRIX.md) with exact test IDs, numeric thresholds and artifact locations.
-6. Reconcile phase dependencies, technology decisions, documentation links and status semantics.
-7. Re-review each phase plan against the canonical architecture and accepted ADRs.
+3. Convert the Phase 8 workforce and Phase 9 knowledge/memory field inventories into canonical schema specifications and fixtures.
+4. Complete phase-level schemas, state machines, failure semantics and data lifecycle.
+5. Refine the initial [Security Traceability Matrix](../security/SECURITY_TRACEABILITY_MATRIX.md) into phase-specific threat models and named tests.
+6. Refine the initial [Acceptance Traceability Matrix](../testing/ACCEPTANCE_TRACEABILITY_MATRIX.md) with exact test IDs, numeric thresholds and artifact locations.
+7. Reconcile phase dependencies, technology decisions, documentation links and status semantics.
+8. Re-review each phase plan against the canonical architecture and accepted ADRs.
 
 No source-code implementation or dependency installation is part of this review stage.
 
