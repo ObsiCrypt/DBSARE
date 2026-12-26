@@ -8,7 +8,7 @@
 **Status:** Accepted and implemented for the Phase 2 observe-only boundary. Linux Unix domain sockets; Windows named pipes; Rust `interprocess` listener; Python native client adapters; 4-byte big-endian JSON framing; OS-level peer access controls. See [ADR-014](ADR-014-LOCAL-IPC-TRANSPORT.md).
 
 ## ADR-015 — Multi-Platform Telemetry Event Contract
-**Status:** Accepted for Phase 3 implementation. Rust owns read-only Windows/Linux collection and emits a shared, provenance-bearing Telemetry Event v1 contract. Initial scope: host, process, and network-interface snapshots; service enumeration remains a platform-specific Phase 3 work package. See [ADR-015](ADR-015-TELEMETRY-EVENT-CONTRACT.md).
+**Status:** Accepted; initial Phase 3 implementation is present. Rust owns read-only Windows/Linux collection and emits the shared, provenance-bearing Telemetry Event v1 contract. Host, process, network-interface snapshots and Windows SCM/Linux systemd D-Bus service enumeration are implemented in the current repository baseline. Live timeout/permission-denial, resource-load and collector lifecycle/restart acceptance remains open. See [ADR-015](ADR-015-TELEMETRY-EVENT-CONTRACT.md).
 
 ### ADR-016 — Rust Toolchain and MSRV Baseline
 
