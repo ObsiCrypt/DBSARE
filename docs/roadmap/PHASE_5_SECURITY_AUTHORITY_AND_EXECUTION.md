@@ -120,7 +120,7 @@ Use existing Phase 2 IPC and OS peer controls as the transport foundation. Prefe
 - [ ] Postconditions are independently verified.
 - [ ] Windows/Linux security test suites pass.
 
-## 11. Dependencies and handoff
+## 11. Detailed lifecycle specification\n\nThe phase-owned transition tables, authoritative state owners, audit transaction boundaries, broker crash semantics, verification lifecycle, deterministic test IDs and Owner blockers are specified in [Phase 5 Security Lifecycle and Transition Specification](../security/PHASE_5_SECURITY_STATE_TRANSITIONS.md). That document refines this plan; it does not claim implementation or authorize modifying operations.\n\n## 12. Dependencies and handoff
 
 Depends on Phases 1–2 contracts/IPC and Phase 4 evidence/audit foundations. Establishes the authority boundary required by Phases 7–12. No later Agent, model, dashboard, or lab component may bypass this broker.
 
