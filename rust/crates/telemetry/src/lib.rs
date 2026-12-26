@@ -22,6 +22,7 @@ pub const COLLECTOR_NAME: &str = "dbsare.telemetry";
 pub const COLLECTOR_VERSION: &str = "0.1.0";
 pub const MAX_PROCESS_EVENTS: usize = 128;
 pub const MAX_NETWORK_INTERFACES: usize = 32;
+pub const MAX_SERVICE_EVENTS: usize = 256;
 pub const MAX_TELEMETRY_BATCH_BYTES: usize = 40 * 1024;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -230,6 +231,22 @@ impl TelemetryCollector {
             )?);
         }
 
+        let service_snapshots = platform_service_snapshots()?;
+        let service_truncated = service_snapshots.len() > MAX_SERVICE_EVENTS;
+        for service in service_snapshots.into_iter().take(MAX_SERVICE_EVENTS) {
+            events.push(build_event(
+                "service.snapshot",
+                json!({
+                    "manager": service.manager,
+                    "name": service.name,
+                    "state": service.state,
+                }),
+                observed_at,
+                correlation.clone(),
+                service_collection_method(),
+            )?);
+        }
+
         for event in &events {
             event.validate()?;
         }
@@ -237,7 +254,7 @@ impl TelemetryCollector {
         let mut batch = TelemetryBatch {
             observed_at_unix_ms: observed_at,
             events,
-            truncated: process_truncated || network_truncated,
+            truncated: process_truncated || network_truncated || service_truncated,
         };
         loop {
             let serialized_size = serde_json::to_vec(&batch)
@@ -250,6 +267,12 @@ impl TelemetryCollector {
                 .events
                 .iter()
                 .rposition(|event| event.event_type == "network_interface.snapshot")
+                .or_else(|| {
+                    batch
+                        .events
+                        .iter()
+                        .rposition(|event| event.event_type == "service.snapshot")
+                })
                 .or_else(|| {
                     batch
                         .events
@@ -267,6 +290,118 @@ impl TelemetryCollector {
         }
         Ok(batch)
     }
+}
+
+
+#[derive(Debug, Clone)]
+struct ServiceSnapshot {
+    manager: String,
+    name: String,
+    state: String,
+}
+
+fn service_collection_method() -> &'static str {
+    #[cfg(target_os = "linux")]
+    {
+        "systemd.dbus.ListUnits"
+    }
+    #[cfg(target_os = "windows")]
+    {
+        "windows.scm.EnumServicesStatusEx"
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn platform_service_snapshots() -> Result<Vec<ServiceSnapshot>, TelemetryError> {
+    if !std::path::Path::new("/run/systemd/system").exists() {
+        return Ok(vec![ServiceSnapshot {
+            manager: "systemd".to_owned(),
+            name: "__capability__".to_owned(),
+            state: "unsupported".to_owned(),
+        }]);
+    }
+
+    match collect_systemd_services() {
+        Ok(services) => {
+            let mut snapshots = Vec::with_capacity(services.len().saturating_add(1));
+            snapshots.push(ServiceSnapshot {
+                manager: "systemd".to_owned(),
+                name: "__capability__".to_owned(),
+                state: "available".to_owned(),
+            });
+            snapshots.extend(services);
+            Ok(snapshots)
+        }
+        Err(_) => Ok(vec![ServiceSnapshot {
+            manager: "systemd".to_owned(),
+            name: "__capability__".to_owned(),
+            state: "unavailable".to_owned(),
+        }]),
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn collect_systemd_services() -> Result<Vec<ServiceSnapshot>, TelemetryError> {
+    use std::time::Duration;
+    use zbus::blocking::connection::Builder;
+
+    type UnitRow = (
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+        zbus::zvariant::OwnedObjectPath,
+        u32,
+        String,
+        zbus::zvariant::OwnedObjectPath,
+    );
+
+    let connection = Builder::system()
+        .map_err(|error| TelemetryError::Collection(error.to_string()))?
+        .method_timeout(Duration::from_secs(3))
+        .max_queued(16)
+        .build()
+        .map_err(|error| TelemetryError::Collection(error.to_string()))?;
+
+    let response = connection
+        .call_method(
+            Some("org.freedesktop.systemd1"),
+            "/org/freedesktop/systemd1",
+            Some("org.freedesktop.systemd1.Manager"),
+            "ListUnits",
+            &(),
+        )
+        .map_err(|error| TelemetryError::Collection(error.to_string()))?;
+
+    let units: Vec<UnitRow> = response
+        .body()
+        .deserialize()
+        .map_err(|error| TelemetryError::Collection(error.to_string()))?;
+
+    let mut services = Vec::with_capacity(MAX_SERVICE_EVENTS);
+    for unit in units {
+        let (name, _description, load_state, active_state, sub_state, _following, _path, _job_id, _job_type, _job_path) = unit;
+        if !name.ends_with(".service") || load_state == "not-found" {
+            continue;
+        }
+        if services.len() >= MAX_SERVICE_EVENTS.saturating_sub(1) {
+            break;
+        }
+        let state = format!("{active_state}/{sub_state}");
+        services.push(ServiceSnapshot {
+            manager: "systemd".to_owned(),
+            name: name.chars().take(256).collect(),
+            state: state.chars().take(64).collect(),
+        });
+    }
+    Ok(services)
+}
+
+#[cfg(target_os = "windows")]
+fn platform_service_snapshots() -> Result<Vec<ServiceSnapshot>, TelemetryError> {
+    Ok(Vec::new())
 }
 
 #[derive(Debug, Clone)]
