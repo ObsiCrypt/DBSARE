@@ -61,7 +61,7 @@ No source-code implementation is authorized or performed as part of this audit.
 - The Phase 4–7 field-level Markdown draft now defines Actor Identity, Permission Grant, Action Proposal, Policy Decision, Approval Request/Receipt and Execution/Verification fields. Remaining: authenticate the broker peer, choose cryptographic/key lifecycle design through ADR, define the first read-only operation catalogue and parameter limits, and add adversarial fixture IDs.
 - Specify approval canonicalization, nonce/replay handling, signing/MAC choice, key custody, rotation and recovery as an explicit ADR decision.
 - Define the initial observe-only operation catalogue, parameter schemas, target binding and prohibited operation classes.
-- Specify broker startup, crash, restart, policy refresh, revocation propagation and audit-unavailable behavior.
+- A phase-owned transition specification now defines grant, proposal, approval, broker, verification and audit boundaries, including crash/recovery semantics and planned test IDs P5-SM-001–020. Remaining: validate platform peer authentication design, settle crypto/audit ADRs, define per-operation limits and execute the mapped tests.
 - Define independent postcondition evidence sources and what happens when verification is inconclusive.
 - Add a threat-to-control-to-test traceability matrix and platform-specific privilege/identity model.
 
@@ -171,7 +171,7 @@ No source-code implementation is authorized or performed as part of this audit.
 ## 4. Required shared artifacts before the blueprint gate closes
 
 1. **Repository-aligned target tree:** existing path → target owner → planned change → phase → migration note.
-2. **Contract register:** every shared schema/API/message with version, producer, consumer, owner, limits, failure semantics and fixtures. The [Phase 4–7 Canonical Contract Specifications](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P4_P7.md) now provides the first consolidated field-level Markdown drafts; fixture IDs and exact limits remain open.
+2. **Contract register:** every shared schema/API/message with version, producer, consumer, owner, limits, failure semantics and fixtures. The [Phase 4–7 Canonical Contract Specifications](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P4_P7.md) now provides the first consolidated field-level Markdown drafts; fixture IDs and exact limits remain open. Phase 5's [Security Lifecycle and Transition Specification](../security/PHASE_5_SECURITY_STATE_TRANSITIONS.md) adds authoritative transition tables and planned test IDs.
 3. **State-machine register:** [Cross-Phase State-Machine Register](../architecture/STATE_MACHINE_REGISTER.md) now provides the initial lifecycle inventory and transition constraints; each owning phase still needs detailed transition tables and test IDs.
 4. **Data lifecycle matrix:** [Data Lifecycle and Classification](../architecture/DATA_LIFECYCLE_AND_CLASSIFICATION.md) now establishes classifications and handling rules; retention periods, secret-store design, backup objectives and cloud-transfer policy remain Owner decisions.
 5. **Security traceability matrix:** [Security Traceability Matrix](../security/SECURITY_TRACEABILITY_MATRIX.md) now maps the initial threat set to controls and planned verification; detailed threat models and executed test evidence remain open.
