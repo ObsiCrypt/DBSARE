@@ -34,7 +34,7 @@ The workspace toolchain is pinned to Rust 1.89.0 under ADR-016. The telemetry de
 - Rust owns collection and platform adaptation; Python owns evidence ingestion, normalization, correlation, and investigation workflows.
 - Windows and Linux share one event schema while retaining platform-specific capability reporting.
 - `sysinfo` is an implementation dependency for host-memory snapshots, not a public DBSARE contract. Process and network collection remain behind separate platform adapters. Each implementation can be replaced after parity tests.
-- Service discovery and initial capability reporting are implemented for Windows SCM and Linux systemd. Phase 3 remains open for scheduling/lifecycle integration, deterministic timeout/truncation/permission tests, and full acceptance.
+- Service discovery and initial capability reporting are implemented for Windows SCM and Linux systemd. Phase 3 remains open for live D-Bus timeout and SCM permission-denial integration tests, resource-load testing, scheduling/lifecycle integration, and full acceptance.
 
 ## References
 
