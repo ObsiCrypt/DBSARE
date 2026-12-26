@@ -15,6 +15,7 @@ This index maps the canonical DBSARE documentation. GitHub repository ObsiCrypt/
 - docs/roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md — Phase 2 IPC boundary scope, security invariants, and acceptance criteria.
 - docs/roadmap/PHASE_3_MULTI_PLATFORM_TELEMETRY.md — Phase 3 telemetry work packages, privacy baseline, and acceptance criteria.
 - docs/architecture/ADR-015-TELEMETRY-EVENT-CONTRACT.md — accepted Telemetry Event v1 and collection boundary.
+- docs/architecture/ADR-016-RUST-TOOLCHAIN-BASELINE.md — accepted Rust 1.89.0 MSRV and reproducible dependency baseline.
 - docs/architecture/ADR-013-PHASE-1-FOUNDATION.md — accepted Phase 1 technical defaults.
 - docs/architecture/ADR-014-LOCAL-IPC-TRANSPORT.md — accepted Phase 2 local IPC transport decision.
 - docs/architecture/RUST_WORKSPACE.md — Rust workspace structure and build commands.
