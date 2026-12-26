@@ -13,6 +13,8 @@ This index maps the canonical DBSARE documentation. GitHub repository ObsiCrypt/
 - docs/STATUS.md — current repository-only implementation status.
 - docs/roadmap/PHASE_STATUS.md — implementation status based on repository evidence.
 - docs/roadmap/PHASE_PLANNING_STATUS.md — separate planning readiness register for Phases 3–13.
+- docs/roadmap/PHASES_3_13_CROSS_PHASE_CONTRACTS.md — producer/consumer ownership, shared envelopes, trust boundaries and integration sequence.
+- docs/roadmap/PHASES_3_13_TECHNOLOGY_AND_DEPENDENCY_PLAN.md — technology candidates, selection gates, dependency policy and open ADRs.
 - docs/roadmap/MASTER_IMPLEMENTATION_ROADMAP.md — phase sequence and delivery outcomes.
 - docs/roadmap/PHASE_EXECUTION.md — phase execution companion.
 - docs/roadmap/PHASE_1_SHARED_FOUNDATION.md — Phase 1 scope, work packages, and acceptance criteria.
