@@ -328,7 +328,7 @@ pub fn read_envelope_timeout<R: Read>(
 /// Read a response-drain acknowledgement from a nonblocking local IPC stream.
 /// Some Windows named-pipe implementations report a temporary empty read as
 /// `Ok(0)`; unlike normal frame reads, this control read retries until timeout.
-pub fn read_envelope_ack_timeout<R: Read>(
+pub fn read_envelope_retry_empty_timeout<R: Read>(
     reader: &mut R,
     timeout: Duration,
 ) -> Result<IpcEnvelope, IpcError> {
@@ -342,6 +342,14 @@ pub fn read_envelope_ack_timeout<R: Read>(
     let envelope: IpcEnvelope = serde_json::from_slice(&payload).map_err(IpcError::InvalidJson)?;
     envelope.validate()?;
     Ok(envelope)
+}
+
+/// Read an acknowledgement while tolerating transient empty reads from local IPC.
+pub fn read_envelope_ack_timeout<R: Read>(
+    reader: &mut R,
+    timeout: Duration,
+) -> Result<IpcEnvelope, IpcError> {
+    read_envelope_retry_empty_timeout(reader, timeout)
 }
 
 pub fn write_envelope_timeout<W: Write>(
