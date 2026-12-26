@@ -39,6 +39,8 @@ This directory contains the canonical architecture, phase plans, engineering spe
 - [Cross-language contracts](architecture/CROSS_LANGUAGE_CONTRACTS.md)
 - [Contract register](architecture/CONTRACT_REGISTER.md) — existing schema inventory and planned cross-phase contracts.
 - [Repository target tree](architecture/REPOSITORY_TARGET_TREE.md) — verified current paths mapped to proposed phase boundaries.
+- [State-machine register](architecture/STATE_MACHINE_REGISTER.md) — lifecycle states, transition constraints and required tests.
+- [Data lifecycle and classification](architecture/DATA_LIFECYCLE_AND_CLASSIFICATION.md) — classification, processing, retention, export and deletion rules.
 - [Organization architecture](organization/ORGANIZATION_ARCHITECTURE.md)
 - [Universal model architecture](models/UNIVERSAL_MODEL_ARCHITECTURE.md)
 - [Model groups and assignments](models/MODEL_GROUPS_AND_ASSIGNMENTS.md)
