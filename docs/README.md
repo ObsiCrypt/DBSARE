@@ -38,6 +38,7 @@ This directory contains the canonical architecture, phase plans, engineering spe
 - [Rust/Python boundaries](architecture/RUST_PYTHON_BOUNDARIES.md)
 - [Cross-language contracts](architecture/CROSS_LANGUAGE_CONTRACTS.md)
 - [Contract register](architecture/CONTRACT_REGISTER.md) — existing schema inventory and planned cross-phase contracts.
+- [Repository target tree](architecture/REPOSITORY_TARGET_TREE.md) — verified current paths mapped to proposed phase boundaries.
 - [Organization architecture](organization/ORGANIZATION_ARCHITECTURE.md)
 - [Universal model architecture](models/UNIVERSAL_MODEL_ARCHITECTURE.md)
 - [Model groups and assignments](models/MODEL_GROUPS_AND_ASSIGNMENTS.md)
