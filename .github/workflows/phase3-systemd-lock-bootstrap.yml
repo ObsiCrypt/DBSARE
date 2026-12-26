@@ -18,7 +18,9 @@ jobs:
           toolchain: 1.89.0
       - name: Resolve dependencies and compile workspace
         working-directory: rust
-        run: cargo check --workspace --all-targets
+        run: |
+          cargo generate-lockfile
+          cargo check --workspace --all-targets
 
         working-directory: rust
         run: cargo check --workspace --all-targets
