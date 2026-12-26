@@ -309,7 +309,7 @@ fn service_collection_method() -> &'static str {
     }
 }
 
-#[cfg(any(target_os = "linux", test))]
+#[cfg(target_os = "linux")]
 const SYSTEMD_DBUS_METHOD_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(3);
 
 #[cfg(any(target_os = "linux", test))]
