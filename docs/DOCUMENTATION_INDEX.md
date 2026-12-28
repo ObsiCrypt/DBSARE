@@ -5,6 +5,9 @@ This index maps the canonical DBSARE documentation. GitHub repository ObsiCrypt/
 ## Project identity and governance
 
 - docs/PROJECT_IDENTITY.md — canonical owner, author, maintainer, and attribution policy.
+- LICENSE — proprietary usage restrictions; no general open-source license.
+- COPYRIGHT.md — copyright holder and scope notice.
+- docs/LEGAL_AND_IP_POLICY.md — repository publication, third-party rights, contributions, and IP documentation policy.
 
 ## Canonical references
 
