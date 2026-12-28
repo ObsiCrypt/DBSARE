@@ -1,8 +1,8 @@
 # Architectural Decision Register
 
 **Status:** Living register  
-**Authority:** Accepted decisions are constraints. Proposed items require Owner approval.  
-**Owner approval:** Master target architecture approved on 2026-12-25.
+**Authority:** Accepted architectural decisions and Owner-ratified phase baselines are binding constraints. Technical/evaluator inputs remain open until evidenced.  
+**Owner approval:** Master target architecture approved on 2026-12-25; Phase 4 and Phase 5–13 conservative decision baselines ratified on 2026-12-28.
 
 ## ADR-014 — Local IPC Transport
 **Status:** Accepted and implemented for the Phase 2 observe-only boundary. Linux Unix domain sockets; Windows named pipes; Rust `interprocess` listener; Python native client adapters; 4-byte big-endian JSON framing; OS-level peer access controls. See [ADR-014](ADR-014-LOCAL-IPC-TRANSPORT.md).
@@ -59,15 +59,25 @@ The following target decisions were explicitly approved by the Owner on 2026-12-
 ### ADR-013 — Phase 1 shared foundation defaults
 **Status:** Accepted for implementation — Owner authorized Phase 1 implementation on 2026-12-25. UUIDv4 identifiers, ContextVar correlation, JSON Schema Draft 2020-12 artifacts, layered portable configuration, standard-library JSON logging with redaction, stable error envelopes, health semantics, and explicit lifecycle states. See [ADR-013](ADR-013-PHASE-1-FOUNDATION.md).
 
-## Open decisions
+## Owner-ratified phase decision baselines — 2026-12-28
+
+### Phase 4 — Evidence and Environment
+**Status:** P4-OD-01–08 ratified. The accepted baselines cover deterministic canonical JSON/SHA-256 integrity checking (not source authentication), bounded Telemetry Event v1/JSON imports, telemetry-compatible entity identity boundaries, versioned retention/verified deletion, measured blob-store promotion, logically separate Audit with fail-closed protected-action dependency, local-only/redacted export by default, and deterministic evidence-pinned correlation with explicitly labelled confidence. See [Phase 4 Owner Decision Proposal](../evidence/PHASE_4_OWNER_DECISION_PROPOSAL.md).
+
+### Phases 5–13 — Security, models, organization, workforce, reasoning, investigation, interfaces, lab and PFE
+**Status:** Conservative policy baseline ratified. The Owner accepted local-first provider routing with explicit cloud allowlists, least-privilege Phase 5 enforcement, Owner authority and stable Agent identity, structured JSON runtime Agent definitions alongside `AGENT.md`, private-by-default memory, deterministic resource/budget constraints, Phase 5-gated evidence collection, local-only dashboard exposure by default, disposable/no-egress lab isolation, and evidence-based PFE/release claims. See [Phases 5–13 Owner Decision Baseline](../roadmap/PHASES_5_13_OWNER_DECISION_BASELINE.md).
+
+**Boundary:** Ratification does not choose unmeasured thresholds, initial provider/runtime, cryptographic/key-store adapters, physical Audit topology, GUI/transport framework, lab isolation technology, or evaluator-owned PFE values. These remain technical ADR, deployment, measurement, or evaluator evidence items—not pending approval of the accepted conservative policy.
+
+## Open technical decisions and evidence
 
 - Compatibility tooling and migration policy for future contract families beyond Error/Audit Event v1.
 - Graph and long-term memory storage.
 - Dashboard frontend framework.
 - Sandbox/isolation technology.
 - Initial employee and department roster.
-- Model provider priority and pricing source.
-- Model quality evaluation and routing policy.
+- Initial provider/runtime selection and verified pricing source.
+- Model quality evaluation datasets and the detailed soft-ranking profile within the ratified local-first/hard-constraint policy.
 - Windows privilege strategy and Linux service packaging.
 - Rust/Python process boundaries per subsystem.
 - Future multi-version IPC negotiation and process-instance authentication beyond the OS-user trust principal.
