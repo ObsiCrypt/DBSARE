@@ -240,11 +240,6 @@ Provider-specific features are exposed as declared extensions; they must not sil
 - Provider fallback repeats data classification, allowlist, region, capability, budget and policy checks.
 - Local runtime startup/unload/crash recovery is bounded on Windows and Linux.
 
-### 9. Owner decisions still open
+### 9. Owner-ratified baseline and remaining engineering evidence
 
-1. Which local runtime is the first supported runtime for the target hardware and Linux/Windows requirements?
-2. Which cloud provider is first, and which data classes may it receive?
-3. Is the initial adapter contract OpenAI-compatible only, or should native provider features be represented from the first release?
-4. Which model capability test suite and expiry policy are required?
-5. Which provider endpoint regions/retention terms are acceptable?
-6. Which credential store is approved on Windows and Linux?
+The provider-neutral adapter, local-first/cloud-allowlist, capability-proof, and credential-reference baselines are ratified in [Phases 5–13 Owner Decision Baseline](PHASES_5_13_OWNER_DECISION_BASELINE.md). Initial provider/runtime selection, provider terms/regions, capability conformance fixtures, and Windows/Linux secret-store adapters remain evidence-backed deployment/ADR work; no provider or runtime is assumed approved merely by this policy baseline.
