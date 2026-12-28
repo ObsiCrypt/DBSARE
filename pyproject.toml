@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dbsare"
 version = "0.1.0"
-description = "DBSARE — Evidence-grounded AI Cyber Defense System"
+description = "Dynamic Behavioral Security & Adaptive Reasoning Engine"
 requires-python = ">=3.10"
 dependencies = []
 
