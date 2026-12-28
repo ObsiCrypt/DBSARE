@@ -210,4 +210,4 @@ Each owning phase must refine its row into a complete transition table containin
 - Recovery after process or host failure.
 - Unit, contract, integration and adversarial test IDs.
 
-The Phase 8–13 deterministic test catalogue is maintained in [Phases 8–13 Deterministic Test Specification](../testing/PHASES_8_13_DETERMINISTIC_TEST_SPECIFICATION.md). This register is a cross-phase index, not a substitute for those detailed phase specifications.
+Deterministic test catalogues for the later phases are maintained in [Phases 6–7 Deterministic Test Specification](../testing/PHASES_6_7_DETERMINISTIC_TEST_SPECIFICATION.md) and [Phases 8–13 Deterministic Test Specification](../testing/PHASES_8_13_DETERMINISTIC_TEST_SPECIFICATION.md). Phase 3, 4 and 5 detailed test mappings remain in their respective lifecycle specifications. This register is a cross-phase index, not a substitute for those detailed phase specifications.
