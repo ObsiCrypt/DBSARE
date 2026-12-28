@@ -1,10 +1,12 @@
 """Evidence collection boundary, normalization hooks, and integrity primitives."""
+from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import hashlib
 import json
 import uuid
 from typing import Any
+
 
 @dataclass
 class Evidence:
@@ -16,23 +18,40 @@ class Evidence:
     sha256: str = ""
 
     def __post_init__(self) -> None:
-        if not self.source.strip() or not self.kind.strip():
-            raise ValueError("evidence source and kind are required")
+        if not isinstance(self.source, str) or not self.source.strip():
+            raise ValueError("evidence source is required")
+        if not isinstance(self.kind, str) or not self.kind.strip():
+            raise ValueError("evidence kind is required")
         if not isinstance(self.payload, dict):
             raise TypeError("evidence payload must be a dictionary")
-        canonical = self.canonical_payload()
-        raw = f"{self.source}|{self.kind}|{self.id}|{self.observed_at}|{canonical}".encode()
-        self.sha256 = hashlib.sha256(raw).hexdigest()
+        self.payload = deepcopy(self.payload)
+        calculated = self.calculate_hash()
+        if self.sha256 and self.sha256 != calculated:
+            raise ValueError("evidence integrity verification failed during construction")
+        self.sha256 = calculated
 
     def canonical_payload(self) -> str:
-        return json.dumps(self.payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        return json.dumps(self.payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+
+    def calculate_hash(self) -> str:
+        raw = f"{self.source}|{self.kind}|{self.id}|{self.observed_at}|{self.canonical_payload()}".encode("utf-8")
+        return hashlib.sha256(raw).hexdigest()
+
+    def verify_integrity(self) -> bool:
+        try:
+            return self.calculate_hash() == self.sha256
+        except (TypeError, ValueError):
+            return False
 
     def as_dict(self) -> dict[str, Any]:
+        if not self.verify_integrity():
+            raise ValueError(f"evidence integrity check failed: {self.id}")
         return {
             "id": self.id, "source": self.source, "kind": self.kind,
-            "observed_at": self.observed_at, "payload": self.payload,
+            "observed_at": self.observed_at, "payload": deepcopy(self.payload),
             "sha256": self.sha256,
         }
+
 
 class EvidencePipeline:
     def __init__(self) -> None:
@@ -44,10 +63,16 @@ class EvidencePipeline:
         return item
 
     def get(self, evidence_id: str) -> Evidence | None:
-        return next((item for item in self.items if item.id == evidence_id), None)
+        item = next((entry for entry in self.items if entry.id == evidence_id), None)
+        if item is not None and not item.verify_integrity():
+            raise ValueError(f"evidence integrity check failed: {evidence_id}")
+        return item
 
     def by_kind(self, kind: str) -> list[Evidence]:
-        return [item for item in self.items if item.kind == kind]
+        matches = [item for item in self.items if item.kind == kind]
+        if any(not item.verify_integrity() for item in matches):
+            raise ValueError("evidence integrity check failed")
+        return matches
 
     def export(self) -> list[dict[str, Any]]:
         return [item.as_dict() for item in self.items]

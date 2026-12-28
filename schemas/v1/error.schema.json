@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DBSARE Error Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "code",
+    "message",
+    "retryable"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dbsare.error"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "code": {
+      "enum": [
+        "configuration_error",
+        "validation_error",
+        "not_found",
+        "conflict",
+        "unavailable",
+        "internal_error",
+        "policy_denied"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "retryable": {
+      "type": "boolean"
+    }
+  }
+}

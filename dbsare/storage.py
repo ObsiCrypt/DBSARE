@@ -4,6 +4,9 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+from .evidence import Evidence
+
+
 class SQLiteStore:
     def __init__(self, path: str) -> None:
         Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -27,9 +30,11 @@ class SQLiteStore:
         ).fetchone()
 
     def put_evidence(self, evidence: Any) -> None:
+        if not isinstance(evidence, Evidence) or not evidence.verify_integrity():
+            raise ValueError("refusing to persist invalid or modified evidence")
         self.db.execute(
             "INSERT OR REPLACE INTO evidence VALUES (?, ?, ?, ?, ?, ?)",
-            (evidence.id, evidence.source, evidence.kind, json.dumps(evidence.payload, ensure_ascii=False),
+            (evidence.id, evidence.source, evidence.kind, json.dumps(evidence.payload, sort_keys=True, ensure_ascii=False),
              evidence.observed_at, evidence.sha256),
         )
         self.db.commit()
@@ -41,9 +46,16 @@ class SQLiteStore:
         ).fetchone()
         if not row:
             return None
+        payload = json.loads(row[3])
+        verified = Evidence(
+            source=row[1], kind=row[2], payload=payload, id=row[0],
+            observed_at=row[4], sha256=row[5],
+        )
+        if not verified.verify_integrity():
+            raise ValueError(f"stored evidence integrity check failed: {evidence_id}")
         return {
             "id": row[0], "source": row[1], "kind": row[2],
-            "payload": json.loads(row[3]), "observed_at": row[4], "sha256": row[5],
+            "payload": payload, "observed_at": row[4], "sha256": row[5],
         }
 
     def close(self) -> None:

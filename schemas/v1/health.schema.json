@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DBSARE Health Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "status",
+    "liveness",
+    "readiness",
+    "checked_at",
+    "runtime",
+    "platform",
+    "components",
+    "limitations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dbsare.health"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "status": {
+      "enum": [
+        "healthy",
+        "degraded",
+        "unhealthy"
+      ]
+    },
+    "liveness": {
+      "type": "boolean"
+    },
+    "readiness": {
+      "type": "boolean"
+    },
+    "checked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "runtime": {
+      "type": "object"
+    },
+    "platform": {
+      "type": "object"
+    },
+    "components": {
+      "type": "object"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

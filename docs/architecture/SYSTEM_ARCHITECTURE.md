@@ -1,59 +1,45 @@
 # System Architecture
 
-## Status
+**Canonical target architecture:** ../MASTER_ARCHITECTURE.md  
+**Status:** Existing subsystem overview; target design is maintained in the Master Architecture.
 
-**[Proposed] Phase 0 architecture**
+DBSARE is a Windows + Linux evidence-grounded AI Cyber Defense Engineer. It combines native platform telemetry, evidence, environment modeling, Brain, Memory, reasoning, investigation, organization/agents, universal model integration, policy-controlled actions, and audit.
 
-## Mission
+## Logical layers
 
-DBSARE is a Linux-native AI cybersecurity system that combines evidence collection, environment modeling, graph-oriented knowledge, persistent memory, reasoning, investigation, policy-controlled actions, and user interaction.
-
-## Layer model
-
-### Interaction Layer
-GUI, CLI and Voice provide access to the same DBSARE core.
-
-### Agent Core
-Coordinates state, capabilities, evidence, reasoning, investigation, memory and policy.
-
-### Reasoning Engine
-Transforms trusted/normalized context into hypotheses, analysis, recommendations and investigation decisions. An LLM may support this layer but does not own the architecture.
-
-### Investigation Engine
-Runs a stateful investigation lifecycle: identify event, identify assets, retrieve evidence, build timeline, correlate, form hypotheses, determine missing evidence, collect authorized evidence, analyze, explain, recommend, execute if authorized, verify and retain outcome.
-
-### Brain
-Represents cybersecurity entities and relationships.
-
-### Memory
-Retains contextual and historical information.
-
-### Environment Model
-Represents the current and historical state of the observed environment.
-
-### Evidence & Correlation
-Collects, parses, normalizes, stores and correlates observations.
-
-### Permission & Action System
-Controls all potentially modifying operations.
-
-### Observability
-Records system health, decisions, actions and audit events.
+1. **Interaction:** GUI, CLI, Voice.
+2. **Python Application and Intelligence:** Core orchestration, Organization, Agents, model integration, Brain, Memory, Reasoning, Investigation, Cybersecurity analysis, reporting.
+3. **Rust System and Enforcement:** native Windows/Linux adapters, high-throughput event processing, resource supervision, final authorization enforcement, and bounded execution where justified.
+4. **Shared Contracts:** versioned event, evidence, task, model, permission, action, audit, and health schemas.
+5. **Persistence:** evidence, Brain, Memory, organization state, model configuration, sessions, and audit with separate lifecycle policies.
 
 ## Master flow
 
-```
-Interaction
-   ↓
-Core
-   ├→ Reasoning ← Evidence / Environment / Knowledge
-   ├→ Investigation
-   ├→ Brain ↔ Environment
-   ├→ Memory ↔ Brain
-   ├→ Evidence → Collectors → Authorized Tools
-   └→ Actions → Policy / Approval → Linux
-```
+~~~text
+Owner / User
+ → GUI / CLI / Voice
+ → Python DBSARE Core
+ → Organization / Agents / Cybersecurity Intelligence
+ → Evidence / Brain / Memory / Reasoning / Investigation
+ → Action Proposal
+ → Policy and Approval
+ → Rust Enforcement Broker
+ → Windows or Linux
+ → Verification / Audit / Validated Memory
+~~~
 
-## Architectural invariant
+Telemetry follows the reverse direction: native platform adapters collect observations, normalize them to shared contracts, and feed the evidence pipeline.
 
-The LLM is replaceable. DBSARE must remain conceptually valid if its LLM backend changes or is temporarily unavailable.
+## Architectural invariants
+
+- Models are replaceable and never own system state or authority.
+- Evidence retains provenance; observations are not automatically conclusions.
+- Brain and Memory are separate.
+- CEO coordinates but is not a security authority or mandatory communication gateway.
+- Owner can directly communicate with an active employee.
+- Python proposes; Rust enforcement authorizes and executes privileged operations.
+- Windows and Linux adapters share normalized contracts.
+- No unrestricted autonomous shell.
+- GitHub is the sole source of truth for implementation status.
+
+For language allocation, organization, model integration, security, dashboard, and roadmap details, use docs/MASTER_ARCHITECTURE.md and plan.md.

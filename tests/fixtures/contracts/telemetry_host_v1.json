@@ -1,0 +1,25 @@
+{
+  "schema": "dbsare.telemetry-event",
+  "schema_version": 1,
+  "event_id": "123e4567-e89b-42d3-a456-426614174000",
+  "correlation_id": null,
+  "observed_at_unix_ms": 1798228800000,
+  "platform": "linux",
+  "event_type": "host.snapshot",
+  "collector": {
+    "name": "dbsare.sysinfo",
+    "version": "0.1.0",
+    "method": "sysinfo"
+  },
+  "sensitivity": "internal",
+  "payload": {
+    "os_name": "Linux",
+    "os_version": "6.8.0",
+    "kernel_version": "6.8.0",
+    "architecture": "x86_64",
+    "cpu_count": 8,
+    "memory_total_bytes": 16777216000,
+    "memory_used_bytes": 4194304000,
+    "uptime_seconds": 86400
+  }
+}

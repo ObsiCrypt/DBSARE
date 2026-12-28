@@ -1,1 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760"><style>text{font-family:Arial,sans-serif}.box{fill:#111827;stroke:#94a3b8;stroke-width:2}.core{fill:#1e1b4b;stroke:#a5b4fc;stroke-width:3}.ext{fill:#172554;stroke:#60a5fa;stroke-width:2}.t{fill:#fff;font-size:18px}.s{fill:#cbd5e1;font-size:14px}.a{stroke:#94a3b8;stroke-width:2;marker-end:url(#m)}</style><defs><marker id="m" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#94a3b8"/></marker></defs><rect width="1200" height="760" rx="24" fill="#020617"/><text x="50" y="55" class="t" font-size="30" font-weight="700">DBSARE System Architecture</text><rect x="60" y="100" width="250" height="110" rx="18" class="box"/><text x="85" y="145" class="t">Interaction Layer</text><text x="85" y="175" class="s">GUI • CLI • Voice</text><rect x="390" y="85" width="420" height="580" rx="22" class="core"/><text x="430" y="125" class="t" font-size="26">DBSARE Core</text><rect x="430" y="155" width="340" height="72" rx="14" class="box"/><text x="455" y="198" class="t">Reasoning Engine</text><rect x="430" y="245" width="340" height="72" rx="14" class="box"/><text x="455" y="288" class="t">Investigation Engine</text><rect x="430" y="335" width="160" height="72" rx="14" class="box"/><text x="465" y="378" class="t">Brain</text><rect x="610" y="335" width="160" height="72" rx="14" class="box"/><text x="640" y="378" class="t">Memory</text><rect x="430" y="425" width="340" height="72" rx="14" class="box"/><text x="455" y="468" class="t">Evidence + Correlation</text><rect x="430" y="515" width="340" height="72" rx="14" class="box"/><text x="455" y="558" class="t">Policy + Permissions</text><rect x="880" y="100" width="250" height="110" rx="18" class="ext"/><text x="905" y="145" class="t">LLM Backend</text><text x="905" y="175" class="s">Replaceable component</text><rect x="60" y="350" width="250" height="110" rx="18" class="ext"/><text x="85" y="395" class="t">Cyber Telemetry</text><text x="85" y="425" class="s">Authorized tools / logs / PCAP</text><rect x="880" y="350" width="250" height="110" rx="18" class="ext"/><text x="905" y="395" class="t">Linux Runtime</text><text x="905" y="425" class="s">Authorized actions</text><rect x="880" y="535" width="250" height="110" rx="18" class="ext"/><text x="905" y="580" class="t">Audit + Verification</text><text x="905" y="610" class="s">Outcome / evidence</text><path d="M310 155h80M810 190h70M310 405h80M810 550h70M600 227v18M600 317v18M510 407v18M690 407v18M600 497v18" class="a"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="980" viewBox="0 0 1400 980" role="img" aria-labelledby="title desc">
+<title id="title">DBSARE Windows and Linux Rust Python architecture</title>
+<desc id="desc">Owner-governed AI cyber defense architecture showing Windows and Linux telemetry, Rust native security boundary, Python intelligence and organization runtime, replaceable model providers, evidence and investigation, and dashboard interfaces.</desc>
+<defs>
+  <style>
+    text{font-family:Arial,sans-serif;fill:#f8fafc}
+    .h{font-size:30px;font-weight:700}.sub{font-size:17px;fill:#cbd5e1}
+    .label{font-size:20px;font-weight:700}.small{font-size:15px;fill:#dbeafe}
+    .box{fill:#111827;stroke:#64748b;stroke-width:2}.rust{fill:#3b1d12;stroke:#fb923c;stroke-width:2}
+    .python{fill:#142b45;stroke:#60a5fa;stroke-width:2}.core{fill:#211b4b;stroke:#a5b4fc;stroke-width:3}
+    .ext{fill:#102c2b;stroke:#2dd4bf;stroke-width:2}.line{stroke:#94a3b8;stroke-width:3;fill:none;marker-end:url(#arrow)}
+  </style>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3z" fill="#94a3b8"/></marker>
+</defs>
+<rect width="1400" height="980" rx="28" fill="#020617"/>
+<text x="60" y="62" class="h">DBSARE — Approved Target Architecture</text>
+<text x="60" y="94" class="sub">Windows + Linux • Rust + Python • Owner-governed • Model/provider agnostic</text>
+
+<rect x="60" y="135" width="1280" height="95" rx="18" class="ext"/>
+<text x="90" y="174" class="label">Owner — ObsiCrypt</text>
+<text x="90" y="204" class="small">Final project authority • Dashboard / CLI / Voice • Direct Agent communication</text>
+
+<rect x="60" y="275" width="1280" height="150" rx="18" class="box"/>
+<text x="90" y="312" class="label">Platform Telemetry — First-class Windows and Linux</text>
+<rect x="90" y="335" width="540" height="65" rx="12" class="rust"/>
+<text x="115" y="375" class="label">Windows Native Adapter (Rust)</text>
+<rect x="770" y="335" width="540" height="65" rx="12" class="rust"/>
+<text x="795" y="375" class="label">Linux Native Adapter (Rust)</text>
+
+<rect x="60" y="465" width="610" height="300" rx="18" class="core"/>
+<text x="90" y="505" class="label">Python Intelligence &amp; Organization Runtime</text>
+<rect x="90" y="530" width="250" height="80" rx="12" class="python"/>
+<text x="112" y="565" class="label">CEO Agent</text><text x="112" y="590" class="small">Coordination, delegation</text>
+<rect x="370" y="530" width="270" height="80" rx="12" class="python"/>
+<text x="392" y="565" class="label">Employee Agents</text><text x="392" y="590" class="small">Specialists and roles</text>
+<rect x="90" y="635" width="250" height="95" rx="12" class="python"/>
+<text x="112" y="675" class="label">Brain &amp; Memory</text><text x="112" y="702" class="small">Environment and knowledge</text>
+<rect x="370" y="635" width="270" height="95" rx="12" class="python"/>
+<text x="392" y="675" class="label">Reasoning &amp; Investigation</text><text x="392" y="702" class="small">Evidence-grounded analysis</text>
+
+<rect x="730" y="465" width="610" height="300" rx="18" class="box"/>
+<text x="760" y="505" class="label">Shared Contracts &amp; Security Boundary</text>
+<rect x="760" y="530" width="550" height="75" rx="12" class="ext"/>
+<text x="785" y="575" class="label">Versioned Telemetry / Evidence Contracts</text>
+<rect x="760" y="625" width="260" height="105" rx="12" class="rust"/>
+<text x="785" y="668" class="label">Rust Enforcement</text><text x="785" y="698" class="small">Final privileged-action gate</text>
+<rect x="1040" y="625" width="270" height="105" rx="12" class="box"/>
+<text x="1065" y="668" class="label">Policy &amp; Approval</text><text x="1065" y="698" class="small">Deny by default • Audit</text>
+
+<rect x="60" y="805" width="610" height="115" rx="18" class="ext"/>
+<text x="90" y="850" class="label">Replaceable Model Providers / Runtimes</text>
+<text x="90" y="882" class="small">Adapters • Capability validation • Groups • Assignments</text>
+<rect x="730" y="805" width="610" height="115" rx="18" class="ext"/>
+<text x="760" y="850" class="label">Bounded Actions • Verification • Audit</text>
+<text x="760" y="882" class="small">Only allowlisted operations after independent authorization</text>
+
+<path d="M700 230 V260 H700 V275 M360 425 V450 H365 V465 M1040 425 V450 H1035 V465 M365 765 V790 H365 V805 M1035 765 V790 H1035 V805" class="line"/>
+<path d="M670 575 H730 M670 675 H730" class="line"/>
+</svg>

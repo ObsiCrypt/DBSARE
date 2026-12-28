@@ -1,23 +1,41 @@
-# LLM Abstraction
+# Model Abstraction
+
+**Canonical target architecture:** ../MASTER_ARCHITECTURE.md  
+**Status:** Existing LLM abstraction foundation; universal model integration is proposed.
 
 ## Principle
 
-Qwen3 or another model is a replaceable backend, not DBSARE itself.
+Qwen3 or another model is a replaceable backend, not DBSARE itself. Core workflows must remain valid if a model provider is changed or temporarily unavailable.
 
-## Interface responsibility
+## Expand from LLM backend to universal model integration
 
-The abstraction should eventually define:
+The model layer should distinguish:
+- Provider.
+- Model and version.
+- Local artifact or remote endpoint.
+- Runtime.
+- Adapter.
+- Capability profile.
+- Model group.
+- Agent/task assignment.
+- Usage and health.
 
-- model invocation
-- structured input/output
-- context assembly
-- timeout/error handling
-- capability metadata
-- token/resource limits
-- model availability state
+Model families include LLM, VLM, multimodal, embedding, reranking, classification, anomaly detection, audio, and specialized ML models.
 
-The initial architecture must remain model-agnostic.
+## Interface responsibilities
 
-## DBSARE_AI_PFE
+- Model invocation and structured request/response.
+- Capability discovery and validation.
+- Context assembly and token/resource limits.
+- Streaming, cancellation, timeout, and error handling.
+- Health, rate limits, and fallback.
+- Usage, latency, and cost provenance.
+- Provider-specific data handling.
 
-Mechanistic interpretability experiments on candidate models are a separate research track and must not be confused with the DBSARE system architecture.
+## Compatibility rule
+
+A model is supported only when its artifact/API, runtime, adapter, dependencies, hardware, and required capabilities are validated. Do not claim universal compatibility from a model name or file format alone.
+
+## Research separation
+
+DBSARE_AI_PFE mechanistic-interpretability research remains separate from the production model registry and runtime.

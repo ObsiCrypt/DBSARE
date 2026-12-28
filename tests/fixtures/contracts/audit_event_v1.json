@@ -1,0 +1,1 @@
+{"schema":"dbsare.audit-event","schema_version":1,"actor":"core","event":"evidence_ingested","target":"evidence-123","result":"accepted","timestamp":"2026-12-25T00:00:00+00:00","correlation_id":"123e4567-e89b-42d3-a456-426614174000"}

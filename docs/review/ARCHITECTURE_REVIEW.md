@@ -1,41 +1,37 @@
-# Architecture Review — Phase 0 Baseline
+# Architecture Review — Historical Phase 0 Baseline
 
-## Review conclusion
+> **Historical review; superseded by the approved Master Architecture.**
+> This review records an earlier Linux-focused design baseline. It is retained for decision history and is not the current target architecture. The approved target is Windows + Linux with a hybrid Rust/Python architecture.
 
-The repository now contains a coherent Phase 0 architecture baseline. The central architectural principle is explicit:
+## Historical review conclusion
 
-> DBSARE is the complete cybersecurity AI system; the LLM is a replaceable component.
+At the time of this review, the repository contained a Phase 0 architecture baseline. The central principle remains valid: DBSARE is the complete cybersecurity AI system; an LLM is a replaceable component.
 
-## Strengths
+## Historical strengths
 
-- Clear separation of system responsibilities.
+- Separation between DBSARE and the LLM backend.
 - Evidence-first design.
 - Explicit Brain vs Memory distinction.
-- Investigation lifecycle is stateful and auditable.
-- Permission controls are outside model authority.
-- Untrusted tool output is treated as data.
-- Linux-native target is explicit.
-- PFE scope is separated from future research.
-- Planned vs implemented boundaries are documented.
+- Stateful investigation and verification.
+- Permission controls outside model authority.
+- Untrusted tool output treated as data.
+- Planned vs implemented boundaries.
 
-## Risks requiring future validation
+## Risks retained for future validation
 
 1. Graph/storage technology may affect Brain design.
 2. Memory retrieval strategy may affect reasoning quality.
 3. Evidence normalization across tools may be complex.
 4. Confidence models require empirical evaluation.
-5. Autonomous investigation introduces significant safety and reliability requirements.
-6. Resource-aware LLM execution must be validated on target hardware.
+5. Autonomous investigation introduces safety and reliability requirements.
+6. Resource-aware model execution requires target-hardware validation.
 
-## Open architectural decisions
+## Current authority
 
-- Brain storage technology
-- Memory storage/retrieval technology
-- Evidence serialization/storage
-- LLM runtime/model backend
-- Policy language/enforcement
-- Sandbox mechanism
-- GUI framework
-- Voice stack
+The approved architecture, accepted decisions, target platforms, language boundaries, and implementation phases are defined by:
+- docs/MASTER_ARCHITECTURE.md
+- docs/architecture/DECISION_REGISTER.md
+- docs/architecture/RUST_PYTHON_BOUNDARIES.md
+- plan.md
 
-These decisions remain intentionally open and must not be silently fixed during implementation.
+This review does not override those documents.

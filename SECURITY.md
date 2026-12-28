@@ -1,5 +1,8 @@
 # DBSARE Security Model
 
+**Project Owner and Security Contact:** [ObsiCrypt](https://github.com/ObsiCrypt)  
+For security reports, use the repository's private vulnerability reporting feature when available; do not disclose sensitive details in public issues.
+
 ## Scope
 
 DBSARE is intended for authorized cybersecurity environments only.
