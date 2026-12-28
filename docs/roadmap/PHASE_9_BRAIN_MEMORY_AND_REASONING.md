@@ -187,11 +187,6 @@ Report sample size, dataset version, scoring method, repeated-run variance and k
 - Reasoning summaries expose evidence, assumptions, uncertainty and conclusion but do not expose private chain-of-thought.
 - Evaluation is repeatable and reports data version, method, sample size and variance.
 
-### 9. Owner decisions still open
+### 9. Owner-ratified baseline and remaining engineering evidence
 
-1. Which memory categories are retained by default, and for how long?
-2. Which memory types may be shared between CEO, departments and employee Agents?
-3. Is semantic/vector retrieval required in the first implementation, or should structured retrieval be delivered first?
-4. Which local embedding models/runtimes are acceptable under the target hardware budget?
-5. Which assertions require Owner review before promotion to shared/system memory?
-6. What deletion exceptions apply to audit-linked investigation records and PFE evidence?
+The private-by-default memory scope, structured retrieval first, explicit epistemic semantics, Owner review for consequential shared-memory promotion, and policy-governed deletion baselines are ratified in [Phases 5–13 Owner Decision Baseline](PHASES_5_13_OWNER_DECISION_BASELINE.md). Remaining work is memory-class schema, scope/ACL fixtures, calibrated evaluation datasets if probabilities are claimed, retention-policy integration, embedding/runtime ADRs if vector retrieval is later justified, and deletion/backup verification.
