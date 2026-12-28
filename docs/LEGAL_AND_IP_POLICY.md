@@ -1,7 +1,7 @@
 # DBSARE Legal and Intellectual Property Policy
 
 **Policy owner:** ObsiCrypt (Montassar Ben Moussa Ben Mouhamed Marzouki)  
-**Project:** DBSARE — DeepBlackStone Adaptive Reasoning Engine  
+**Project:** DBSARE — Dynamic Behavioral Security &amp; Adaptive Reasoning Engine  
 **Copyright notice:** © 2025 ObsiCrypt. All rights reserved.  
 **Publication model:** Public GitHub repository; proprietary project.
 
