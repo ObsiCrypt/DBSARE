@@ -54,6 +54,7 @@ A phase blueprint is considered prepared only when it defines:
 
 - [Contract register](../architecture/CONTRACT_REGISTER.md) — confirmed schemas and planned contract families.
 - [Canonical Contract Specifications — Phases 4–7](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P4_P7.md) — field-level Markdown drafts for the first high-risk domain contracts.
+- [Canonical Contract Specifications — Phases 8–13](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P8_P13.md) — field-level drafts for workforce, memory/reasoning, investigation, interfaces, lab and PFE/release domains.
 - [Phase 5 Security Lifecycle and Transition Specification](../security/PHASE_5_SECURITY_STATE_TRANSITIONS.md) — authoritative Phase 5 grant, proposal, approval, broker, verification and audit transition tables.
 - [Phase 4 Evidence and Environment Lifecycle Specification](../evidence/PHASE_4_EVIDENCE_STATE_TRANSITIONS.md) — authoritative Phase 4 ingestion, derivation, entity, correlation, export and retention/deletion transitions.
 - [Repository target tree](../architecture/REPOSITORY_TARGET_TREE.md) — verified current modules and proposed target boundaries.
@@ -72,7 +73,7 @@ A phase blueprint is considered prepared only when it defines:
 
 1. Reconcile the actual repository tree with every proposed module and identify existing code to preserve.
 2. Define the shared contract register and audit event lifecycle.
-3. Convert Phase 4–7 field specifications into named positive/negative/boundary fixtures and refine Phase 8–10 contract families using the same template.
+3. Convert Phase 4–13 field specifications into canonical schemas with named positive/negative/boundary/compatibility fixtures.
 4. Complete phase-level state machines, failure semantics and data lifecycle.
 5. Finalize Phase 12 isolation technology comparison and Phase 13 Owner-approved benchmark/PFE acceptance thresholds.
 6. Refine the initial [Security Traceability Matrix](../security/SECURITY_TRACEABILITY_MATRIX.md) into phase-specific threat models and named tests.
