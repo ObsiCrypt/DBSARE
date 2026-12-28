@@ -184,12 +184,6 @@ Every sensitive mutation presents what will change, target, scope, consequences 
 - Accessibility and constrained-hardware budgets are measured and reviewed.
 - UI, CLI and Voice cannot bypass Phase 5 policy/broker enforcement.
 
-### 11. Owner decisions still open
+### 11. Owner-ratified baseline and remaining engineering evidence
 
-1. Which frontend framework and desktop packaging approach best fit Windows/Linux and laptop constraints?
-2. Which API transport and event update channel are selected?
-3. Should the dashboard be local-only by default with no LAN access, or is optional authenticated LAN access required?
-4. Which authentication method establishes the Owner session?
-5. Which accessibility target/standard is required for the PFE?
-6. Which voice STT/TTS components are local versus cloud, and what data classes may be transmitted?
-7. What offline read-only functionality is required?
+The local-only exposure default, Core-authoritative API, shared policy semantics across Dashboard/CLI/Voice, and freshness/Unknown display requirements are ratified in [Phases 5–13 Owner Decision Baseline](PHASES_5_13_OWNER_DECISION_BASELINE.md). Remaining work is framework/packaging and transport ADRs, platform-tested Owner authentication/session integration, accessibility target confirmation, offline workflow fixtures, and any explicit LAN/voice-cloud exception design.
