@@ -36,7 +36,20 @@
 | Maintainer | ObsiCrypt |
 | Repository | [ObsiCrypt/DBSARE](https://github.com/ObsiCrypt/DBSARE) |
 | Copyright | © 2025 ObsiCrypt (Montassar Ben Moussa Ben Mouhamed Marzouki) — [Full notice](COPYRIGHT.md) |
+| License | Proprietary — [LICENSE](LICENSE) · [Legal and IP Policy](docs/LEGAL_AND_IP_POLICY.md) |
 | Identity policy | [docs/PROJECT_IDENTITY.md](docs/PROJECT_IDENTITY.md) |
+
+## Ownership and license
+
+**DBSARE is proprietary software and documentation. All rights in original project materials are reserved by the identified rights holder, subject to third-party rights and applicable law.** This repository does not grant an open-source license or general permission to use, copy, modify, redistribute, or commercially exploit DBSARE.
+
+The repository is public for visibility and review. GitHub's own Terms of Service permit certain viewing and forking activities within GitHub.com; that platform permission is not a general project license or permission for external redistribution or commercial exploitation.
+
+- [Proprietary License and Usage Restrictions](LICENSE)
+- [Copyright Notice](COPYRIGHT.md)
+- [Legal and Intellectual Property Policy](docs/LEGAL_AND_IP_POLICY.md)
+
+Third-party components remain governed by their own licenses. Contributions do not automatically transfer ownership; separate written terms are required before project incorporation where rights need to be granted.
 
 ## Mission
 
@@ -328,6 +341,18 @@ Rust workspace, native platform adapters, and the future organization/model/dash
 ---
 
 # العربية
+
+## الملكية الفكرية والترخيص
+
+**DBSARE مشروع احتكاري (Proprietary)، وجميع الحقوق في المواد الأصلية التي يملكها صاحب الحقوق محفوظة، مع احترام حقوق الأطراف الثالثة والقانون المعمول به.** لا يمنح هذا المستودع ترخيصاً مفتوح المصدر، ولا يمنح إذناً عاماً باستعمال المشروع أو نسخه أو تعديله أو إعادة توزيعه أو استغلاله تجارياً.
+
+المستودع Public لغرض الاطلاع والمراجعة. وتظل حقوق العرض والـFork المحدودة التي تمنحها شروط GitHub لمستخدمي المنصة سارية داخل GitHub.com؛ لكنها لا تمثل ترخيصاً عاماً للمشروع ولا إذناً بإعادة التوزيع خارجه أو استغلاله تجارياً.
+
+- [الترخيص الاحتكاري وشروط الاستعمال](../LICENSE)
+- [إشعار حقوق المؤلف](../COPYRIGHT.md)
+- [سياسة الملكية الفكرية والقانونية](LEGAL_AND_IP_POLICY.md)
+
+تظل المكونات الخارجية خاضعة لتراخيص أصحابها. ولا تنقل المساهمات ملكيتها تلقائياً إلى صاحب المشروع؛ ويستلزم إدماج مساهمة تتطلب حقوقاً إضافية اتفاقاً كتابياً منفصلاً.
 
 ## ما هو DBSARE؟
 
