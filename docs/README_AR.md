@@ -114,16 +114,22 @@ Model Groups وAssignments تدعم Manual وGroup-Based وAutomatic وHybrid. �
 
 ## 9. حالة التنفيذ
 
-المعمارية معتمدة، لكن هذا لا يعني أن جميع مكوّناتها مبرمجة.
+Phases 0–2 مكتملة ومتحقق منها عبر CI ضمن نطاق كل مرحلة. المرحلة التالية هي Phase 3 — Multi-Platform Telemetry.
 
-- Phase 1 Shared Foundation مكتملة ومتحقق منها على فرع `phase-1/shared-foundation` عبر CI على Windows وLinux وPython 3.10–3.12 وRust 1.85.0.
-- اكتملت Python primitives للـIDs وCorrelation وConfiguration validation وStructured Logging مع redaction للـfields والرسائل وError/Health/Audit schemas وCore Lifecycle.
-- أضيف Rust Workspace أولي مع UUIDv4 validation وError/Audit Event v1 JSON serializers؛ نفس fixtures تُختبر في Python وRust. Health report ما زال Python-produced.
-- Windows Native Telemetry غير منفذة.
-- Linux Telemetry ما زالت محدودة.
-- Organization Engine وModel Groups وUniversal Registry مخططة.
-- Dashboard الحالية ليست واجهة إنتاجية متكاملة.
-- Phase 1 CI: Python 6/6 وRust 2/2 على Push وPull Request. لا تُعتبر ميزات المراحل اللاحقة Validated إلا بعد نجاح اختبارات قابلة لإعادة الإنتاج وتسجيل الدليل.
+- Phase 1 Shared Foundation مكتملة: IDs وCorrelation وObserve-only Configuration وStructured Logging وError/Health/Audit Contracts وCore Lifecycle.
+- Phase 2 Rust/Python Boundary مكتملة ضمن نطاق Local Observe-only IPC.
+- Rust يمتلك Listener على Linux باستخدام Unix Domain Sockets وعلى Windows باستخدام Named Pipes.
+- Python Core يتصل بالـRust Runtime عبر Client Adapter؛ Windows يستخدم Windows API عبر `ctypes`، وLinux يستخدم `socket.AF_UNIX`.
+- توجد OS-level peer controls وVersioned JSON Envelope v1 وFrame Limit بحجم 1 MiB وTimeouts وBackpressure وIdempotency.
+- Core يدير Startup وHealth Checks وGraceful Shutdown للـRust Runtime.
+- CI تحقق من Python وRust وCross-language IPC على Windows وLinux.
+- لا توجد Native Telemetry Collectors مكتملة بعد؛ ستبدأ في Phase 3.
+- Rust Enforcement Broker غير منفذ؛ لا توجد عمليات OS تعديلية أو Privileged ضمن IPC الحالي.
+- Brain وMemory وEvidence وReasoning وInvestigation لديها أساسات Python تحتاج إلى تطوير واختبارات إضافية.
+- Universal Model Registry وModel Groups وOrganization Engine والـCEO والـEmployee Agents والـWorkforce Dashboard ما زالت ضمن المراحل اللاحقة.
+- Voice وControlled Lab غير مكتملين.
+
+التفاصيل والأدلة في [Phase Status](roadmap/PHASE_STATUS.md) و[Phase 2 Acceptance](roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md).
 
 ## 10. قواعد التطوير
 

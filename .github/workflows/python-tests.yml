@@ -6,11 +6,13 @@ on:
       - main
       - architecture/master-plan-2026-12
       - phase-1/shared-foundation
+      - phase-2/rust-python-boundary
   pull_request:
     branches:
       - main
       - architecture/master-plan-2026-12
       - phase-1/shared-foundation
+      - phase-2/rust-python-boundary
   workflow_dispatch:
 
 concurrency:

@@ -1,0 +1,1 @@
+{"schema":"dbsare.ipc-envelope","schema_version":1,"message_id":"123e4567-e89b-42d3-a456-426614174000","correlation_id":"123e4567-e89b-42d3-a456-426614174001","message_type":"health_request","payload":{"request":"status"}}

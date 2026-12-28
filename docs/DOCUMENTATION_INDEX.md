@@ -14,6 +14,7 @@ This index maps the canonical DBSARE documentation. GitHub repository ObsiCrypt/
 - docs/roadmap/PHASE_1_SHARED_FOUNDATION.md — Phase 1 scope, work packages, and acceptance criteria.
 - docs/roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md — Phase 2 IPC boundary scope, security invariants, and acceptance criteria.
 - docs/architecture/ADR-013-PHASE-1-FOUNDATION.md — accepted Phase 1 technical defaults.
+- docs/architecture/ADR-014-LOCAL-IPC-TRANSPORT.md — accepted Phase 2 local IPC transport decision.
 - docs/architecture/RUST_WORKSPACE.md — Rust workspace structure and build commands.
 - docs/roadmap/PHASE_1_IMPLEMENTATION_STATUS.md — implementation progress and validation boundaries.
 - docs/review/REPOSITORY_ALIGNMENT_AUDIT_2026-12-25.md — audit findings, remediation, and validation limits.

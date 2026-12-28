@@ -4,6 +4,9 @@
 **Authority:** Accepted decisions are constraints. Proposed items require Owner approval.  
 **Owner approval:** Master target architecture approved on 2026-12-25.
 
+## ADR-014 — Local IPC Transport
+**Status:** Accepted for Phase 2 implementation. Linux Unix domain sockets; Windows named pipes; Rust `interprocess` listener; Python native client adapters; 4-byte big-endian JSON framing; OS-level peer access controls. See [ADR-014](ADR-014-LOCAL-IPC-TRANSPORT.md).
+
 ## Accepted decisions
 
 ### ADR-001 — DBSARE is larger than its LLM
@@ -61,6 +64,6 @@ The following target decisions were explicitly approved by the Owner on 2026-12-
 - Model quality evaluation and routing policy.
 - Windows privilege strategy and Linux service packaging.
 - Rust/Python process boundaries per subsystem.
-- Phase 2 IPC transport, local peer authentication, framing, and service topology.
+- Phase 2 protocol details: authentication challenge policy beyond OS peer identity, connection concurrency limits, and timeout values.
 
 Each open item requires options, constraints, evidence, decision, consequences, and migration notes before acceptance.

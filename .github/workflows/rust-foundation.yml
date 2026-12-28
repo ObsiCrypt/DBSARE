@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - phase-1/shared-foundation
+      - phase-2/rust-python-boundary
   pull_request:
     branches:
       - main
       - phase-1/shared-foundation
+      - phase-2/rust-python-boundary
   workflow_dispatch:
 
 concurrency:
@@ -38,7 +40,7 @@ jobs:
         run: cargo fmt --all -- --check
       - name: Run Clippy
         working-directory: rust
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - name: Run tests
         working-directory: rust
-        run: cargo test --workspace
+        run: cargo test --locked --workspace

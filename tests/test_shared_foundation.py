@@ -270,3 +270,95 @@ def test_config_rejects_unknown_overrides(tmp_path):
 
     with pytest.raises(DBSAREError):
         Config.from_env(data_dir=str(tmp_path), unknown_security_option="enabled")
+
+def test_config_accepts_optional_absolute_rust_runtime(monkeypatch, tmp_path):
+    runtime = tmp_path / "bin" / "dbsare-runtime"
+    monkeypatch.setenv("DBSARE_RUST_RUNTIME", str(runtime))
+    config = Config.from_env()
+    assert config.rust_runtime_executable == str(runtime)
+
+
+def test_config_rejects_relative_rust_runtime(tmp_path):
+    from dbsare.errors import DBSAREError
+
+    with pytest.raises(DBSAREError, match="absolute executable path"):
+        Config(
+            data_dir=str(tmp_path),
+            rust_runtime_executable="relative/runtime",
+        )
+
+def test_core_runtime_start_failure_rolls_back_owned_store(tmp_path):
+    from dbsare.core import DBSARECore
+
+    class StoreProbe:
+        def __init__(self):
+            self.closed = 0
+
+        def close(self):
+            self.closed += 1
+
+    store = StoreProbe()
+    config = Config(
+        data_dir=str(tmp_path / "dbsare-data"),
+        rust_runtime_executable=str(tmp_path / "missing-runtime"),
+    )
+    core = DBSARECore(config=config, store=store, owns_store=True)
+
+    with pytest.raises(FileNotFoundError):
+        core.start()
+    assert store.closed == 1
+    assert core.service.state.lifecycle is Lifecycle.FAILED
+
+    core.stop()
+    assert core.service.state.lifecycle is Lifecycle.STOPPED
+
+def test_rust_runtime_supervisor_rejects_excess_inflight_requests(monkeypatch):
+    import threading
+
+    import dbsare.ipc.supervisor as supervisor_module
+    from dbsare.ipc import RustRuntimeSupervisor
+
+    entered = threading.Event()
+    release = threading.Event()
+
+    class FakeProcess:
+        pid = 1234
+
+        @staticmethod
+        def poll():
+            return None
+
+    class FakeClient:
+        def __init__(self, address, timeout, expected_peer_pid):
+            assert address == "test-address"
+            assert expected_peer_pid == 1234
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, traceback):
+            return None
+
+        @staticmethod
+        def request(envelope):
+            entered.set()
+            release.wait(timeout=2)
+            return {"message_type": "health_response"}
+
+    monkeypatch.setattr(supervisor_module, "LocalIpcClient", FakeClient)
+    supervisor = RustRuntimeSupervisor()
+    supervisor.process = FakeProcess()
+    supervisor.address = "test-address"
+
+    worker = threading.Thread(
+        target=lambda: supervisor.request("health_request", {})
+    )
+    worker.start()
+    assert entered.wait(timeout=2)
+
+    with pytest.raises(TimeoutError, match="capacity is full"):
+        supervisor.request("health_request", {})
+
+    release.set()
+    worker.join(timeout=2)
+    assert not worker.is_alive()
