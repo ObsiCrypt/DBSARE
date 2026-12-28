@@ -37,7 +37,8 @@ This directory contains the canonical architecture, phase plans, engineering spe
 - [Platform architecture](architecture/MULTI_PLATFORM_ARCHITECTURE.md)
 - [Rust/Python boundaries](architecture/RUST_PYTHON_BOUNDARIES.md)
 - [Cross-language contracts](architecture/CROSS_LANGUAGE_CONTRACTS.md)
-- [Contract register](architecture/CONTRACT_REGISTER.md) — existing schema inventory and planned cross-phase contracts.\n- [Canonical Contract Specifications — Phases 4–7](architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P4_P7.md) — field-level Markdown contract drafts for Evidence, Security, Models and Agents.
+- [Contract register](architecture/CONTRACT_REGISTER.md) — existing schema inventory and planned cross-phase contracts.
+- [Canonical Contract Specifications — Phases 4–7](architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P4_P7.md) — field-level Markdown contract drafts for Evidence, Security, Models and Agents.
 - [Repository target tree](architecture/REPOSITORY_TARGET_TREE.md) — verified current paths mapped to proposed phase boundaries.
 - [State-machine register](architecture/STATE_MACHINE_REGISTER.md) — lifecycle states, transition constraints and required tests.
 - [Data lifecycle and classification](architecture/DATA_LIFECYCLE_AND_CLASSIFICATION.md) — classification, processing, retention, export and deletion rules.
@@ -45,7 +46,9 @@ This directory contains the canonical architecture, phase plans, engineering spe
 - [Universal model architecture](models/UNIVERSAL_MODEL_ARCHITECTURE.md)
 - [Model groups and assignments](models/MODEL_GROUPS_AND_ASSIGNMENTS.md)
 - [Phase 4 Evidence and Environment Lifecycle](evidence/PHASE_4_EVIDENCE_STATE_TRANSITIONS.md) — ingestion, normalization, entity resolution, correlation, export and retention/deletion transitions.
-- [Phase 4 Repository Alignment and Readiness](evidence/PHASE_4_REPOSITORY_ALIGNMENT_AND_READINESS.md) — source-level gap audit, migration constraints, P4 test mapping, execution sequence and Owner decisions.\n- [Phase 5 Security Lifecycle and Transitions](security/PHASE_5_SECURITY_STATE_TRANSITIONS.md) — grant, proposal, approval, broker, verification and audit transitions.\n- [Security architecture](security/SECURITY_ARCHITECTURE.md)
+- [Phase 4 Repository Alignment and Readiness](evidence/PHASE_4_REPOSITORY_ALIGNMENT_AND_READINESS.md) — source-level gap audit, migration constraints, P4 test mapping, execution sequence and Owner decisions.
+- [Phase 5 Security Lifecycle and Transitions](security/PHASE_5_SECURITY_STATE_TRANSITIONS.md) — grant, proposal, approval, broker, verification and audit transitions.
+- [Security architecture](security/SECURITY_ARCHITECTURE.md)
 - [Dashboard architecture](dashboard/WORKFORCE_DASHBOARD.md)
 - [Testing strategy](testing/CROSS_LANGUAGE_TESTING.md)
 - [Acceptance traceability matrix](testing/ACCEPTANCE_TRACEABILITY_MATRIX.md) — planned verification requirements and expected evidence for every phase.
