@@ -275,12 +275,6 @@ Safe initial rule: if a protected operation requires an audit event and the requ
 - Audit unavailable/corrupt behavior is deterministic and fail-closed for protected operations.
 - Independent postcondition tests demonstrate the distinction between command completion and verified system state.
 
-### 11. Owner decisions still open
+### 11. Owner-ratified baseline and remaining engineering evidence
 
-1. Which human authentication mechanism establishes the local Owner session?
-2. Which OS service account/privilege model is acceptable on Windows and Linux?
-3. Is approval receipt verification server-side with durable records, cryptographically signed, or MAC-protected?
-4. Which key-management/secret-store facility is available and acceptable?
-5. Which read-only operations are in the initial allowlist beyond telemetry?
-6. Which future modifying operations, if any, are necessary for the PFE and what rollback/verification is required?
-7. What audit durability/tamper-evidence level is required before protected operations are enabled?
+The conservative authority, least-privilege, approval-receipt, and audit-failure baselines are ratified in [Phases 5–13 Owner Decision Baseline](PHASES_5_13_OWNER_DECISION_BASELINE.md). The former Owner questions are resolved at policy level. Remaining work is platform-specific Owner-session authentication and IPC peer proof, cryptographic/key-store ADRs, the cross-phase durable Audit writer/store ADR, operation allowlist fixtures, and broker crash/recovery evidence. Do not enable protected operations until these prerequisites are verified.
