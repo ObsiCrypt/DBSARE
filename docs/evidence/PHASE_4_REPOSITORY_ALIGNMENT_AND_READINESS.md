@@ -152,7 +152,7 @@ Do not reorder steps in a way that allows Environment or Correlation to consume 
 
 ## 8. Owner decisions that remain open
 
-Concrete conservative recommendations, consequences and closure evidence for all seven decisions are now recorded in [Phase 4 Owner Decision Proposal](PHASE_4_OWNER_DECISION_PROPOSAL.md). The proposal separates decisions that can be technically frozen from values that require measurement or explicit Owner policy. A general instruction to continue work does not invent numeric limits, retention periods or a physical Audit-store topology.
+Concrete conservative recommendations, consequences and closure evidence for all eight decisions are now recorded in [Phase 4 Owner Decision Proposal](PHASE_4_OWNER_DECISION_PROPOSAL.md). The proposal separates decisions that can be technically frozen from values that require measurement or explicit Owner policy. A general instruction to continue work does not invent numeric limits, retention periods or a physical Audit-store topology.
 
 The following decisions cannot be safely guessed by an implementation agent:
 
@@ -160,11 +160,12 @@ The following decisions cannot be safely guessed by an implementation agent:
 |---|---|---|---|
 | P4-OD-01 | Integrity threat level and canonicalization/digest profile | Versioned canonical JSON profile with SHA-256 for accidental/tamper detection; add keyed or externally anchored authenticity only if the threat model requires it. | Contract freeze, digest vectors, integrity implementation |
 | P4-OD-02 | Initial supported import formats and exact parser/payload limits | Start with Phase 3 Telemetry Event v1 plus bounded JSON import; define per-type byte/depth/string/collection/time limits from resource tests. | Ingestion bounds and fixtures |
-| P4-OD-03 | Initial entity types, canonical keys and scope boundaries | Start with types already emitted/normalized by Phase 3/4; expand only through versioned catalogue changes. | Environment schema and resolution |
+| P4-OD-03 | Initial entity types, canonical keys and scope boundaries | Start with Host, Process, Service and NetworkEndpoint; reconcile identity keys with Phase 3 fields and preserve scope boundaries. | Environment schema and resolution |
 | P4-OD-04 | Retention durations, immutable PFE/audit exceptions and legal holds | No numeric defaults; require explicit policy version, Owner, rationale and review/expiry for every exception. | Retention/deletion |
 | P4-OD-05 | Raw large-artifact storage threshold and blob-store policy | SQLite metadata + content-addressed external blobs only when measured size/backup behavior justifies it. | Repository schema and backup/restore |
 | P4-OD-06 | Audit physical store, append-only/integrity guarantee and failure policy with Phases 1/5 | Keep Audit logically separate; select one durable writer and define fail-closed/fail-visible behavior for audit outage. | Trusted ingestion/export/retention acceptance |
 | P4-OD-07 | Export redaction profiles and external disclosure policy | Local-only default; explicit scope and classification review; never lower classification by inference. | Export acceptance |
+| P4-OD-08 | Initial correlation rules, evaluation dataset and confidence calibration policy | Start with a small deterministic catalogue; scores remain heuristic unless calibrated on a versioned dataset. | Correlation release gate |
 
 A proposed recommendation is not an accepted ADR. The root Owner must resolve these before the corresponding implementation gate is opened.
 
