@@ -6,6 +6,8 @@
 
 **Dynamic Behavioral Security & Adaptive Reasoning Engine**
 
+**Dynamic Behavioral Security & Adaptive Reasoning Engine**
+
 **Evidence-Grounded AI Cyber Defense Engineer**
 
 **Windows + Linux · Rust + Python · Model-Agnostic · Owner-Governed**
