@@ -1,8 +1,8 @@
 # Phase 4 — Owner Decision Proposal
 
-**Status:** Recommended decision baseline — pending explicit decision-record ratification  
+**Status:** Owner-ratified decision baseline — 2026-12-28  
 **Authority:** Root `plan.md`, Phase 4 plan, canonical P4–P7 contract draft, lifecycle specification  
-**Purpose:** Convert the seven open Phase 4 Owner decisions into concrete, conservative options with consequences and closure conditions. This document does not silently approve policy or invent resource/retention thresholds.
+**Purpose:** Record the Owner-ratified Phase 4 decisions P4-OD-01–08, their conservative policy baselines, consequences and remaining technical closure evidence. Ratification does not invent unmeasured resource limits, retention durations or cross-phase implementation details.
 
 ## Decision summary
 
@@ -91,6 +91,12 @@ Confidence must declare its semantics (`heuristic`, `ordinal`, `calibrated_proba
 
 **Closure evidence:** Owner-approved initial rule catalogue, versioned positive/negative evaluation dataset, deterministic replay fixtures, false-positive/false-negative reporting and a documented calibration status.
 
+## Owner ratification record
+
+**Ratification:** The Owner explicitly approved all eight recommendations (P4-OD-01 through P4-OD-08) as written on **2026-12-28**. No amendments were requested. These recommendations are now the authoritative Phase 4 Owner decision baseline.
+
+**Interpretation:** Accepted policy and architecture baselines are binding for subsequent Phase 4 design. The closure evidence listed under each decision remains required before the corresponding implementation contract or acceptance gate can be considered complete. Numeric parser limits, retention durations, blob-storage threshold, and the physical Audit writer/store topology remain measurement- or cross-phase-dependent engineering deliverables; this approval does not fabricate those values or select an unreviewed physical topology.
+
 ## Required disposition format
 
 For each P4-OD item, the final decision record must state one of:
@@ -99,8 +105,8 @@ For each P4-OD item, the final decision record must state one of:
 - **Deferred:** the item remains a named implementation blocker with an owner and trigger.
 - **Rejected:** record the replacement decision and rationale.
 
-A general instruction to continue work does not convert an unmeasured numeric threshold or a cross-phase physical storage choice into a verified technical fact.
+The Owner ratification above accepts the stated conservative recommendations. It does not convert an unmeasured numeric threshold or a cross-phase physical storage choice into a verified technical fact.
 
 ## Phase 4 gate impact
 
-This proposal reduces ambiguity but does not itself close Phase 4 design or the root Phases 3–13 preparation gate. Implementation remains prohibited until the root gate is explicitly closed. Phase 4 implementation must still produce the schemas, fixtures, migration, tests and reproducible Windows/Linux acceptance evidence listed in the repository-alignment/readiness document.
+The eight Owner decisions are ratified. This record does not itself close Phase 4 technical design or the root Phases 3–13 preparation gate. Implementation remains prohibited until the root gate is explicitly closed. Phase 4 implementation must still produce the schemas, fixtures, migration, tests and reproducible Windows/Linux acceptance evidence listed in the repository-alignment/readiness document.
