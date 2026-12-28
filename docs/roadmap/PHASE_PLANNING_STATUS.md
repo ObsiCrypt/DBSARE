@@ -52,7 +52,10 @@ A phase blueprint is considered prepared only when it defines:
 
 ## Shared engineering references
 
-- [Contract register](../architecture/CONTRACT_REGISTER.md) — confirmed schemas and planned contract families.\n- [Canonical Contract Specifications — Phases 4–7](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P4_P7.md) — field-level Markdown drafts for the first high-risk domain contracts.\n- [Phase 5 Security Lifecycle and Transition Specification](../security/PHASE_5_SECURITY_STATE_TRANSITIONS.md) — authoritative Phase 5 grant, proposal, approval, broker, verification and audit transition tables.\n- [Phase 4 Evidence and Environment Lifecycle Specification](../evidence/PHASE_4_EVIDENCE_STATE_TRANSITIONS.md) — authoritative Phase 4 ingestion, derivation, entity, correlation, export and retention/deletion transitions.
+- [Contract register](../architecture/CONTRACT_REGISTER.md) — confirmed schemas and planned contract families.
+- [Canonical Contract Specifications — Phases 4–7](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P4_P7.md) — field-level Markdown drafts for the first high-risk domain contracts.
+- [Phase 5 Security Lifecycle and Transition Specification](../security/PHASE_5_SECURITY_STATE_TRANSITIONS.md) — authoritative Phase 5 grant, proposal, approval, broker, verification and audit transition tables.
+- [Phase 4 Evidence and Environment Lifecycle Specification](../evidence/PHASE_4_EVIDENCE_STATE_TRANSITIONS.md) — authoritative Phase 4 ingestion, derivation, entity, correlation, export and retention/deletion transitions.
 - [Repository target tree](../architecture/REPOSITORY_TARGET_TREE.md) — verified current modules and proposed target boundaries.
 - [State-machine register](../architecture/STATE_MACHINE_REGISTER.md) — cross-phase lifecycle design baseline.
 - [Data lifecycle and classification](../architecture/DATA_LIFECYCLE_AND_CLASSIFICATION.md) — cross-phase data handling baseline.
