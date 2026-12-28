@@ -26,7 +26,7 @@ The presence of a schema file does not by itself prove that every producer/consu
 
 | Contract family | Existing documentation/evidence | Producer → consumer | Owning phase | Required next specification |
 |---|---|---|---:|---|
-| Evidence Record / Evidence Reference | `docs/evidence/EVIDENCE_SCHEMA.md`; Phase 4 plan | Ingestion/provenance → Environment, Brain, Investigation | 4 | IDs, source identity, observed/ingested times, raw/derived relation, integrity, sensitivity, provenance, immutable versioning and limits. |
+| Evidence Record / Evidence Reference | `docs/evidence/EVIDENCE_SCHEMA.md`; [Phase 4 repository readiness](../evidence/PHASE_4_REPOSITORY_ALIGNMENT_AND_READINESS.md); Phase 4 plan | Ingestion/provenance → Environment, Brain, Investigation | 4 | Field-level Markdown contract exists; canonical JSON Schema, compatibility fixtures, exact payload limits and integrity ADR remain open. |
 | Environment Entity / Relationship | `docs/architecture/DATA_CONTRACTS.md`; Phase 4 plan | Normalizer/correlation → Brain, Investigation, Dashboard | 4 | Entity identity, typed edges, temporal validity, merge/split and evidence references. |
 | Action Proposal / Policy Decision | Phase 5 plan and security architecture | Core/Agent request → Policy and Rust broker | 5 | Actor, target, operation, typed parameters, scope, policy version, decision reason, expiry, idempotency and fail-closed states. |
 | Approval Request / Receipt | Phase 5 plan | Approval service → Rust broker | 5 | Exact action binding, canonicalization, requester, approver, nonce, expiry, integrity/signature, key lifecycle and replay handling. |
