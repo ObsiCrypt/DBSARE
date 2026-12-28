@@ -6,9 +6,9 @@
 |---|---|
 | Project | DBSARE |
 | Full name | DeepBlackStone Adaptive Reasoning Engine |
-| Owner | ObsiCrypt |
-| Author | ObsiCrypt |
-| Maintainer | ObsiCrypt |
+| Owner | ObsiCrypt (Montassar Ben Moussa Ben Mouhamed Marzouki) |
+| Author | ObsiCrypt (Montassar Ben Moussa Ben Mouhamed Marzouki) |
+| Maintainer | ObsiCrypt (Montassar Ben Moussa Ben Mouhamed Marzouki) |
 | Official repository | https://github.com/ObsiCrypt/DBSARE |
 | Official profile | https://github.com/ObsiCrypt |
 
@@ -34,3 +34,13 @@ The GitHub repository is the canonical source of truth for DBSARE project state.
 ## Branding
 
 Use the name **DBSARE** and the full name **DeepBlackStone Adaptive Reasoning Engine**. Use **ObsiCrypt** for the owner, author, and maintainer identity. Do not introduce alternative owner names or assistant branding.
+
+## Proprietary rights and publication
+
+- Copyright notice: © 2025 ObsiCrypt (Montassar Ben Moussa Ben Mouhamed Marzouki). All rights reserved.
+- Project status: proprietary; no general open-source license is granted.
+- The public repository is published for visibility. Public availability does not place original DBSARE materials in the public domain.
+- GitHub's Terms of Service grant platform users limited rights to view and fork public repositories within GitHub.com. The project does not claim to override those platform terms; those rights do not constitute a general license from the project rights holder for external redistribution, modification, or commercial exploitation.
+- Original project materials are distinguished from third-party components, which remain under their respective rights and licenses.
+- A contributor's submission does not automatically transfer copyright or grant a proprietary license. Where required, a separate written agreement must be executed before incorporation.
+- See the root [LICENSE](../LICENSE), [COPYRIGHT.md](../COPYRIGHT.md), and [Legal and IP Policy](LEGAL_AND_IP_POLICY.md).
