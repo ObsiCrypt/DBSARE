@@ -44,7 +44,7 @@ No source-code implementation is authorized or performed as part of this audit.
 **Existing coverage:** The plan includes field-level Evidence/Provenance/Entity/Relationship/Correlation drafts, lifecycle transitions, failure/recovery semantics and P4-SM-001–020 planned scenarios. The [Phase 4 Repository Alignment and Implementation Readiness](../evidence/PHASE_4_REPOSITORY_ALIGNMENT_AND_READINESS.md) now reconciles these designs against the actual branch source and tests, maps each scenario to target test areas, records migration constraints and defines the recommended post-gate implementation sequence.
 
 **Remaining work:**
-- Resolve Owner decisions P4-OD-01–07: integrity/canonicalization profile, import formats and exact bounds, initial entity catalogue/scope, retention/legal holds, blob threshold, Audit physical ownership/failure policy, and export redaction/disclosure profiles.
+- Ratify or amend the conservative recommendations in [Phase 4 Owner Decision Proposal](../evidence/PHASE_4_OWNER_DECISION_PROPOSAL.md) for P4-OD-01–07. Numeric parser limits, retention durations, blob threshold and physical Audit topology intentionally remain unselected pending measurement or explicit cross-phase Owner policy.
 - Convert the Markdown field drafts into canonical versioned Evidence, Provenance, Environment Entity/Relationship and Correlation Result schemas with compatibility rules and positive/negative/boundary fixtures.
 - Implement immutable raw evidence, bounded ingestion, provenance/integrity atomic persistence, source-scoped idempotency and quarantine only after the global preparation gate closes.
 - Implement versioned normalization, evidence-backed entity/relationship revisions, reversible merge/split and deterministic persisted correlation.
