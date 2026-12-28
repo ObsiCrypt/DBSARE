@@ -1,6 +1,6 @@
 # Acceptance and Verification Traceability Matrix — Phases 3–13
 
-**Status:** Initial requirement baseline — thresholds and test IDs require phase-level approval  
+**Status:** Requirement baseline plus deterministic P3/P4/P5 and P8–13 test catalogues — execution evidence not yet claimed  
 **Purpose:** Make each phase exit criterion verifiable and prevent planning documents from being mistaken for delivery evidence.
 
 ## 1. Verification status vocabulary
@@ -75,6 +75,9 @@ A requirement must not be called complete merely because it is specified or impl
 
 ## 7. Phase 8 — Model workforce
 
+**Deterministic test mapping:** [P8-SM test catalogue](PHASES_8_13_DETERMINISTIC_TEST_SPECIFICATION.md) defines the planned scenarios, expected outcomes and AC mapping. These tests are specified only; execution evidence is not claimed.
+
+
 | Requirement ID | Acceptance requirement | Verification method | Evidence expected |
 |---|---|---|---|
 | P8-AC-01 | Single-Model, Multi-Model and Hybrid modes behave as specified | Mode matrix tests | Mode conformance report |
@@ -85,6 +88,9 @@ A requirement must not be called complete merely because it is specified or impl
 | P8-AC-06 | Fallback cannot cross data/provider/policy allowlists | Disallowed fallback tests | Fallback audit and denial report |
 
 ## 8. Phase 9 — Brain, Memory and reasoning
+
+**Deterministic test mapping:** [P9-SM test catalogue](PHASES_8_13_DETERMINISTIC_TEST_SPECIFICATION.md) defines the planned scenarios, expected outcomes and AC mapping. These tests are specified only; execution evidence is not claimed.
+
 
 | Requirement ID | Acceptance requirement | Verification method | Evidence expected |
 |---|---|---|---|
@@ -97,6 +103,9 @@ A requirement must not be called complete merely because it is specified or impl
 
 ## 9. Phase 10 — Investigation and cyber intelligence
 
+**Deterministic test mapping:** [P10-SM test catalogue](PHASES_8_13_DETERMINISTIC_TEST_SPECIFICATION.md) defines the planned scenarios, expected outcomes and AC mapping. These tests are specified only; execution evidence is not claimed.
+
+
 | Requirement ID | Acceptance requirement | Verification method | Evidence expected |
 |---|---|---|---|
 | P10-AC-01 | Investigation lifecycle enforces legal transitions and preserves revisions | State-machine tests | Lifecycle/revision report |
@@ -107,6 +116,9 @@ A requirement must not be called complete merely because it is specified or impl
 | P10-AC-06 | Any modifying proposal remains subject to Phase 5 | Negative integration tests | Policy/broker audit trace |
 
 ## 10. Phase 11 — Dashboard and interfaces
+
+**Deterministic test mapping:** [P11-SM test catalogue](PHASES_8_13_DETERMINISTIC_TEST_SPECIFICATION.md) defines the planned scenarios, expected outcomes and AC mapping. These tests are specified only; execution evidence is not claimed.
+
 
 | Requirement ID | Acceptance requirement | Verification method | Evidence expected |
 |---|---|---|---|
@@ -119,6 +131,9 @@ A requirement must not be called complete merely because it is specified or impl
 
 ## 11. Phase 12 — Controlled cyber lab
 
+**Deterministic test mapping:** [P12-SM test catalogue](PHASES_8_13_DETERMINISTIC_TEST_SPECIFICATION.md) defines the planned scenarios, expected outcomes and AC mapping. These tests are specified only; execution evidence is not claimed.
+
+
 | Requirement ID | Acceptance requirement | Verification method | Evidence expected |
 |---|---|---|---|
 | P12-AC-01 | Only approved, lab-owned scenarios and pinned images can execute | Manifest validation and image provenance tests | Scenario approval record |
@@ -130,6 +145,9 @@ A requirement must not be called complete merely because it is specified or impl
 
 ## 12. Phase 13 — PFE demonstration and hardening
 
+**Deterministic test mapping:** [P13-SM test catalogue](PHASES_8_13_DETERMINISTIC_TEST_SPECIFICATION.md) defines the planned scenarios, expected outcomes and AC mapping. These tests are specified only; execution evidence is not claimed.
+
+
 | Requirement ID | Acceptance requirement | Verification method | Evidence expected |
 |---|---|---|---|
 | P13-AC-01 | Every PFE claim maps to code, tests, benchmark or explicitly stated limitation | Requirements traceability review | Signed-off traceability matrix |
@@ -140,6 +158,9 @@ A requirement must not be called complete merely because it is specified or impl
 | P13-AC-06 | Demo uses only safe, authorized, reproducible lab scenarios | Scenario review and full demo rehearsal | Scenario manifest and rehearsal report |
 
 ## 13. Cross-phase gate
+
+The detailed Phase 8–13 deterministic test catalogue is maintained in [Phases 8–13 Deterministic Test Specification](PHASES_8_13_DETERMINISTIC_TEST_SPECIFICATION.md). The Phase 5–13 Owner policy baseline is recorded separately; policy ratification does not count as test execution or phase acceptance.
+
 
 The blueprint gate cannot close until:
 - Every requirement has an owning component and upstream/downstream dependency.
