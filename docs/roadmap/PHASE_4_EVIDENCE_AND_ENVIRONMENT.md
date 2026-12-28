@@ -258,4 +258,4 @@ A correlation score is not a probability unless calibrated and documented as suc
 
 The actual source-level gaps, compatibility constraints, P4-SM-001–020 test-to-module mapping, implementation sequence and Owner decision register are maintained in [Phase 4 Repository Alignment and Implementation Readiness](../evidence/PHASE_4_REPOSITORY_ALIGNMENT_AND_READINESS.md).
 
-This companion is the detailed repository-specific readiness authority for Phase 4. It does not supersede this phase plan, the canonical P4–P7 contracts or the lifecycle specification. The root preparation gate remains controlling; Phase 4 implementation must not begin until that gate is closed.
+This companion is the detailed repository-specific readiness authority for Phase 4. Conservative recommendations and closure evidence for the seven Owner decisions are recorded in [Phase 4 Owner Decision Proposal](../evidence/PHASE_4_OWNER_DECISION_PROPOSAL.md). It does not supersede this phase plan, the canonical P4–P7 contracts or the lifecycle specification. The root preparation gate remains controlling; Phase 4 implementation must not begin until that gate is closed.
