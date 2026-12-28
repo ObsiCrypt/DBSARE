@@ -1,9 +1,13 @@
 # Phase 3 — Owner Decision Proposal
 
-**Status:** Conservative recommendation — not an Owner-ratified decision record  
+**Status:** Owner-ratified baseline decisions — 2026-12-28  
 **Authority:** Root `plan.md`, ADR-014, ADR-015, ADR-016 and the Phase 3 lifecycle/hardening specification.
 
-## Recommended baseline
+## Ratified baseline
+
+The Owner approved all six recommendations as written on 2026-12-28. The table below is now the authoritative Phase 3 decision record. Approval selects the conservative baseline only; it does not create numeric performance thresholds, authorize implementation during the shared preparation gate, or close Phase 3 runtime acceptance.
+
+## Ratified decisions
 
 | ID | Recommended decision | Rationale | What remains open |
 |---|---|---|---|
@@ -16,7 +20,7 @@
 
 ## Decision semantics
 
-These recommendations do not silently amend ADR-015, change the Telemetry Event v1 schema or authorize source-code work during the root documentation-only gate.
+These ratified decisions do not amend ADR-015 or change the Telemetry Event v1 schema. They do not authorize source-code work during the root documentation-only gate.
 
 For each item, the Owner may:
 - **Accept** the recommendation as written.
@@ -24,7 +28,7 @@ For each item, the Owner may:
 - **Defer** with an explicit trigger/owner.
 - **Reject** and record an alternative with rationale.
 
-A generic approval to continue Phase 3 work is not a numeric performance threshold or an approval to introduce persistent machine identity.
+The approval does not establish numeric performance thresholds and does not approve persistent machine identity.
 
 ## Phase 3 closure
 
