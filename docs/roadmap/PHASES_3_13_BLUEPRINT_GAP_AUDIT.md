@@ -33,11 +33,11 @@ No source-code implementation is authorized or performed as part of this audit.
 **Existing coverage:** Telemetry Event v1, data minimization, bounded host/process/network collection, Windows SCM and Linux systemd discovery, IPC acknowledgement, Python ingestion, platform tests and open exit criteria are documented.
 
 **Remaining work:**
-- Specify collector scheduling cadence, ownership, cancellation, restart/backoff, shutdown ordering and resource budgets.
-- Define exact timeout and permission-denial integration-test setup for Windows SCM and Linux D-Bus, including deterministic CI strategy.
-- Define host identity stability and clock/time semantics without collecting prohibited personal or sensitive fields.
-- Map each telemetry event/capability state to its exact schema fields, size limits and negative fixtures.
-- Tie remaining Phase 3 live timeout/permission-denial, load and restart integration criteria to named tests and CI evidence artifacts.
+- The [Phase 3 Collector Lifecycle, Scheduling and Hardening Specification](PHASE_3_LIFECYCLE_SCHEDULING_AND_HARDENING.md) now defines collector ownership/concurrency, on-demand scheduling pending cadence approval, lifecycle states, cancellation/deadline/shutdown semantics, UTC versus monotonic time, privacy-safe identity, capability semantics, backpressure, D-Bus/SCM failure-injection design, and P3-SM-001–020.
+- Implement and execute P3-SM-001–020; current source and tests do not yet demonstrate all scheduling, cancellation, live/isolated timeout, permission-denial, restart and shutdown cases.
+- Measure CPU, memory, latency and recovery on Windows/Linux; Owner-approved numeric acceptance thresholds remain open.
+- Reconcile the historical Phase 3 branch and CI branch filters with the final candidate commit, then attach reproducible workflow evidence.
+- Preserve the v1 privacy baseline; no persistent host fingerprint or additional sensitive telemetry fields are approved.
 
 ### Phase 4 — Evidence and environment
 
