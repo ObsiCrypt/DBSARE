@@ -1,8 +1,8 @@
 # Phases 3–13 — Cross-Phase Contracts and Integration Blueprint
 
-**Planning status:** Engineering blueprint — documentation only  
+**Planning status:** Engineering blueprint — documentation only; Owner policy baselines P4–13 ratified  
 **Authority:** `plan.md`, `docs/MASTER_ARCHITECTURE.md`, and accepted ADRs  
-**Purpose:** Define integration seams shared by the individual Phase 3–13 plans. This document does not introduce implementation code or claim future contracts already exist.
+**Purpose:** Define integration seams shared by the individual Phase 3–13 plans. Field-level contract drafts are indexed in the [Contract Register](../architecture/CONTRACT_REGISTER.md), [P4–7 specifications](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P4_P7.md) and [P8–13 specifications](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P8_P13.md). Conservative policy defaults are recorded in [Phases 5–13 Owner Decision Baseline](PHASES_5_13_OWNER_DECISION_BASELINE.md). This document does not introduce implementation code or claim future contracts already exist.
 
 ## 1. Contract ownership
 
@@ -118,6 +118,8 @@ Phases 3–11
 - Retries must be bounded and must not duplicate side effects.
 
 ## 8. Cross-phase acceptance
+
+Scenario-level test catalogues are maintained in [Phases 6–7 Deterministic Test Specification](../testing/PHASES_6_7_DETERMINISTIC_TEST_SPECIFICATION.md) and [Phases 8–13 Deterministic Test Specification](../testing/PHASES_8_13_DETERMINISTIC_TEST_SPECIFICATION.md). Phase 3, 4 and 5 detailed test mappings remain in their respective lifecycle specifications.
 
 Before any implementation phase starts, its contract must have:
 - A named producer and consumer.
