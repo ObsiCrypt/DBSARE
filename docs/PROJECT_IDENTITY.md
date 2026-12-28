@@ -5,7 +5,7 @@
 | Attribute | Official identity |
 |---|---|
 | Project | DBSARE |
-| Full name | DeepBlackStone Adaptive Reasoning Engine |
+| Full name | Dynamic Behavioral Security & Adaptive Reasoning Engine |
 | Owner | ObsiCrypt |
 | Author | ObsiCrypt |
 | Maintainer | ObsiCrypt |
@@ -33,4 +33,4 @@ The GitHub repository is the canonical source of truth for DBSARE project state.
 
 ## Branding
 
-Use the name **DBSARE** and the full name **DeepBlackStone Adaptive Reasoning Engine**. Use **ObsiCrypt** for the owner, author, and maintainer identity. Do not introduce alternative owner names or assistant branding.
+Use **DBSARE — Dynamic Behavioral Security & Adaptive Reasoning Engine** as the official project name. Use **ObsiCrypt** for the owner, author, and maintainer identity. Do not introduce alternative owner names or assistant branding.
