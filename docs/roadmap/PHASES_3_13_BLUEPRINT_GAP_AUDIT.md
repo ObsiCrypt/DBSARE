@@ -67,106 +67,93 @@ No source-code implementation is authorized or performed as part of this audit.
 
 ### Phase 6 — Universal model integration
 
-**Existing coverage:** The plan now details Provider/Model/Runtime/Adapter/Capability Proof fields, inference/stream/result contracts, capability validation lifecycle, adapter conformance, context/cancellation semantics, secret governance and recovery.
+**Existing coverage:** The plan defines Provider/Model/Runtime/Adapter/Capability Proof fields, inference/stream/result contracts, capability validation lifecycle, adapter conformance, context/cancellation semantics, secret governance and recovery. P6-BL policy baselines are ratified; P6-SM-001–007 is specified in the [Phase 6–7 deterministic test catalogue](../testing/PHASES_6_7_DETERMINISTIC_TEST_SPECIFICATION.md).
 
 **Remaining work:**
-- The Phase 4–7 field-level Markdown draft now defines Provider/Model/Runtime/Adapter identities, Capability Proof, Inference Request, Stream, Response and Usage semantics. Remaining: choose initial runtime/provider, define native extension policy, specify exact context accounting and add reusable adapter conformance fixtures.
-- Specify capability states such as declared, discovered, tested, unsupported and degraded; define when a capability expires or must be retested.
-- Define model identity/version/artifact digest and endpoint identity semantics.
-- Specify context-window accounting, truncation policy, structured-output guarantees and streaming cancellation behavior.
-- Define adapter conformance levels and a reusable contract-test suite.
-- Apply the ratified provider-neutral/local-first policy; record the initial local runtime and first cloud provider only after compatibility, data-policy and target-hardware evidence. Do not claim a universal compatibility promise.
-- Define secret-reference lifecycle, provider data-classification matrix and exact cost/usage provenance states.
+- Freeze canonical JSON Schemas and positive/negative/boundary fixtures for provider/model/runtime/adapter/capability/inference/stream/usage contracts.
+- Complete exact context-window accounting, truncation semantics, native capability-extension profile and capability proof expiry/revalidation rules.
+- Select initial local runtime and first cloud provider only after target-hardware, provider terms, data-policy and conformance evidence.
+- Validate Windows/Linux secret-store adapters and provider region/retention/training terms; preserve Unknown where not verified.
+- Execute P6-SM-001–007 and attach adapter conformance, secret protection, policy-denial and runtime-recovery artifacts.
 
 ### Phase 7 — Organization and agents
 
-**Existing coverage:** The plan now details structured Agent Definition fields, identity/configuration revisions, Task/Message/Delegation contracts, task lifecycle, Single/Multi/Hybrid semantics, context privacy and crash recovery.
+**Existing coverage:** The plan defines structured Agent Definition, stable identity/configuration revisions, Task/Message/Delegation contracts, task lifecycle, Single/Multi/Hybrid semantics, context privacy and crash recovery. The Owner-ratified baseline selects structured JSON as runtime authority alongside human-readable AGENT.md, stable Agent identity, Owner-controlled lifecycle and task-scoped context. P7-SM-001–008 is specified in the [Phase 6–7 deterministic test catalogue](../testing/PHASES_6_7_DETERMINISTIC_TEST_SPECIFICATION.md).
 
 **Remaining work:**
-- The Phase 4–7 field-level Markdown draft now defines Agent Definition, Task, Message and Delegation fields. The Owner-ratified baseline selects structured JSON as runtime authority alongside human-readable `AGENT.md`, stable Agent identity, Owner-controlled lifecycle and task-scoped context. Remaining: canonical schemas, initial role catalogue and lifecycle/privacy/duplicate-delivery fixtures.
-- Specify Agent lifecycle transitions, approval points, configuration activation/rollback and stale-version behavior.
-- Define task, message, delegation and parent-child scope-inheritance schemas.
-- Specify direct-chat privacy, shared context grants, retention and audit visibility.
-- Define cancellation, retries, duplicate delivery, task recovery and dead-letter behavior.
-- Specify CEO replacement and single-model mode behavior without changing Agent identity or granting authority.
-- Define tool capability requests separately from actual Phase 5 grants.
+- Freeze canonical JSON Schemas and compatibility fixtures for Agent Definition, Identity, Task, Message and Delegation contracts.
+- Complete lifecycle tables for Owner-controlled changes, activation/rollback, stale revisions and retirement.
+- Define the initial role catalogue and retention-policy configuration without granting implicit department/CEO access.
+- Execute P7-SM-001–008, including duplicate delivery, cancellation, privacy isolation, CEO replacement and Single-Model capability tests.
 
 ### Phase 8 — Model workforce
 
-**Existing coverage:** The phase plan now includes field inventories for Model Group, Assignment, Routing Decision, Resource Reservation and Usage Ledger; deterministic routing steps; scheduler fairness/overload behavior; resource admission; budget semantics; failure recovery and the Owner-ratified local-first/budget/resource-admission baseline. Measured limits, exact schemas and algorithm/test IDs remain.
+**Existing coverage:** The phase plan and [P8–13 canonical contract specification](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P8_P13.md) define Model Group, Assignment, Routing Decision, Resource Reservation and Usage Ledger fields. Deterministic routing, fairness, resource admission, budget provenance and failure recovery are documented. The Owner-ratified local-first/budget/resource-admission baseline is recorded. P8-SM-001–007 is specified.
 
 **Remaining work:**
-- Expand the concise plan into a full component and lifecycle specification.
-- Define Model Group, Assignment, Routing Policy, Reservation, Queue Item and Usage Ledger schemas.
-- Make assignment precedence deterministic, including ties, disabled models, unavailable groups and owner overrides.
-- Specify scheduler fairness, queue bounds, priorities, concurrency, cancellation, starvation prevention and resource reservation/release.
-- Define CPU/RAM/GPU/VRAM admission behavior for unknown or stale telemetry and for shared model instances.
-- Define budget enforcement across provider/model/Agent/department/system scopes, including unknown prices and provider-reported usage.
-- Specify fallback limits and ensure fallback cannot cross data-classification, provider allowlist or policy boundaries.
+- Freeze canonical JSON Schemas, required/optional/null/prohibited semantics, limits and compatibility fixtures for Model Group, Assignment, Routing Decision, Reservation, Queue Item and Usage Ledger.
+- Formalize exact assignment precedence/tie-breaking and versioned routing ranking profile.
+- Complete bounded queue, fairness/aging, cancellation, reservation lease and crash-reconciliation transition tables.
+- Measure target-hardware CPU/RAM/GPU/VRAM reserves, model load peaks, concurrency and admission thresholds.
+- Execute P8-SM-001–007 and attach deterministic concurrency, stale-resource, budget and fallback evidence.
 
 ### Phase 9 — Brain, Memory and reasoning
 
-**Existing coverage:** The phase plan now includes Knowledge Entity/Relationship/Assertion, Memory Item and Hypothesis field inventories; epistemic/confidence semantics; scope isolation; bounded retrieval; promotion/deletion lifecycle; evaluation metrics; failure recovery and the Owner-ratified private-by-default/structured-first/epistemic baseline. Canonical schemas and evaluation fixtures remain.
+**Existing coverage:** The phase plan and [P8–13 canonical contract specification](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P8_P13.md) define Knowledge Entity/Relationship/Assertion, Memory Item and Hypothesis fields. Epistemic semantics, scope isolation, structured-first retrieval, promotion/deletion and evaluation requirements are documented. Owner-ratified private-by-default and confidence baselines are recorded. P9-SM-001–007 is specified.
 
 **Remaining work:**
-- Define canonical entity, relation, knowledge assertion, memory item, hypothesis and reasoning-summary schemas.
-- Specify source-evidence linkage and how conflicting, stale or superseded observations are represented.
-- Define memory classes, scope, access policy, expiry, retention, deletion and cross-Agent isolation.
-- Specify retrieval ranking, context budget, provenance display and deterministic handling of duplicate memories.
-- Define confidence semantics and distinguish calibrated probability from heuristic confidence or model-reported certainty.
-- Add evaluation datasets, scoring methodology, hallucination/unsupported-claim checks and reproducibility criteria.
-- Map ownership and persistence to the actual Brain/Memory/Reasoning modules.
+- Freeze canonical JSON Schemas and compatibility fixtures for entity, relationship, assertion, memory, hypothesis and reasoning-summary contracts.
+- Define access-control matrix and exact retrieval ordering/context-budget behavior with provenance-preserving truncation.
+- Benchmark SQLite/current abstractions before deciding whether a graph or vector store is justified.
+- Define versioned evaluation datasets, unsupported-claim scoring and calibration evidence before any probability claim.
+- Connect domain-specific retention schedules, legal holds, deletion cascade and backup verification.
+- Execute P9-SM-001–007 and attach isolation, contradiction, confidence, retrieval and deletion evidence.
 
 ### Phase 10 — Investigation and cyber intelligence
 
-**Existing coverage:** The plan now details Case, Timeline Event, Hypothesis, Finding and Evidence Request fields; source-time semantics; intelligence adapter/reliability contracts; reproducible report inputs; failure recovery and additional acceptance requirements.
+**Existing coverage:** The plan and [P8–13 canonical contract specification](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P8_P13.md) define Case, Timeline Event, Hypothesis, Finding, Evidence Request, Intelligence Source/Result and Report fields. Time uncertainty, source attribution, collection authorization and reproducible report inputs are documented. P10-SM-001–007 is specified.
 
 **Remaining work:**
-- Define a complete investigation state machine with legal transitions, terminal states, reopen rules and concurrency behavior.
-- Specify Case, Timeline Event, Hypothesis, Evidence Request, Intelligence Finding and Report schemas.
-- Define source reliability, timestamp normalization, attribution and confidence semantics for external intelligence.
-- Specify bounded collection requests and Phase 5 approval behavior for any operation that changes system state.
-- Define reproducible report generation, versioned rules, source citations and evidence snapshots.
-- Add abuse cases for malicious imported intelligence, prompt injection, stale indicators and conflicting sources.
-- Map the proposed workflow to current investigation/planner foundations and identify migration gaps.
+- Freeze canonical schemas and versioned vocabularies for case severity, triage, event type, finding type and source reliability.
+- Complete detailed case/evidence-request transition tables, revision conflict semantics and reopen/closure policy.
+- Establish the initial intelligence source allowlist and review evidence for attribution, licensing, retention and reliability.
+- Pin timeline normalization, correlation/analysis rule versions and report reproducibility fixtures.
+- Execute P10-SM-001–007, including denied collection, malicious imported content, ambiguous timestamps and changed report inputs.
+- Verify integration with current investigation/planner modules without duplicating their authority.
 
 ### Phase 11 — Dashboard and interfaces
 
-**Existing coverage:** The plan now details Core API domains, read/write/idempotency semantics, event envelope and reconnect behavior, session/local exposure security, metric freshness/provenance, required workflows, CLI/voice parity, accessibility/offline behavior and failure recovery.
+**Existing coverage:** The plan and [P8–13 canonical contract specification](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P8_P13.md) define API Operation, Session and UI Event fields, read/write/idempotency semantics, event replay, session security, freshness, client workflows, CLI/Voice parity and offline behavior. Owner-ratified local-only/API-authority policy is recorded. P11-SM-001–007 is specified.
 
 **Remaining work:**
-- Define the Core API surface and versioned request/response/event contracts before selecting a GUI framework.
-- Specify authentication/session lifecycle, CSRF/origin protections where relevant, local IPC/API exposure and permission checks.
-- Define dashboard query/read models and refresh/streaming semantics for live telemetry, tasks, model usage and audit.
-- Specify direct Agent chat, CEO delegation, approval inbox and action-result workflows.
-- Define keyboard/accessibility requirements, error states, offline behavior and safe confirmation patterns.
-- Add a platform packaging/update strategy and document why the selected GUI/API stack fits the constrained hardware.
-- Keep voice optional and define explicit confirmation for ambiguous or sensitive commands.
+- Freeze canonical API request/response/error/event schemas and pagination/idempotency/revision semantics.
+- Complete frontend/framework, API transport, packaging and authentication integration ADRs against Windows/Linux and constrained-hardware requirements.
+- Define dashboard read-model freshness/TTL, event replay limits, session reauthentication and offline cache invalidation.
+- Prototype keyboard/accessibility workflows and direct employee chat, CEO delegation, approval and audit review.
+- Execute P11-SM-001–007, including forged identity, session expiry, reconnect/replay, stale metrics and malicious upload fixtures.
 
 ### Phase 12 — Controlled cyber lab
 
-**Existing coverage:** The plan now details the compromised-guest threat model, scenario manifest fields, isolation technology decision criteria, run lifecycle, host-enforced egress verification, snapshot/artifact integrity, emergency stop, resource caps and cleanup acceptance.
+**Existing coverage:** The plan and [P8–13 canonical contract specification](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P8_P13.md) define Scenario Manifest, Lab Run and Lab Result/Artifact fields. Compromised-guest threat model, default-deny egress, image provenance, snapshots, emergency stop, resource caps and cleanup are documented. Owner-ratified disposable-isolation/no-egress policy is recorded. P12-SM-001–008 is specified.
 
 **Remaining work:**
-- Define the lab threat model, trust boundaries and host compromise assumptions.
-- Specify enforceable isolation controls for each candidate technology; documentation-only network diagrams are not sufficient.
-- Define scenario lifecycle, image provenance, snapshot integrity, emergency stop and cleanup verification contracts.
-- Define allowed simulator behavior and a safe scenario catalogue limited to lab-owned/authorized targets.
-- Specify egress-denial tests, escape tests, resource exhaustion tests and recovery tests for each supported host OS.
-- Define whether local laptop scenarios are reduced profiles and how remote lab execution is authenticated and bounded.
-- Keep the virtualization/sandbox selection open until a comparative ADR is complete.
+- Complete a comparative isolation ADR with host-enforced containment, network segmentation, reset reliability and Windows/Linux compatibility evidence.
+- Define the approved synthetic/controlled image and scenario catalogue with immutable digests and ground truth.
+- Pin manifest/run/result schemas and network/resource/emergency-stop transition fixtures.
+- Measure target-hardware resource/runtime caps and define optional remote-lab boundary only if separately justified.
+- Execute P12-SM-001–008, including egress, host-secret boundary, emergency-stop and cleanup-required cases.
+- Do not treat a guest-side assertion or diagram as proof of isolation.
 
 ### Phase 13 — PFE demonstration and hardening
 
-**Existing coverage:** The plan now details requirement-to-evidence lineage, benchmark protocol, residual-risk process, reliability fault injection, release/supply-chain evidence, PFE artifact package and demonstration gate.
+**Existing coverage:** The plan and [P8–13 canonical contract specification](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P8_P13.md) define Requirement Evidence, Benchmark, Security Finding/Risk Disposition and Release Evidence fields. Requirement-to-evidence lineage, benchmark protocol, residual-risk process, reliability fault injection, release/supply-chain evidence, PFE artifact package and demonstration gate are documented. P13-SM-001–007 is specified.
 
 **Remaining work:**
-- Convert qualitative performance/resource goals into Owner-approved measurable thresholds tied to target hardware and representative workloads.
-- Define a final requirements traceability matrix from PFE claims to implementation commits, tests, benchmarks and artifacts.
-- Specify release build provenance, dependency/license inventory, SBOM/signing/checksum and rollback evidence as applicable.
-- Define severity classification and acceptance/mitigation rules for residual security findings.
-- Define benchmark datasets, repetitions, percentile reporting, variance and raw artifact retention.
-- Ensure demo actions are constrained to safe lab operations and that any modifying action is optional, separately approved and independently verified.
+- Finalize the evaluator-approved PFE rubric, official benchmark hardware and numeric latency/resource/reliability thresholds; these are evaluator/measurement inputs, not guessed defaults.
+- Complete the final requirement-to-claim matrix linking repository commits, tests, benchmarks, raw artifacts and checksums.
+- Define clean Windows/Linux reproduction evidence, dependency/license/SBOM provenance, checksums, signing trust root (if used), upgrade and rollback artifacts.
+- Execute P13-SM-001–007 and attach raw benchmark, variance, security disposition, clean-reproduction and release provenance evidence.
+- Ensure every demo claim maps to a real implementation/test artifact or is explicitly disclosed as unsupported; modifying actions remain Phase 5-gated and independently verified.
 
 ## 4. Required shared artifacts before the blueprint gate closes
 
