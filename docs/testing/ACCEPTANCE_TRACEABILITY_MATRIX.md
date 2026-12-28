@@ -19,9 +19,11 @@ A requirement must not be called complete merely because it is specified or impl
 | P3-AC-01 | Windows/Linux collectors emit the same versioned event semantics for equivalent supported observations | Shared schema/fixture contract tests | CI result and fixture report per OS |
 | P3-AC-02 | Host/process/network/service collection is read-only and bounded | Permission/side-effect review and OS integration tests | Platform test logs and access review |
 | P3-AC-03 | Timeout, truncation, permission denial and unsupported capability are distinguishable from empty success | Deterministic failure injection | Per-condition test result and event fixture |
-| P3-AC-04 | Collector scheduling, cancellation, restart and shutdown are deterministic | Lifecycle tests under slow/failing collector conditions | Lifecycle test report |
+| P3-AC-04 | Collector scheduling, cancellation, restart and shutdown are deterministic | P3-SM-001–020 lifecycle/failure-injection suite | Lifecycle, cancellation, timeout, restart and shutdown reports; detailed mapping in [Phase 3 lifecycle specification](../roadmap/PHASE_3_LIFECYCLE_SCHEDULING_AND_HARDENING.md) |
 | P3-AC-05 | Malformed/oversized events are rejected or quarantined without unbounded resource use | Boundary/fuzz tests | Parser fuzz and resource-bound report |
 | P3-AC-06 | Phase 3 exit criteria pass on supported Windows/Linux matrix | CI plus Owner review | CI run link, test inventory, known limitations |
+
+**Phase 3 detailed test mapping:** [P3-SM-001–020](../roadmap/PHASE_3_LIFECYCLE_SCHEDULING_AND_HARDENING.md) specifies admission/concurrency, cancellation, deadlines, D-Bus timeout/disappearance, SCM access denial/partial enumeration, unsupported managers, all existing record/byte caps, resource load, recovery, termination, shutdown and restart. These are planned tests; do not mark them executed until run evidence is attached.
 
 ## 3. Phase 4 — Evidence and environment
 
