@@ -75,7 +75,7 @@ No source-code implementation is authorized or performed as part of this audit.
 - Define model identity/version/artifact digest and endpoint identity semantics.
 - Specify context-window accounting, truncation policy, structured-output guarantees and streaming cancellation behavior.
 - Define adapter conformance levels and a reusable contract-test suite.
-- Record the initial local runtime and first cloud provider as open Owner decisions; do not claim a universal compatibility promise.
+- Apply the ratified provider-neutral/local-first policy; record the initial local runtime and first cloud provider only after compatibility, data-policy and target-hardware evidence. Do not claim a universal compatibility promise.
 - Define secret-reference lifecycle, provider data-classification matrix and exact cost/usage provenance states.
 
 ### Phase 7 — Organization and agents
@@ -83,7 +83,7 @@ No source-code implementation is authorized or performed as part of this audit.
 **Existing coverage:** The plan now details structured Agent Definition fields, identity/configuration revisions, Task/Message/Delegation contracts, task lifecycle, Single/Multi/Hybrid semantics, context privacy and crash recovery.
 
 **Remaining work:**
-- The Phase 4–7 field-level Markdown draft now defines Agent Definition, Task, Message and Delegation fields. Remaining: select the structured configuration format alongside `AGENT.md`, settle Owner approval boundaries and initial roles, and add lifecycle/privacy/duplicate-delivery fixtures.
+- The Phase 4–7 field-level Markdown draft now defines Agent Definition, Task, Message and Delegation fields. The Owner-ratified baseline selects structured JSON as runtime authority alongside human-readable `AGENT.md`, stable Agent identity, Owner-controlled lifecycle and task-scoped context. Remaining: canonical schemas, initial role catalogue and lifecycle/privacy/duplicate-delivery fixtures.
 - Specify Agent lifecycle transitions, approval points, configuration activation/rollback and stale-version behavior.
 - Define task, message, delegation and parent-child scope-inheritance schemas.
 - Specify direct-chat privacy, shared context grants, retention and audit visibility.
@@ -93,7 +93,7 @@ No source-code implementation is authorized or performed as part of this audit.
 
 ### Phase 8 — Model workforce
 
-**Existing coverage:** The phase plan now includes field inventories for Model Group, Assignment, Routing Decision, Resource Reservation and Usage Ledger; deterministic routing steps; scheduler fairness/overload behavior; resource admission; budget semantics; failure recovery; additional acceptance requirements and Owner decisions.
+**Existing coverage:** The phase plan now includes field inventories for Model Group, Assignment, Routing Decision, Resource Reservation and Usage Ledger; deterministic routing steps; scheduler fairness/overload behavior; resource admission; budget semantics; failure recovery and the Owner-ratified local-first/budget/resource-admission baseline. Measured limits, exact schemas and algorithm/test IDs remain.
 
 **Remaining work:**
 - Expand the concise plan into a full component and lifecycle specification.
@@ -106,7 +106,7 @@ No source-code implementation is authorized or performed as part of this audit.
 
 ### Phase 9 — Brain, Memory and reasoning
 
-**Existing coverage:** The phase plan now includes Knowledge Entity/Relationship/Assertion, Memory Item and Hypothesis field inventories; epistemic/confidence semantics; scope isolation; bounded retrieval; promotion/deletion lifecycle; evaluation metrics; failure recovery and Owner decisions.
+**Existing coverage:** The phase plan now includes Knowledge Entity/Relationship/Assertion, Memory Item and Hypothesis field inventories; epistemic/confidence semantics; scope isolation; bounded retrieval; promotion/deletion lifecycle; evaluation metrics; failure recovery and the Owner-ratified private-by-default/structured-first/epistemic baseline. Canonical schemas and evaluation fixtures remain.
 
 **Remaining work:**
 - Define canonical entity, relation, knowledge assertion, memory item, hypothesis and reasoning-summary schemas.
@@ -173,7 +173,7 @@ No source-code implementation is authorized or performed as part of this audit.
 1. **Repository-aligned target tree:** existing path → target owner → planned change → phase → migration note.
 2. **Contract register:** every shared schema/API/message with version, producer, consumer, owner, limits, failure semantics and fixtures. The [Phase 4–7 Canonical Contract Specifications](../architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P4_P7.md) now provides the first consolidated field-level Markdown drafts; fixture IDs and exact limits remain open. Phase 5's [Security Lifecycle and Transition Specification](../security/PHASE_5_SECURITY_STATE_TRANSITIONS.md) adds authoritative transition tables and planned test IDs. Phase 4's [Evidence and Environment Lifecycle Specification](../evidence/PHASE_4_EVIDENCE_STATE_TRANSITIONS.md) defines ingestion through deletion lifecycles and planned tests.
 3. **State-machine register:** [Cross-Phase State-Machine Register](../architecture/STATE_MACHINE_REGISTER.md) now provides the initial lifecycle inventory and transition constraints; each owning phase still needs detailed transition tables and test IDs.
-4. **Data lifecycle matrix:** [Data Lifecycle and Classification](../architecture/DATA_LIFECYCLE_AND_CLASSIFICATION.md) now establishes classifications and handling rules; retention periods, secret-store design, backup objectives and cloud-transfer policy remain Owner decisions.
+4. **Data lifecycle matrix:** [Data Lifecycle and Classification](../architecture/DATA_LIFECYCLE_AND_CLASSIFICATION.md) and the [Phases 5–13 Owner Decision Baseline](PHASES_5_13_OWNER_DECISION_BASELINE.md) establish ratified handling defaults; numeric retention schedules, secret-store/key recovery implementation, backup objectives and physical Audit topology remain technical/policy inputs requiring evidence.
 5. **Security traceability matrix:** [Security Traceability Matrix](../security/SECURITY_TRACEABILITY_MATRIX.md) now maps the initial threat set to controls and planned verification; detailed threat models and executed test evidence remain open.
 6. **Acceptance traceability matrix:** [Acceptance Traceability Matrix](../testing/ACCEPTANCE_TRACEABILITY_MATRIX.md) now defines phase-level requirements and expected artifacts; exact test IDs, approved numeric thresholds and artifact locations remain open.
 7. **Dependency decision register:** candidate/selected status, version, license, OS support, maintenance, resource cost and ADR link.
@@ -192,6 +192,6 @@ For each finding:
 
 ## 6. Current gate decision
 
-**Not ready to close.** Cross-phase contract, repository mapping, state-machine, data lifecycle, security traceability and acceptance traceability artifacts exist. A consolidated field-level Markdown draft now covers the first high-risk contracts in Phases 4–7; it is not an implementation schema. Fixture IDs, exact limits, Phase 8–13 field specifications, detailed state transitions, technology ADRs, Owner decisions, exact test IDs/thresholds and repository-wide consistency review remain. This is a documentation readiness judgment only; it does not change the implementation status of any phase.
+**Not ready to close.** Cross-phase contract, repository mapping, state-machine, data lifecycle, security traceability and acceptance traceability artifacts exist. The Owner-ratified P4 and P5–13 policy baselines are recorded; a consolidated field-level Markdown draft covers the first high-risk contracts in Phases 4–7 but is not an implementation schema. Fixture IDs, exact limits, Phase 8–13 canonical schemas, detailed state transitions, technology ADRs, measured/evaluator thresholds, exact test IDs and repository-wide consistency review remain. This is a documentation readiness judgment only; it does not change implementation status.
 
 No Rust, Python, frontend, database, script or integration implementation is included or permitted by this audit.
