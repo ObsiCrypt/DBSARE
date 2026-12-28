@@ -167,12 +167,6 @@ Cleanup verifies that guests, virtual networks, temporary disks, snapshots, proc
 - Artifact provenance and export classification are verified.
 - A reduced laptop profile and any remote profile are independently bounded and documented.
 
-### 9. Owner decisions still open
+### 9. Owner-ratified baseline and remaining engineering evidence
 
-1. Which isolation technology is acceptable after the comparative ADR?
-2. Which scenarios must run locally on the target laptop versus optional remote infrastructure?
-3. Which OS images and vulnerable test systems are approved for the PFE?
-4. Which exact synthetic/controlled scenario catalogue is in scope?
-5. What maximum resource and runtime budget may the lab consume?
-6. Which network paths, if any, are allowed between lab guests?
-7. What artifact retention and export policy applies to lab runs?
+The disposable isolation boundary, no-external-egress default, Owner-approved scenario manifest, cleanup verification, and measured resource-limit baselines are ratified in [Phases 5–13 Owner Decision Baseline](PHASES_5_13_OWNER_DECISION_BASELINE.md). Remaining work is the comparative isolation ADR, approved image/scenario catalogue, lab-internal network design, target-hardware resource/runtime measurements, and cleanup/emergency-stop fixtures.
