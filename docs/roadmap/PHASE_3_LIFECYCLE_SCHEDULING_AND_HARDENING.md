@@ -1,6 +1,6 @@
 # Phase 3 — Collector Lifecycle, Scheduling and Hardening Specification
 
-**Status:** Documentation baseline — implementation and live acceptance remain gated  
+**Status:** Documentation baseline; P3-OD-01–06 ratified 2026-12-28 — implementation and live acceptance remain gated  
 **Phase:** 3 — Multi-platform telemetry  
 **Authority:** Root `plan.md`, ADR-014, ADR-015 and ADR-016  
 **Repository review branch:** `phase-4/evidence-environment`  
@@ -61,8 +61,8 @@ These values are existing contract decisions, not new recommendations.
 ### Concurrency invariants
 
 1. At most one active snapshot operation per telemetry runtime instance.
-2. Concurrent requests are either serialized through a bounded queue or rejected with a typed busy result; they must never spawn unbounded collector workers.
-3. Queue capacity and admission behavior must be explicit. The existing 4 MiB idempotency-cache budget is not a queue-capacity definition.
+2. A concurrent request is rejected immediately with a typed busy result; no waiting queue is used in the initial accepted release.
+3. The runtime never spawns unbounded collector workers. The existing 4 MiB idempotency-cache budget is not a queue-capacity definition.
 4. A request correlation ID is propagated unchanged to every event in its response.
 5. A cancelled or expired request cannot later publish a success response.
 6. Shutdown stops new admissions, cancels or drains the active request according to the bounded shutdown policy, closes platform handles and then terminates the runtime.
@@ -70,7 +70,7 @@ These values are existing contract decisions, not new recommendations.
 
 ### Initial safe scheduling mode
 
-Until an Owner-approved cadence is specified, collection remains **on-demand only**. This avoids inventing a periodic interval or background resource budget. A future periodic scheduler must use an explicit configuration contract with:
+Until an Owner-approved cadence is specified, collection remains **on-demand only**. This avoids inventing a periodic interval or background resource budget. A future periodic scheduler requires a new Owner-approved decision and must use an explicit configuration contract with:
 - enabled/disabled state;
 - interval and jitter policy;
 - per-collector timeout;
@@ -80,6 +80,8 @@ Until an Owner-approved cadence is specified, collection remains **on-demand onl
 - resource budget and backpressure policy.
 
 A configured interval must not be inferred from a UI refresh rate or model request frequency.
+
+The initial concurrency policy is ratified in [P3-OD-02](PHASE_3_OWNER_DECISION_PROPOSAL.md). Any later bounded-queue proposal requires workload evidence and a superseding Owner decision.
 
 ## 4. Lifecycle state machine
 
