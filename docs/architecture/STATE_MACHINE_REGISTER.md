@@ -1,6 +1,6 @@
 # Cross-Phase State-Machine Register — Phases 3–13
 
-**Status:** Design baseline — documentation only; transitions require phase-level review  
+**Status:** Design baseline — documentation only; Owner policy baselines P4–P13 ratified; phase transition evidence remains open  
 **Authority:** `plan.md`, Master Architecture, accepted ADRs and owning phase plans  
 **Rule:** State labels below are proposed canonical lifecycle states, not claims that these state machines are implemented.
 
@@ -16,6 +16,7 @@
 8. Terminal records remain auditable; reopening creates a new lifecycle/revision rather than erasing history.
 9. Owner approval is a separate event and never silently changes the Agent's authority.
 10. Rust broker enforcement remains the final gate for sensitive operations; a lifecycle transition in Python cannot bypass it.
+11. The conservative policy baselines for Phases 5–13 are authoritative in [Phases 5–13 Owner Decision Baseline](../roadmap/PHASES_5_13_OWNER_DECISION_BASELINE.md).
 
 ## 2. Lifecycle inventory
 
@@ -44,7 +45,9 @@
 | Benchmark run | Evaluation harness | planned → prepared → running → analyzed → accepted | failed, invalid, inconclusive | 13 |
 | Release candidate | Release process | assembled → verified → approved → published | rejected, withdrawn, superseded | 13 |
 
-## 3. Critical transition constraints\n\nPhase 4's authoritative ingestion, derivation, entity/relationship, merge/split, correlation, export and retention/deletion transition tables plus planned tests P4-SM-001–020 are maintained in [Phase 4 Evidence and Environment Lifecycle Specification](../evidence/PHASE_4_EVIDENCE_STATE_TRANSITIONS.md).\n\nPhase 5's authoritative transition tables, actor/precondition rules, atomic effects, audit events, retry/recovery semantics and named deterministic test catalogue are maintained in [Phase 5 Security Lifecycle and Transition Specification](../security/PHASE_5_SECURITY_STATE_TRANSITIONS.md). The summaries below remain the cross-phase index.
+## 3. Critical transition constraints
+
+Phase 4's authoritative ingestion, derivation, entity/relationship, merge/split, correlation, export and retention/deletion transition tables plus planned tests P4-SM-001–020 are maintained in [Phase 4 Evidence and Environment Lifecycle Specification](../evidence/PHASE_4_EVIDENCE_STATE_TRANSITIONS.md).\n\nPhase 5's authoritative transition tables, actor/precondition rules, atomic effects, audit events, retry/recovery semantics and named deterministic test catalogue are maintained in [Phase 5 Security Lifecycle and Transition Specification](../security/PHASE_5_SECURITY_STATE_TRANSITIONS.md). The summaries below remain the cross-phase index.
 
 ### 3.1 Telemetry and Evidence (Phases 3–4)
 
@@ -86,6 +89,76 @@
 - Reopening creates a new revision linked to the closed case.
 - Lab execution requires validated manifest, isolation checks, resource caps and emergency-stop readiness before target startup.
 - Cleanup failure is `cleanup_required`, not `completed`; the host must surface unresolved resources.
+
+### 3.6 Phase 8–13 detailed lifecycle constraints
+
+#### Phase 8 — Assignment and reservation
+
+| Transition | Preconditions | Required effect |
+|---|---|---|
+| draft → validated | Schema, references, scope and policy checks pass | Pin assignment revision and validation result |
+| validated → active | Owner-authorized activation; target capability and policy proof current | Publish immutable active revision |
+| active → suspended/expired/superseded | Explicit policy event, expiry, or replacement revision | Stop new routing; preserve in-flight task lineage |
+| requested → admitted → reserved | Hard constraints pass and capacity is atomically available | Create leased reservation before dispatch |
+| reserved → released | Completion, cancellation, timeout or reconciled worker loss | Release exactly once and record reason |
+| requested → rejected/expired/failed | Denial, deadline or admission failure | Typed reason; no dispatch or leaked capacity |
+
+#### Phase 9 — Memory and hypothesis
+
+| Transition | Preconditions | Required effect |
+|---|---|---|
+| candidate → validated | Provenance, classification, scope, schema and retention checks pass | Record validation evidence; do not yet imply long-term trust |
+| validated → retained | Retention policy and access scope assigned; required Owner review completed | Persist policy version and scope |
+| retained → expired | Versioned expiry condition reached | Block normal retrieval; begin dependency/hold evaluation |
+| expired → deletion_pending → deleted | No blocking hold; all dependent copies enumerated and removed/verified | Preserve minimal permitted deletion audit; incomplete copies keep job pending |
+| proposed → evidence_linked → evaluated | Supporting and contradicting references resolved; method/version pinned | Record alternatives, uncertainty and evaluation result |
+| evaluated → supported/weakened/rejected/unresolved | Explicit evidence-based decision rule/reviewer disposition | Preserve prior state and decision history |
+
+#### Phase 10 — Investigation and collection request
+
+| Transition | Preconditions | Required effect |
+|---|---|---|
+| created → triaged → investigating | Authorized case scope and assigned owner/Agent | Pin case revision and initial evidence snapshot |
+| investigating → review | Required evidence requests terminal or explicitly unresolved | Freeze review snapshot and list missing evidence |
+| review → closed | Reviewer disposition, report revision and closure reason present | Close current revision without deleting history |
+| closed → reopened_as_revision | New reason and authorization | Create linked case revision; preserve prior closed state |
+| proposed → policy_checked → approved → collecting | Phase 5 authorization and applicable approval are valid | Dispatch only through approved collector capability |
+| collection request → denied/expired/cancelled | Policy denial, deadline or cancellation | Preserve denial/unavailable reason and missing-evidence gap |
+
+#### Phase 11 — Session and API command
+
+| Transition | Preconditions | Required effect |
+|---|---|---|
+| unauthenticated → authenticated | OS/Owner authentication succeeds and session policy passes | Create server-side session with expiry and scope |
+| authenticated → expired/revoked/logged_out/locked | Expiry, revocation, logout or security lock condition | Reject further protected requests and revoke session access |
+| command received → authenticated → authorized | Valid session, server-derived principal and policy check | Bind request to principal, scope, API/schema revision and idempotency key |
+| authorized → executing → completed | Command is permitted and downstream service returns known result | Persist command result and audit correlation |
+| command → denied/cancelled/outcome_unknown | Denial, cancellation or uncertain downstream result | Typed result; never convert unknown to success |
+| stream reconnect → reauthorized → resumed/snapshot_required | Session still valid and cursor accepted | Recheck scope; replay bounded events or fetch authorized snapshot |
+
+#### Phase 12 — Lab scenario run
+
+| Transition | Preconditions | Required effect |
+|---|---|---|
+| defined → validated → approved | Manifest schema, image digest, owner approval and scope pass | Pin immutable scenario revision |
+| approved → provisioning → isolation_verified → ready | Host verifies isolation, default-deny egress, caps and emergency stop | No guest execution before all checks pass |
+| ready → executing → collecting → evaluating | Runtime policy and resource monitors remain healthy | Record host-side observations and bounded artifacts |
+| executing → stopping → cleanup → completed | Normal completion or controlled stop; all cleanup checks pass | Verify no orphaned guest resources or credentials |
+| any active state → isolation_failed/aborted/failed | Isolation breach, cap breach, controller loss or emergency stop | Host-controlled containment; preserve bounded diagnostics |
+| cleanup → cleanup_required | Any resource/copy cannot be verified removed | Block unsafe reuse until independent cleanup verification |
+
+#### Phase 13 — Benchmark, claim and release
+
+| Transition | Preconditions | Required effect |
+|---|---|---|
+| benchmark planned → prepared → running | Pinned build, hardware, dataset, method and approved threshold reference | Capture environment manifest and raw measurement stream |
+| running → analyzed → accepted | Valid run, complete raw data, approved threshold and review | Store reproducible analysis and reviewer acceptance |
+| running → invalid/inconclusive/failed | Environment drift, missing raw data, inadequate sample or execution failure | Preserve reason; do not publish acceptance claim |
+| PFE claim proposed → evidence_linked → reviewed → accepted | Commit, tests, artifacts, checksums and limitation review present | Claim is accepted only for the evidence-supported scope |
+| release assembled → verified → approved → published | Build/dependency/license/provenance checks and residual-risk gate pass | Publish exact artifact digest and platform support matrix |
+| release → rejected/withdrawn/superseded | Gate failure, key compromise or replacement | Block distribution or revoke publication with audit record |
+
+All transitions above require named tests and platform-specific evidence in the owning phase. They are design constraints, not implementation claims.
 
 ### 3.5 Dashboard and PFE (Phases 11–13)
 
@@ -135,4 +208,4 @@ Each owning phase must refine its row into a complete transition table containin
 - Recovery after process or host failure.
 - Unit, contract, integration and adversarial test IDs.
 
-This register is a cross-phase index, not a substitute for those detailed phase specifications.
+The Phase 8–13 deterministic test catalogue is maintained in [Phases 8–13 Deterministic Test Specification](../testing/PHASES_8_13_DETERMINISTIC_TEST_SPECIFICATION.md). This register is a cross-phase index, not a substitute for those detailed phase specifications.
