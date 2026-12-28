@@ -61,17 +61,21 @@ The project currently does not offer a blanket contributor license or automatic 
 
 The project must not claim that all repository contributions are personally authored or exclusively owned by the Owner without a documented basis.
 
-## 7. Evidence and rights-management practices
+## 7. Historical license metadata and transition
+
+The repository history contains earlier revisions of the Rust crate manifests that declared `MIT` in their Cargo package metadata. The current manifests are being changed to the project-specific `LicenseRef-DBSARE-Proprietary` identifier to align current package metadata with the proprietary policy. This forward-looking metadata correction does not claim to retroactively revoke, erase, or adjudicate any rights that may have arisen from earlier published revisions, copies, releases, or reliance on those historical MIT declarations. The repository Owner should obtain legal review of the historical scope before asserting that every past version was exclusively proprietary. No historical commit or attribution record is rewritten as part of this correction.
+
+## 8. Evidence and rights-management practices
 
 For material project milestones, preserve appropriate provenance evidence, including dated source-control history, releases, architecture records, original design documents, and records of written permissions or assignments. Such records can support an ownership claim but do not by themselves resolve every legal dispute.
 
 The Owner may consider formal registration, deposit, or other evidence-preservation procedures where available and appropriate under applicable law.
 
-## 8. Brand and project identity
+## 9. Brand and project identity
 
 The DBSARE name, original project branding, and official identity are controlled by the project Owner to the extent rights exist under applicable law. No endorsement, affiliation, or trademark license is granted by repository access. Third-party names and marks remain owned by their respective holders.
 
-## 9. Legal limitations
+## 10. Legal limitations
 
 This policy is a documentation and notice framework, not a legal opinion, a guarantee of enforceability, or a substitute for a signed contract. It is subject to applicable mandatory law. It does not prevent uses that applicable law expressly permits, and it does not override valid third-party licenses or GitHub's platform terms.
 
@@ -79,6 +83,6 @@ The current Tunisian copyright framework identified for review includes Law No. 
 
 Reference: [WIPO Lex — Tunisia, Law No. 94-36 (as amended)](https://www.wipo.int/wipolex/en/legislation/details/21148).
 
-## 10. Review
+## 11. Review
 
 This policy should be reviewed before accepting outside contributions, publishing distributable binaries, entering commercial arrangements, changing repository visibility, or adding substantial third-party components.
