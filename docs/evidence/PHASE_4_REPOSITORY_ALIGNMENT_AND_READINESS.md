@@ -162,11 +162,11 @@ Do not reorder steps in a way that allows Environment or Correlation to consume 
 - Do not silently rebuild the Brain graph from incomplete evidence. Rebuilds must be deterministic, versioned and compare expected record/edge counts and lineage.
 - Do not move flat modules into proposed subpackages until parity, import compatibility and migration tests pass.
 
-## 8. Owner decisions that remain open
+## 8. Owner-ratified decisions and remaining technical closure
 
-Concrete conservative recommendations, consequences and closure evidence for all eight decisions are now recorded in [Phase 4 Owner Decision Proposal](PHASE_4_OWNER_DECISION_PROPOSAL.md). The proposal separates decisions that can be technically frozen from values that require measurement or explicit Owner policy. A general instruction to continue work does not invent numeric limits, retention periods or a physical Audit-store topology.
+All eight recommendations P4-OD-01–08 were explicitly approved by the Owner on **2026-12-28** and are recorded as binding baselines in [Phase 4 Owner Decision Proposal](PHASE_4_OWNER_DECISION_PROPOSAL.md). The decisions are no longer awaiting Owner ratification. Their technical closure evidence remains outstanding where specified; approval does not invent numeric limits, retention periods or a physical Audit-store topology.
 
-The following decisions cannot be safely guessed by an implementation agent:
+The following accepted decisions constrain implementation. Their listed technical evidence and measurements remain required:
 
 | Decision ID | Owner decision | Recommendation to evaluate | Blocks |
 |---|---|---|---|
