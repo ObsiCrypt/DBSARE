@@ -53,6 +53,8 @@ A requirement must not be called complete merely because it is specified or impl
 
 ## 5. Phase 6 — Universal model integration
 
+**Deterministic test mapping:** [P6-SM test catalogue](PHASES_6_7_DETERMINISTIC_TEST_SPECIFICATION.md) defines registry identity, capability proof, adapter behavior, secret protection, data policy, usage provenance and local runtime recovery scenarios. These tests are specified only; execution evidence is not claimed.
+
 | Requirement ID | Acceptance requirement | Verification method | Evidence expected |
 |---|---|---|---|
 | P6-AC-01 | Provider/model/runtime/adapter identities remain distinct and versioned | Registry schema and conformance tests | Registry contract report |
@@ -63,6 +65,8 @@ A requirement must not be called complete merely because it is specified or impl
 | P6-AC-06 | Usage/cost provenance is explicit; unknown cost is not fabricated | Usage ledger contract tests | Provider/local usage reconciliation report |
 
 ## 6. Phase 7 — Organization and Agents
+
+**Deterministic test mapping:** [P7-SM test catalogue](PHASES_6_7_DETERMINISTIC_TEST_SPECIFICATION.md) defines Agent schema/authority, identity stability, direct employee access, delegation scope, task recovery and Single-Model mode scenarios. These tests are specified only; execution evidence is not claimed.
 
 | Requirement ID | Acceptance requirement | Verification method | Evidence expected |
 |---|---|---|---|
