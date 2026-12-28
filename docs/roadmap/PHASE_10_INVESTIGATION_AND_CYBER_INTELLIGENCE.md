@@ -190,11 +190,6 @@ Regenerating a report from the same pinned inputs/rules should produce semantica
 - Concurrent edits and cancellation do not corrupt case history.
 - Synthetic E2E scenarios cover contradictory evidence, unavailable sources and denied collection.
 
-### 9. Owner decisions still open
+### 9. Owner-ratified baseline and remaining engineering evidence
 
-1. Which intelligence sources/providers are approved for the first release?
-2. Which case severities and triage categories are required for the PFE?
-3. Which evidence collection types require Owner approval every time versus pre-approved narrow grants?
-4. What retention period applies to closed cases and exported reports?
-5. Which report format(s) are required for PFE submission and technical review?
-6. Which source reliability rubric is acceptable for external threat intelligence?
+The intelligence-source allowlist, separation of source/evidence/hypothesis confidence, Phase 5-gated collection, and reproducible report baselines are ratified in [Phases 5–13 Owner Decision Baseline](PHASES_5_13_OWNER_DECISION_BASELINE.md). Remaining work is the initial approved source catalogue, versioned severity/triage vocabularies, collection grant fixtures, report schema/template, and retention/redaction integration tests.
