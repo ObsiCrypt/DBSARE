@@ -4,7 +4,7 @@
 
 <div align="center">
 
-# DeepBlackStone Adaptive Reasoning Engine
+# DBSARE
 
 **Linux-native AI Cyber Defense Engineer**
 
@@ -471,7 +471,7 @@ DBSARE/
 
 ## تعريف المشروع
 
-**DBSARE — DeepBlackStone Adaptive Reasoning Engine**
+**DBSARE**
 
 هو نظام دفاع سيبراني يعتمد على الذكاء الاصطناعي ويستهدف العمل بشكل **Linux-native** داخل بيئات مصرح بها ومراقبة.
 
