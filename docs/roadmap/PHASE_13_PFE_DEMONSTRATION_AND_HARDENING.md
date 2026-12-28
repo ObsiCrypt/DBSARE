@@ -178,12 +178,6 @@ If a feature is not implemented, demonstrate the limitation honestly; do not sim
 - Public PFE artifacts pass classification, redaction and secret scans.
 - Final presentation states unsupported features, platform gaps and residual risks.
 
-### 9. Owner/evaluator decisions still open
+### 9. Remaining evaluator inputs and acceptance evidence
 
-1. What exact PFE claims and evaluation rubric must the final demo satisfy?
-2. Which hardware is the official benchmark target and what upgrade assumptions are permitted?
-3. What numeric latency, throughput, resource and reliability thresholds are acceptable?
-4. Is artifact signing required for the academic submission, and which trust root is acceptable?
-5. Which security review depth is expected (internal adversarial review, external review or both)?
-6. Which data can appear in the submitted report, screenshots and public repository?
-7. What reproducibility level is required: repeatable local setup, clean-machine setup or independent evaluator reproduction?
+The evidence-to-claim traceability, release provenance, signing preference subject to a valid trust root, and transparent residual-risk disclosure baselines are ratified in [Phases 5–13 Owner Decision Baseline](PHASES_5_13_OWNER_DECISION_BASELINE.md). Evaluator-owned inputs remain open: final PFE rubric, official benchmark hardware, numeric performance/reliability thresholds, signing trust root, required review depth, disclosure scope, and reproducibility target. These must be confirmed with the evaluator and measured; no values are invented.
