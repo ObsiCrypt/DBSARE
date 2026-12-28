@@ -166,9 +166,9 @@ Do not reorder steps in a way that allows Environment or Correlation to consume 
 
 All eight recommendations P4-OD-01–08 were explicitly approved by the Owner on **2026-12-28** and are recorded as binding baselines in [Phase 4 Owner Decision Proposal](PHASE_4_OWNER_DECISION_PROPOSAL.md). The decisions are no longer awaiting Owner ratification. Their technical closure evidence remains outstanding where specified; approval does not invent numeric limits, retention periods or a physical Audit-store topology.
 
-The following accepted decisions constrain implementation. Their listed technical evidence and measurements remain required:
+The following Owner-ratified decisions constrain implementation. Their technical evidence and measurements remain required:
 
-| Decision ID | Owner decision | Recommendation to evaluate | Blocks |
+| Decision ID | Ratified Owner decision | Accepted baseline | Remaining technical closure |
 |---|---|---|---|
 | P4-OD-01 | Integrity threat level and canonicalization/digest profile | Versioned canonical JSON profile with SHA-256 for accidental/tamper detection; add keyed or externally anchored authenticity only if the threat model requires it. | Contract freeze, digest vectors, integrity implementation |
 | P4-OD-02 | Initial supported import formats and exact parser/payload limits | Start with Phase 3 Telemetry Event v1 plus bounded JSON import; define per-type byte/depth/string/collection/time limits from resource tests. | Ingestion bounds and fixtures |
@@ -179,7 +179,7 @@ The following accepted decisions constrain implementation. Their listed technica
 | P4-OD-07 | Export redaction profiles and external disclosure policy | Local-only default; explicit scope and classification review; never lower classification by inference. | Export acceptance |
 | P4-OD-08 | Initial correlation rules, evaluation dataset and confidence calibration policy | Start with a small deterministic catalogue; scores remain heuristic unless calibrated on a versioned dataset. | Correlation release gate |
 
-A proposed recommendation is not an accepted ADR. The root Owner must resolve these before the corresponding implementation gate is opened.
+The Owner has ratified all eight recommendations. The accepted policy baselines are binding; implementation remains gated on the technical ADRs, measurements, canonical schemas, fixtures and acceptance evidence listed above.
 
 ## 9. Phase 4 exit checklist
 
