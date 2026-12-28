@@ -31,6 +31,7 @@ This directory contains the canonical architecture, phase plans, engineering spe
 - [Master Implementation Roadmap](roadmap/MASTER_IMPLEMENTATION_ROADMAP.md)
 - [Phase Execution Companion](roadmap/PHASE_EXECUTION.md)
 - [Blueprint Gap Audit](roadmap/PHASES_3_13_BLUEPRINT_GAP_AUDIT.md)
+- [Phases 5–13 Owner Decision Baseline](roadmap/PHASES_5_13_OWNER_DECISION_BASELINE.md) — Owner-ratified conservative security, provider, organization, workforce, memory, investigation, interface, lab and PFE policies.
 
 ## Architecture domains
 
@@ -39,6 +40,7 @@ This directory contains the canonical architecture, phase plans, engineering spe
 - [Cross-language contracts](architecture/CROSS_LANGUAGE_CONTRACTS.md)
 - [Contract register](architecture/CONTRACT_REGISTER.md) — existing schema inventory and planned cross-phase contracts.
 - [Canonical Contract Specifications — Phases 4–7](architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P4_P7.md) — field-level Markdown contract drafts for Evidence, Security, Models and Agents.
+- [Canonical Contract Specifications — Phases 8–13](architecture/CANONICAL_CONTRACT_SPECIFICATIONS_P8_P13.md) — field-level drafts for workforce, memory/reasoning, investigation, interfaces, lab and PFE/release.
 - [Repository target tree](architecture/REPOSITORY_TARGET_TREE.md) — verified current paths mapped to proposed phase boundaries.
 - [State-machine register](architecture/STATE_MACHINE_REGISTER.md) — lifecycle states, transition constraints and required tests.
 - [Data lifecycle and classification](architecture/DATA_LIFECYCLE_AND_CLASSIFICATION.md) — classification, processing, retention, export and deletion rules.
@@ -52,6 +54,7 @@ This directory contains the canonical architecture, phase plans, engineering spe
 - [Dashboard architecture](dashboard/WORKFORCE_DASHBOARD.md)
 - [Testing strategy](testing/CROSS_LANGUAGE_TESTING.md)
 - [Acceptance traceability matrix](testing/ACCEPTANCE_TRACEABILITY_MATRIX.md) — planned verification requirements and expected evidence for every phase.
+- [Phases 8–13 Deterministic Test Specification](testing/PHASES_8_13_DETERMINISTIC_TEST_SPECIFICATION.md) — planned deterministic scenario tests, expected outcomes and acceptance mapping.
 - [Security traceability matrix](security/SECURITY_TRACEABILITY_MATRIX.md) — threat-to-control-to-test mapping.
 
 Planning documents describe intended work; they do not establish implementation or validation. Only repository code and reproducible evidence can change implementation status.
@@ -60,8 +63,12 @@ Planning documents describe intended work; they do not establish implementation 
 ## Phase 4 decision and readiness documents
 
 - [Phase 4 Repository Alignment and Implementation Readiness](evidence/PHASE_4_REPOSITORY_ALIGNMENT_AND_READINESS.md) — verified source gaps, ownership, migration constraints, test mapping and post-gate sequence.
-- [Phase 4 Owner Decision Proposal](evidence/PHASE_4_OWNER_DECISION_PROPOSAL.md) — conservative decision recommendations, consequences and explicit closure conditions for P4-OD-01–08.
+- [Phase 4 Owner Decision Proposal](evidence/PHASE_4_OWNER_DECISION_PROPOSAL.md) — Owner-ratified decisions P4-OD-01–08, conservative policy baselines and remaining technical closure evidence.
 
+
+## Phases 5–13 Owner decisions
+
+- [Phases 5–13 Owner Decision Baseline](roadmap/PHASES_5_13_OWNER_DECISION_BASELINE.md) — ratified conservative policy defaults and explicit remaining engineering/evaluator evidence.
 
 ## Phase 3 lifecycle and hardening
 
