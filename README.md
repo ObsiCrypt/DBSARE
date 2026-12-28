@@ -2,7 +2,9 @@
 
 <div align="center">
 
-# DeepBlackStone Adaptive Reasoning Engine
+# DBSARE
+
+**Dynamic Behavioral Security & Adaptive Reasoning Engine**
 
 **Evidence-Grounded AI Cyber Defense Engineer**
 
@@ -27,7 +29,7 @@
 
 | Attribute | Identity |
 |---|---|
-| Project | DBSARE — DeepBlackStone Adaptive Reasoning Engine |
+| Project | DBSARE — DBSARE — Dynamic Behavioral Security & Adaptive Reasoning Engine |
 | Owner | [ObsiCrypt](https://github.com/ObsiCrypt) |
 | Author | ObsiCrypt |
 | Maintainer | ObsiCrypt |
@@ -325,7 +327,7 @@ Rust workspace, native platform adapters, and the future organization/model/dash
 
 ## ما هو DBSARE؟
 
-**DBSARE — DeepBlackStone Adaptive Reasoning Engine** هو مشروع لبناء مهندس دفاع سيبراني يعتمد على الذكاء الاصطناعي، ويستهدف Windows وLinux داخل بيئات مصرح بها ومعزولة عند الحاجة.
+**DBSARE — DBSARE — Dynamic Behavioral Security & Adaptive Reasoning Engine** هو مشروع لبناء مهندس دفاع سيبراني يعتمد على الذكاء الاصطناعي، ويستهدف Windows وLinux داخل بيئات مصرح بها ومعزولة عند الحاجة.
 
 DBSARE ليس Chatbot ولا Scanner ولا SIEM ولا مجرد LLM مربوط بأدوات. هو نظام متكامل يجمع جمع الأدلة، فهم البيئة، الربط، الاستدلال، التحقيق، الصلاحيات، تنفيذ الإجراءات الدفاعية المسموح بها، والتحقق من النتائج.
 
@@ -333,7 +335,7 @@ DBSARE ليس Chatbot ولا Scanner ولا SIEM ولا مجرد LLM مربوط 
 
 ## هوية المشروع
 
-- **اسم المشروع:** DBSARE — DeepBlackStone Adaptive Reasoning Engine
+- **اسم المشروع:** DBSARE — DBSARE — Dynamic Behavioral Security & Adaptive Reasoning Engine
 - **Owner:** ObsiCrypt
 - **Author:** ObsiCrypt
 - **Maintainer:** ObsiCrypt
