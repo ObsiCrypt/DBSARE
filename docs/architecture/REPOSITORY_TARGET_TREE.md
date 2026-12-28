@@ -1,6 +1,6 @@
 # Repository-Aligned Target Tree — Phases 3–13
 
-**Status:** Initial path reconciliation from files fetched on `phase-4/evidence-environment`  
+**Status:** Repository path reconciliation refreshed on `phase-4/evidence-environment`; logical Phase 3–13 target boundaries expanded  
 **Purpose:** Separate verified repository paths from proposed future module boundaries.  
 **Rule:** A proposed path is not an existing directory, and a target tree does not authorize moving or rewriting current modules during the documentation-only stage.
 
@@ -69,7 +69,7 @@ The following paths were directly confirmed in the reviewed branch:
     └── lab/
 ```
 
-**Verification note:** This is a confirmed-path inventory, not a complete filesystem listing. Some directory entries above are known from canonical documentation references; not every child file or directory has been enumerated. The imported `dbsare.ipc.supervisor` path must be fetched before it is treated as confirmed.
+**Verification note:** This is a confirmed-path inventory, not a complete filesystem listing. Some directory entries above are known from canonical documentation references; not every child file or directory has been enumerated. The imported `dbsare.ipc.supervisor` path was fetched and confirmed on this branch; `rust/crates/{foundation,ipc,telemetry}/Cargo.toml` were also fetched and confirmed.
 
 ## 2. Existing module ownership and target mapping
 
@@ -77,7 +77,7 @@ The following paths were directly confirmed in the reviewed branch:
 |---|---|---:|---|
 | `dbsare/core.py` | Core orchestration, component composition, telemetry/evidence integration | Cross-phase Core | Retain as the orchestration entry point; split only where a bounded service boundary is justified. |
 | `dbsare/evidence.py` | Evidence record/pipeline and integrity primitives | 4 | Preserve behavior; future submodules may be introduced behind compatibility imports after tests. |
-| `dbsare/storage.py` | SQLite evidence persistence boundary | 4/9 | Keep repository abstraction; separate audit persistence only after its ownership and transaction requirements are decided. |
+| `dbsare/storage.py` | SQLite evidence persistence boundary | 4/9 | Keep the Evidence repository abstraction; Audit is logically separate by ratified P4-OD-06; physical writer/store and transaction topology require a cross-phase ADR. |
 | `dbsare/normalization.py` | Evidence-to-entity normalization | 4 | Keep one authoritative normalizer; add versioned rules and provenance. |
 | `dbsare/correlation.py` | Deterministic evidence correlation | 4 | Extend with rule identity/version and explicit confidence/explanation contracts. |
 | `dbsare/brain.py` | In-memory entity/relationship graph | 9 (consumes Phase 4 model) | Retain as initial Brain implementation; define persistence and query contracts before structural refactor. |
@@ -85,7 +85,7 @@ The following paths were directly confirmed in the reviewed branch:
 | `dbsare/memory.py` | Memory abstraction and categories | 9 | Define scope, retention, expiry, deletion and persistence before expanding. |
 | `dbsare/reasoning.py` | Evidence-linked reasoning records and confidence checks | 9 | Define hypothesis and confidence semantics; do not treat model confidence as calibrated probability. |
 | `dbsare/policy.py` | Initial fail-closed policy boundary | 5 | Preserve as policy logic; it is not the final enforcement authority. |
-| `dbsare/audit.py` | Python Audit Event model | 1/4/5 | Align with Audit Event v1 schema and define durable storage/verification lifecycle. |
+| `dbsare/audit.py` | Python Audit Event model | 1/4/5 | Align with Audit Event v1 and ratified fail-closed protected-action policy; durable writer/store, append-only integrity and recovery require a cross-phase ADR. |
 | `dbsare/investigation.py` | Investigation state model/engine | 10 | Preserve and formalize transition contract, persistence and event history. |
 | `dbsare/investigator.py` | Evidence-needs investigation planner | 10 | Keep planning distinct from execution; requests must pass Phase 5 authorization. |
 | `dbsare/llm.py` | Basic model-agnostic request/response protocol | 6 | Preserve as a compatibility baseline while defining provider/runtime/capability adapters. |
@@ -113,6 +113,88 @@ These are logical target domains from the phase plans. Their exact package shape
 | Lab orchestrator and scenario/evaluation packages | 12 | Existing lab documentation and synthetic fixtures | Isolation technology ADR, threat model and scenario contracts accepted. |
 | Benchmark/security/release evidence packages | 13 | CI, tests, Phase 12 scenario artifacts | Measurable acceptance thresholds and artifact provenance contract accepted. |
 
+### 3.1 Proposed complete logical target tree — not current filesystem
+
+The following is the intended logical organization after the preparation gate and phase-specific implementation approvals. It is deliberately a target, not a claim that these directories/files exist today. Existing flat modules remain authoritative until a tested migration is approved.
+
+```text
+DBSARE/
+├── plan.md
+├── README.md
+├── pyproject.toml
+├── schemas/
+│   └── v1/                         # Existing shared envelopes; versioned evolution only
+├── dbsare/
+│   ├── core.py                     # Existing Core composition/orchestration
+│   ├── config.py
+│   ├── identifiers.py
+│   ├── ipc/                        # Existing Python IPC client/supervisor package
+│   ├── evidence.py                 # Existing; future evidence/ subpackage only after parity
+│   ├── storage.py                  # Evidence repository adapter; Audit is separate
+│   ├── normalization.py
+│   ├── correlation.py
+│   ├── environment.py
+│   ├── audit.py                    # Audit domain model; physical writer TBD by ADR
+│   ├── policy.py                   # Existing policy foundation; not final enforcement
+│   ├── security/                   # Phase 5: identity, grants, approvals, operation registry
+│   ├── models/                     # Phase 6: provider/model/runtime/adapter/capability/inference
+│   ├── organization/               # Phase 7: Agent registry, definitions, roles, departments
+│   ├── agent_runtime/              # Phase 7: task, message, delegation and execution loop
+│   ├── workforce/                  # Phase 8: groups, assignments, router, scheduler, reservations
+│   ├── brain/                      # Phase 9: entities, relationships, assertions, knowledge
+│   ├── memory/                     # Phase 9: scopes, retention, retrieval, deletion
+│   ├── reasoning/                  # Phase 9: hypotheses, confidence, evaluation summaries
+│   ├── investigation/              # Phase 10: cases, timeline, evidence requests, findings, reports
+│   ├── intelligence/               # Phase 10: source registry and provider adapters
+│   ├── api/                        # Phase 11: authenticated Core API and event projection
+│   ├── cli.py                      # Existing CLI retained as a Core API client
+│   ├── dashboard/                  # Phase 11 client; framework intentionally not selected
+│   ├── voice/                      # Optional Phase 11 client; provider/local policy gated
+│   ├── lab/                        # Phase 12: manifest, controller, isolation, cleanup, artifacts
+│   └── evaluation/                 # Phase 13: benchmarks, findings, release/PFE evidence
+├── rust/
+│   ├── crates/
+│   │   ├── foundation/             # Existing
+│   │   ├── ipc/                    # Existing
+│   │   ├── telemetry/              # Existing
+│   │   └── security-broker/        # Proposed only if native final enforcement boundary is justified
+├── tests/
+│   ├── fixtures/
+│   │   └── contracts/
+│   ├── unit/
+│   ├── contract/
+│   ├── integration/
+│   ├── security/
+│   ├── platform/
+│   ├── lab/
+│   └── evaluation/
+└── docs/
+    ├── architecture/
+    ├── evidence/
+    ├── security/
+    ├── models/
+    ├── organization/
+    ├── brain/
+    ├── memory/
+    ├── reasoning/
+    ├── investigation/
+    ├── dashboard/
+    ├── gui/
+    ├── cli/
+    ├── voice/
+    ├── lab/
+    ├── roadmap/
+    └── testing/
+```
+
+#### Target-tree constraints
+
+- The proposed security-broker crate is not approved for creation until a Phase 5 ADR proves its native enforcement boundary and compatibility with the existing IPC crate.
+- Existing flat Python modules are preserved until contract parity, import compatibility, migration/rollback and platform tests pass.
+- Dashboard framework, API transport, voice stack, lab isolation technology, Audit physical store and graph engine remain technology ADRs; directory names do not preselect them.
+- The tests/ layout is a logical test ownership map. Actual test paths must be verified before migration or file movement.
+- Schema directories remain versioned. Markdown field drafts do not become runtime schemas automatically.
+
 ## 4. Migration and compatibility rules
 
 1. Do not move current flat modules simply to match a proposed tree.
@@ -124,14 +206,16 @@ These are logical target domains from the phase plans. Their exact package shape
 7. Database schema changes require an explicit migration, rollback and backup/restore plan.
 8. Every structural migration requires tests proving parity, import compatibility, data compatibility and Windows/Linux behavior.
 
-## 5. Open path verification
+## 5. Remaining path verification
 
-The following need exact path/tree inspection before they can be marked verified:
-- Full `dbsare/` package inventory, especially IPC supervisor and provider adapter modules.
-- Full Rust crate source/module inventory and any platform-specific submodules.
-- Test suite locations and exact test names for Python, Rust, IPC and integration suites.
-- Existing migrations, fixtures, schema validators and generated artifacts.
-- Existing GUI/dashboard/voice/lab source directories versus documentation-only directories.
+Confirmed in this review: `dbsare/ipc/supervisor.py` and the manifests for the three existing Rust crates (`foundation`, `ipc`, `telemetry`). Still requiring a complete repository tree/source inventory before any structural migration:
+- Full `dbsare/` package inventory, provider adapter modules and all imports/entry points.
+- Full Rust crate source/module inventory and platform-specific modules.
+- Exact Python/Rust/IPC/integration test paths and fixture inventory.
+- Existing migrations, schema validators, generated artifacts and CI workflows.
+- Whether GUI/dashboard/voice/lab directories contain implementation or documentation only.
+
+No proposed path in Section 3.1 is treated as existing until individually verified.
 
 ## 6. Current decision
 
