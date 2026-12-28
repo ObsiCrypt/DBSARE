@@ -70,6 +70,18 @@ The detailed lifecycle, concurrency, cancellation, shutdown, timestamp, capabili
 - Deterministic service-record count/truncation, capability-state mapping, configured 3-second D-Bus deadline, and Windows service-state normalization tests are implemented.
 - Live D-Bus timeout, SCM permission-denial, resource-load, and service-manager lifecycle/restart tests remain open.
 
+## Existing CI evidence reviewed on 2026-12-28
+
+The following GitHub Actions runs completed successfully on the Phase 3 branch at commit `e2e2ef8de96ec88e5851c7a65b64aeeb2fc3a70a`:
+
+- [Python foundation tests — run 52357437888](https://github.com/ObsiCrypt/DBSARE/actions/runs/52357437888): six successful jobs across Windows/Linux and Python 3.10/3.11/3.12.
+- [Rust foundation checks — run 52357437972](https://github.com/ObsiCrypt/DBSARE/actions/runs/52357437972): successful Windows and Ubuntu jobs, including formatting, Clippy and workspace tests.
+- [Rust–Python IPC integration — run 52357438001](https://github.com/ObsiCrypt/DBSARE/actions/runs/52357438001): successful Windows and Ubuntu integration jobs.
+
+The reviewed telemetry implementation source, telemetry schema, telemetry contract tests, IPC integration test and Cargo lockfile match the Phase 4 review branch at the time of comparison. The telemetry crate manifest differs only in the package license metadata (`MIT` on the historical Phase 3 branch versus the proprietary license reference on the Phase 4 review branch); dependency declarations are otherwise the same.
+
+**Evidence boundary:** These successful runs validate the code and tests that existed at the cited commit. They do not include the still-missing P3-SM-001–020 lifecycle/failure-injection suite, nor do they prove live D-Bus timeout, SCM access-denial, load, cancellation, restart or shutdown acceptance. They must not be used to mark Phase 3 complete.
+
 ## Security and privacy invariants
 
 1. Telemetry is untrusted evidence, never an instruction or permission grant.
