@@ -46,6 +46,8 @@ Reject archives, arbitrary binary formats, executable formats and implicit forma
 - NetworkEndpoint identity is typed and normalized by address family/address plus applicable transport/port and scope; time and observation source remain attached.
 - Cross-scope merge is denied unless a future explicit policy permits it.
 
+**Producer boundary:** Telemetry Event v1 has no persistent host ID and does not emit IP/MAC addresses or network endpoint records. Host identity therefore cannot be treated as durable across collection sessions from this source alone. NetworkEndpoint entities require a separate supported source contract that explicitly permits endpoint address data. Do not synthesize identity from hostname, hardware fingerprints or display names.
+
 **Closure evidence:** Field-to-key mapping against Phase 3 Telemetry Event v1, negative identity fixtures, and explicit scope semantics.
 
 ## P4-OD-04 — Retention, immutable records and legal holds
