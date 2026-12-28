@@ -1,6 +1,6 @@
 # Cross-Phase Data Lifecycle and Classification Matrix — Phases 3–13
 
-**Status:** Initial policy baseline — owner/security review required  
+**Status:** Owner-ratified conservative policy baseline — 2026-12-28; technical retention values, platform ADRs and verification evidence remain  
 **Scope:** Data handled by DBSARE across collection, processing, storage, use, export, retention and deletion.  
 **Rule:** This matrix is a design specification. It does not claim that all controls are implemented.
 
@@ -24,7 +24,7 @@ Classification must be explicit for imported data. Unknown classification defaul
 | Raw telemetry | Rust collectors (Phase 3) | Schema validation and provenance in Python ingestion; raw payload remains immutable | Evidence store; retention policy by event class and operational purpose | C2 default; Agent scope and Owner policy; export redacts host/user identifiers unless explicitly approved; expiry cascades to derived references where legally/operationally allowed. |
 | Normalized observations | Phase 4 normalizer | Deterministic normalization with rule/version identity | Store as derived evidence linked to raw record | C2; never presented as raw fact; re-normalization creates a new revision, not overwrite. |
 | Environment entities/relationships | Phase 4 normalization/correlation | Environment domain owns entity identity and temporal relation semantics | Versioned graph/relational representation with evidence links | C2; merge/split retains lineage; deletion must handle edges and cached projections. |
-| Audit events | Core, policy, Rust broker, Agent/model/workforce/lab services | Audit domain owns event semantics; durable writer/transaction boundary remains an explicit design decision | Append-oriented durable store with integrity verification, retention and backup plan | C1/C2 depending payload; no secrets; actor IDs and action metadata protected; export redacted and access-audited; deletion exceptions and retention periods require Owner decision. |
+| Audit events | Core, policy, Rust broker, Agent/model/workforce/lab services | Audit domain owns event semantics; logically separate from Evidence; physical writer/store ADR spans Phases 1, 4 and 5 | Append-oriented durable store with integrity verification, retention and backup plan | C1/C2 depending payload; no secrets; authenticated actor binding; protected actions fail closed if required audit durability is unavailable; export redacted and access-audited. |
 | Policy/approval records | Policy service, Owner approval workflow, Rust broker | Phase 5 security authority | Durable decision/receipt/result records linked to audit | C2; approval receipts must be exact-action-bound; secrets/private key material never stored in receipts; revocation and expiry enforced. |
 | Provider/model configuration | Owner and Phase 6 registry | Model registry owns non-secret metadata; secret manager owns credentials | Versioned configuration; secret references stored separately from secret values | C1 for safe metadata, C3 for credentials; UI shows presence/status, not values; provider export only through explicit policy. |
 | Inference prompts/responses | Agents/Core and model adapters | Phase 6 adapter normalizes request/response; Phase 7 owns Agent context scope | Transient by default; persistence only when required for task/audit/evidence and governed by retention | C2 by default; C3 content blocked/redacted; external provider transfer requires classification, allowlist and Owner-approved policy; usage metadata retained separately from prompt content. |
@@ -72,7 +72,7 @@ Classification must be explicit for imported data. Unknown classification defaul
 
 ## 4. Retention, deletion and recovery requirements
 
-Retention periods are intentionally **not assigned here**. They require Owner decisions informed by PFE requirements, local law, storage capacity, security needs and operational purpose.
+Retention periods are intentionally **not assigned here**. The Owner ratified policy that each domain uses an explicit versioned retention schedule, documented holds/exceptions, verified deletion and no silent partial deletion. Numeric durations and legal/PFE-specific schedules require domain evidence and applicable policy review; they must not be guessed.
 
 Each domain owner must specify:
 - Default retention period and configurable range.
@@ -107,13 +107,8 @@ Deletion must not be represented as complete if copies remain in active indexes,
 - Backup/restore, access denial and auditability of export/deletion.
 - Failure behavior when audit, storage, policy or secret services are unavailable.
 
-## 7. Owner decisions still required
+## 7. Ratified policy baselines and remaining technical inputs
 
-1. Retention periods for telemetry, evidence, audit, conversations, memory, investigations and lab artifacts.
-2. Whether any selected data may be sent to cloud providers, and under which classifications/providers/regions.
-3. Secret-store implementation and recovery/key-rotation policy.
-4. Backup location, encryption and recovery-point/recovery-time objectives.
-5. Audit immutability/tamper-evidence strength and deletion exception policy.
-6. Whether PFE demonstration data is fully synthetic or includes explicitly approved sanitized host observations.
+The Owner-ratified policy defaults are recorded in [Phase 4 Owner Decision Proposal](../evidence/PHASE_4_OWNER_DECISION_PROPOSAL.md) and [Phases 5–13 Owner Decision Baseline](../roadmap/PHASES_5_13_OWNER_DECISION_BASELINE.md): local-first provider handling, no C3 external transfer, explicit C2 export approval, private-by-default Agent memory, versioned retention schedules, explicit legal/operational holds, verified deletion, logically separate Audit, and fail-closed protected actions when required audit durability is unavailable.
 
-Until these decisions are recorded, safe defaults are local-first, least privilege, no C3 external transfer, no automatic retention of raw prompts/responses, and explicit approval for C2 export.
+Remaining inputs are not blanket policy approvals: numeric retention schedules; legal/PFE-specific exceptions; the physical Audit writer/store and tamper-evidence ADR; secret-store and key-recovery implementation; backup location/encryption and recovery objectives; and the exact approved sanitized-vs-synthetic PFE dataset. Until these are evidenced, retain conservative local-only handling, no C3 external transfer, no automatic raw-prompt retention, and no unreviewed C2 export.
