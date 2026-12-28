@@ -15,6 +15,7 @@
 | P4-OD-05 | SQLite stores bounded metadata and ordinary evidence; large payloads use content-addressed external blobs only after a measured threshold is approved | Architecture can be frozen; threshold cannot | Benchmark database/blob performance, backup and restore on Windows/Linux |
 | P4-OD-06 | Keep Audit logically separate from Evidence; do not let Evidence become the audit system of record | Yes, logical ownership only | Cross-phase ADR must select physical writer/store, durability and outage policy across Phases 1, 4 and 5 |
 | P4-OD-07 | Local-only export by default; require explicit scope; preserve source classification; redact or deny C2/C3 fields under an approved profile; no external transfer by inference | Yes, conservative default | Owner must approve named redaction profiles and external disclosure rules |
+| P4-OD-08 | Start with an explicitly approved, deterministic correlation-rule catalogue; pin input snapshot and rule version; expose heuristic confidence as non-probabilistic unless calibrated | Partially | Owner must approve initial rules, evaluation dataset and confidence calibration policy |
 
 ## P4-OD-01 — Integrity and canonicalization
 
@@ -79,6 +80,14 @@ The cross-phase ADR must define:
 C2/C3 content must be denied or redacted unless a named, Owner-approved profile explicitly permits the fields and destination. External transfer requires an explicit Owner decision and policy check; a model or Agent cannot lower classification or authorize disclosure.
 
 **Closure evidence:** Named profile catalogue, field-level tests, denied-scope fixtures, export manifest verification and external-transfer negative tests.
+
+## P4-OD-08 — Initial correlation rules and confidence
+
+**Recommendation:** Do not enable open-ended or model-invented correlation rules in the first implementation. Begin with a small, versioned catalogue of deterministic rules whose input types, preconditions, matching keys, time windows, tie-break order, output relation, resource limits and failure behavior are explicit. Every result pins the exact input evidence/entity snapshot and rule version, and preserves supporting and contradicting evidence.
+
+Confidence must declare its semantics (`heuristic`, `ordinal`, `calibrated_probability`, or `unknown`). A numeric score is not a probability unless calibration has been demonstrated on a versioned evaluation dataset. Correlation cannot establish malicious intent by itself, merge entities automatically, elevate trust/classification or authorize actions.
+
+**Closure evidence:** Owner-approved initial rule catalogue, versioned positive/negative evaluation dataset, deterministic replay fixtures, false-positive/false-negative reporting and a documented calibration status.
 
 ## Required disposition format
 
