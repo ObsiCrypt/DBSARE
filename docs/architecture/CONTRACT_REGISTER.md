@@ -16,7 +16,7 @@
 | Contract | Canonical path | Current status | Producer → consumer | Semantic owner | Remaining work |
 |---|---|---|---|---|---|
 | Telemetry Event v1 | `schemas/v1/telemetry-event.schema.json` | Implemented schema; Phase 3 CI evidence recorded | Rust collectors → Python ingestion | Phase 3 telemetry | Confirm schema fixtures cover every event/capability state, size limits, unknown-version behavior and compatibility policy. |
-| Audit Event v1 | `schemas/v1/audit-event.schema.json` | Implemented envelope schema | Core/policy/broker/services → audit persistence and review | Audit domain; storage owner pending | Expand/clarify actor identity, event category, target reference, result semantics, sensitive-field policy, retention, append-only guarantees, persistence and failure behavior. |
+| Audit Event v1 | `schemas/v1/audit-event.schema.json` | Implemented envelope schema; logical separation and fail-closed protected-action baseline ratified | Core/policy/broker/services → audit persistence and review | Audit domain; physical writer/store ADR spans Phases 1, 4 and 5 | Specify authenticated actor binding, event category, target/result semantics, sensitive-field policy, append-only/integrity mechanism, durability, retention, backup/restore and failure evidence. |
 | Error v1 | `schemas/v1/error.schema.json` | Implemented schema | Rust/Python components → callers and diagnostics | Shared foundation | Map error codes to retryability, safe public messages, correlation and platform-specific detail policy. |
 | Health v1 | `schemas/v1/health.schema.json` | Implemented schema | Runtime components → Core/dashboard/diagnostics | Shared foundation | Define readiness semantics, stale health behavior and component capability reporting. |
 
@@ -43,7 +43,7 @@ The presence of a schema file does not by itself prove that every producer/consu
 | Lab Scenario / Run / Result | Phase 12 plan | Scenario registry/orchestrator → evaluator and DBSARE adapters | 12 | Manifest, image digest, topology, resource caps, allowed actions, ground truth, reset and emergency stop. |
 | Benchmark / Security Finding / Release Evidence | Phase 13 plan | CI/evaluation/security review → PFE and release package | 13 | Commit/environment binding, method, threshold, raw artifact, severity, disposition, checksum and reproducibility. |
 
-## 4. Phase 4–7 canonical field specifications\n\nThe first consolidated field-level draft is maintained in [Canonical Contract Specifications — Phases 4–7](CANONICAL_CONTRACT_SPECIFICATIONS_P4_P7.md). It defines required/optional semantics, types, trust boundaries, provenance, lifecycle constraints and open decisions for Evidence, Environment Entity/Relationship, Phase 5 identity/grant/action/approval/execution, Phase 6 provider/model/runtime/inference/usage, and Phase 7 Agent/task/message/delegation contracts. It remains a Markdown design specification, not a generated schema or implementation. Exact per-field payload limits, selected cryptographic mechanisms, provider/runtime choices and fixture IDs remain open.\n\n## 5. Audit contract ownership and lifecycle
+## 4. Phase 4–7 canonical field specifications\n\nThe first consolidated field-level draft is maintained in [Canonical Contract Specifications — Phases 4–7](CANONICAL_CONTRACT_SPECIFICATIONS_P4_P7.md). It defines required/optional semantics, types, trust boundaries, provenance, lifecycle constraints and open decisions for Evidence, Environment Entity/Relationship, Phase 5 identity/grant/action/approval/execution, Phase 6 provider/model/runtime/inference/usage, and Phase 7 Agent/task/message/delegation contracts. It remains a Markdown design specification, not a generated schema or implementation. Exact per-field payload limits, cryptographic/key-store ADRs, initial provider/runtime deployment choices and fixture IDs remain technical closure items. The conservative policy baselines are recorded in [Phases 5–13 Owner Decision Baseline](../roadmap/PHASES_5_13_OWNER_DECISION_BASELINE.md).\n\n## 5. Audit contract ownership and lifecycle
 
 The existing Audit Event v1 JSON Schema is a useful shared envelope, but the target system still needs an explicit lifecycle specification.
 
@@ -56,7 +56,7 @@ Required design decisions:
 6. Define correlation across request, approval, execution, verification and investigation.
 7. Define backup, restore, migration and audit-chain verification tests.
 
-**Important:** A schema-valid audit envelope is not proof of authenticated actor identity, durable persistence, append-only storage or tamper resistance. These properties must be specified and tested separately. The storage owner and retention policy remain open decisions spanning Phases 1, 4 and 5.
+**Important:** A schema-valid audit envelope is not proof of authenticated actor identity, durable persistence, append-only storage or tamper resistance. These properties must be specified and tested separately. The Owner-ratified Phase 4 and Phase 5–13 baselines require logical separation of Audit from Evidence and fail-closed behavior for protected actions when required audit durability is unavailable. The physical writer/store, append-only mechanism, backup/restore and numeric retention schedule remain cross-phase technical/policy artifacts requiring an ADR and evidence.
 
 ## 6. Mandatory contract specification template
 
