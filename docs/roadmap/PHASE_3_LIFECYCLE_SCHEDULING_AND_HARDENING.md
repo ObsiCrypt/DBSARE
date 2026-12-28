@@ -252,6 +252,8 @@ The current workflows do not by themselves prove Phase 3 exit because they do no
 
 ## 12. Owner decisions and closure conditions
 
+Conservative recommendations and decision consequences for P3-OD-01–06 are consolidated in [Phase 3 Owner Decision Proposal](PHASE_3_OWNER_DECISION_PROPOSAL.md).
+
 | ID | Decision | Safe default pending approval |
 |---|---|---|
 | P3-OD-01 | Periodic collection cadence and jitter | On-demand only |
