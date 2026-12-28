@@ -61,3 +61,8 @@ Planning documents describe intended work; they do not establish implementation 
 
 - [Phase 4 Repository Alignment and Implementation Readiness](evidence/PHASE_4_REPOSITORY_ALIGNMENT_AND_READINESS.md) — verified source gaps, ownership, migration constraints, test mapping and post-gate sequence.
 - [Phase 4 Owner Decision Proposal](evidence/PHASE_4_OWNER_DECISION_PROPOSAL.md) — conservative decision recommendations, consequences and explicit closure conditions for P4-OD-01–07.
+
+
+## Phase 3 lifecycle and hardening
+
+- [Phase 3 Collector Lifecycle, Scheduling and Hardening](roadmap/PHASE_3_LIFECYCLE_SCHEDULING_AND_HARDENING.md) — detailed lifecycle, cancellation, deadlines, capability semantics, backpressure, platform failure-injection strategy, P3-SM-001–020 and closure checklist.
