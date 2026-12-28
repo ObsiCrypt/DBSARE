@@ -8,7 +8,7 @@
 
 # DBSARE
 
-**Linux-native AI Cyber Defense Engineer**
+**Cross-Platform Adaptive AI Cyber Defense & Reasoning System**
 
 **English + العربية | Architecture • Evidence • Brain • Reasoning • Investigation • Security**
 
@@ -37,7 +37,7 @@
 **Official name:** DBSARE — Dynamic Behavioral Security & Adaptive Reasoning Engine  
 **Product identity:** ObsiCrypt · **GitHub:** [@ObsiCrypt](https://github.com/ObsiCrypt)
 
-DBSARE is a Linux-native AI cybersecurity system designed to operate as a defensive cyber-engineer platform inside **authorized and controlled environments**.
+DBSARE is a cross-platform AI cybersecurity system designed to operate as a defensive cyber-engineer platform inside **authorized and controlled environments** across Windows and Linux.
 
 Its architecture is built around a complete lifecycle:
 
@@ -250,9 +250,9 @@ Observed text must never silently become an instruction for the agent.
 
 ---
 
-## 🖥️ Linux-Native
+## 🖥️ Cross-Platform Runtime — Windows + Linux
 
-Target user experience:
+Target user experience across Windows and Linux:
 
 ```bash
 git clone <repository>
@@ -275,11 +275,11 @@ Linux
  └── Voice
 ```
 
-The installer and runtime are developed progressively; README status labels never imply that a planned component already exists.
+Windows- and Linux-specific collection and integrations are isolated behind platform adapters and shared contracts. The runtime is developed progressively; README status labels never imply that a planned component already exists.
 
 ---
 
-## 🎙️ One Core, Three Interfaces
+## 🧩 Organization Engine — CEO, Agents & Model Groups
 
 ```text
              ┌──────── GUI
@@ -295,7 +295,20 @@ User ────────┼──────── CLI
              Reasoning + Investigation
 ```
 
-GUI, CLI, and Voice are **interaction layers**, not separate brains.
+The Organization Engine coordinates a configurable CEO/Lead Agent, specialized employee agents, and model groups. The user can communicate directly with any agent. Agents may execute authorized tasks independently or coordinate through the CEO according to their role and policy. A single-model configuration is supported: one model may serve as CEO and cover multiple roles. Role assignment does not automatically grant tool permissions.
+
+### Model Provider Layer
+
+DBSARE separates its core platform from model vendors and inference runtimes. The intended provider abstraction supports local models, remote/API providers, configurable credentials, model replacement, provider adapters, and usage/token/cost tracking where exposed by the provider. Provider availability, capabilities, and pricing vary; the architecture does not imply that every model or provider is free.
+
+### Model & Agent Management
+
+The planned management surface should expose registered models, providers, role assignments, CEO selection, agent responsibilities, model groups, tool access, permission scope, availability, token usage, resource consumption, and provider-reported or estimated costs. These are architectural requirements, not a claim that a complete dashboard is already implemented.
+
+### Rust + Python Boundary
+
+DBSARE uses Rust for suitable native, performance-sensitive, resource-management, cross-platform, IPC, and security-boundary components. Python is used where it provides a practical advantage for AI/ML integrations, specialized orchestration, research, and mature ecosystem libraries. The boundary between the languages must be explicit and documented; neither language is forced onto every component.
+
 
 ---
 
@@ -327,9 +340,9 @@ No public or third-party system is required for the project demonstration.
 | Phase | Scope | Status |
 |---:|---|---|
 | 0 | Architecture & Documentation | **Completed foundation** |
-| 1 | Linux Foundation | **Implementation track** |
-| 2 | LLM Abstraction | **Implementation track** |
-| 3 | Cyber Evidence Layer | **Implementation track** |
+| 1 | Shared Rust Foundation & Platform Boundaries | **Implementation track** |
+| 2 | Rust/Python Integration & Model Provider Abstraction | **Implementation track** |
+| 3 | Windows + Linux Telemetry & Cyber Evidence | **Implementation track** |
 | 4 | Environment Model | **Implementation track** |
 | 5 | Brain & Persistent Memory | **Implementation track** |
 | 6 | Reasoning & Correlation | **Implementation track** |
@@ -476,7 +489,7 @@ DBSARE/
 
 **DBSARE — Dynamic Behavioral Security & Adaptive Reasoning Engine**
 
-هو نظام دفاع سيبراني يعتمد على الذكاء الاصطناعي ويستهدف العمل بشكل **Linux-native** داخل بيئات مصرح بها ومراقبة.
+هو نظام دفاع سيبراني واستدلال تكيفي يعتمد على الذكاء الاصطناعي، ويستهدف العمل على **Windows وLinux** داخل بيئات مصرح بها ومراقبة. يفصل النظام بين نواته ومزودي النماذج القابلين للاستبدال.
 
 DBSARE ليس مجرد نموذج LLM متصل بأدوات أمن سيبراني.
 
@@ -491,7 +504,11 @@ DBSARE ليس مجرد نموذج LLM متصل بأدوات أمن سيبران�
 - النموذج البيئي للبيئة السيبرانية
 - نظام الأدلة والربط
 - نظام الصلاحيات والسياسات
-- التكامل مع Linux
+- التكامل مع Windows وLinux
+- Organization Engine لتنظيم CEO والوكلاء ومجموعات النماذج
+- طبقة Model Providers للنماذج المحلية ومزودي API
+- تقسيم واضح بين مكونات Rust ومكونات Python
+- إدارة الموارد والتنفيذ
 - المراقبة والتدقيق
 
 ---
@@ -666,7 +683,7 @@ Phase 13 → Future Research
 
 <div align="center">
 
-**DBSARE — Evidence-grounded AI Cyber Defense**
+**DBSARE — Dynamic Behavioral Security & Adaptive Reasoning Engine**
 
 **ObsiCrypt**
 
