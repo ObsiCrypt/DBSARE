@@ -218,11 +218,6 @@ Switching modes must preserve Agent IDs, task history, memory scopes and permiss
 - Mode changes preserve task, audit, memory and permission references.
 - Crash/restart and duplicate message/delegation tests are deterministic.
 
-### 9. Owner decisions still open
+### 9. Owner-ratified baseline and remaining engineering evidence
 
-1. Which structured format is canonical for Agent definitions alongside `AGENT.md`?
-2. Which lifecycle changes require explicit Owner approval versus routine validation?
-3. What default retention applies to direct Owner-Agent conversations and task messages?
-4. Which roles/departments exist in the first usable organization, and which are examples only?
-5. What context can CEO receive from employee tasks by default?
-6. Which task classes may execute in Single-Model mode versus requiring a tested specialist capability?
+The structured JSON runtime definition plus human-readable `AGENT.md`, stable Agent identity, Owner authority, replaceable CEO, and task-scoped context baselines are ratified in [Phases 5–13 Owner Decision Baseline](PHASES_5_13_OWNER_DECISION_BASELINE.md). Remaining work is canonical schema/fixtures, exact initial role catalogue, lifecycle transition tests, privacy-isolation tests, and migration/rollback evidence.
