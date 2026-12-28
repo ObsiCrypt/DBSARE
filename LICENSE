@@ -1,0 +1,63 @@
+# DBSARE Proprietary License and Usage Restrictions
+
+**Copyright © 2025 ObsiCrypt (Montassar Ben Moussa Ben Mouhamed Marzouki). All rights reserved.**
+
+Project: **DBSARE — DeepBlackStone Adaptive Reasoning Engine**  
+Official repository: https://github.com/ObsiCrypt/DBSARE  
+Rights holder identified by this notice: **ObsiCrypt (Montassar Ben Moussa Ben Mouhamed Marzouki)**
+
+## 1. Proprietary status
+
+DBSARE is proprietary software and documentation. No open-source license is granted by this repository. Unless a separate written authorization signed by the rights holder says otherwise, all rights in the original project materials are reserved.
+
+This notice applies only to original materials in which the identified rights holder owns the relevant rights. It does not claim ownership of third-party software, libraries, tools, standards, datasets, trademarks, or other materials.
+
+## 2. No general permission
+
+Except for the limited access described in Section 3 and rights that cannot lawfully be excluded, no person is granted permission to:
+
+- use, execute, install, deploy, or otherwise exploit DBSARE software;
+- copy, reproduce, publish, distribute, sublicense, sell, rent, or commercially exploit project materials;
+- modify, adapt, translate, or create derivative works from project materials;
+- incorporate project materials into another product, service, repository, or dataset; or
+- remove, obscure, or misrepresent copyright, attribution, or proprietary notices.
+
+Any such permission requires prior, express, written authorization from the rights holder. Silence, public availability, issue discussion, pull-request review, or technical access is not authorization.
+
+## 3. Public GitHub repository access
+
+The repository is intentionally public. Visitors may view its public pages and interact with GitHub's repository features only to the extent permitted by the then-current [GitHub Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service).
+
+GitHub's platform terms grant GitHub users certain limited rights to view and fork public repositories within GitHub.com. This project notice does not purport to cancel or override those platform terms. A GitHub-authorized view or fork is not, by itself, a separate license from the rights holder to use, modify, redistribute outside the service, commercialize, or otherwise exploit DBSARE.
+
+Repository visibility does not place DBSARE in the public domain and does not make it open source.
+
+## 4. Third-party materials and dependencies
+
+Third-party components remain subject to their respective owners' copyrights and license terms. Where a file, dependency, generated artifact, dataset, model, asset, or other component contains a separate notice or license, that separate notice governs that component. Nothing here narrows rights validly granted by a third-party license.
+
+Before redistributing any build or package, the applicable third-party notices and license obligations must be reviewed and preserved.
+
+## 5. Contributions and ownership
+
+Do not submit material unless you own it or are authorized to submit it. A pull request, issue, suggestion, discussion, or other submission does not automatically transfer ownership of a contributor's work to the project owner and does not silently grant a proprietary license.
+
+Unless the rights holder and contributor first enter into a separate written agreement that expressly addresses the necessary rights, a contribution may be declined or left unincorporated. Accepted contributions remain subject to their actual authorship, ownership, and applicable written agreements. No contributor's rights are misrepresented by this notice.
+
+## 6. Names and branding
+
+The DBSARE name, project identity, original branding, and associated marks are not licensed for endorsement, affiliation claims, or confusing use. Third-party names and marks remain the property of their respective owners.
+
+## 7. No warranty
+
+To the maximum extent permitted by applicable law, project materials are provided "as is", without warranties or conditions of any kind. This section does not exclude rights or remedies that applicable law does not permit to be excluded.
+
+## 8. Reservation of rights and contact
+
+All rights not expressly granted by a valid written authorization or by applicable mandatory law are reserved.
+
+For permission requests, contact the project rights holder through the official [ObsiCrypt GitHub profile](https://github.com/ObsiCrypt).
+
+## 9. Legal interpretation
+
+This notice is a project usage notice, not a substitute for legal advice or a negotiated contract. It must be interpreted subject to applicable law and mandatory rights. If any provision is unenforceable, the remaining provisions continue to apply to the extent permitted by law.
