@@ -54,6 +54,8 @@ This directory contains the canonical architecture, phase plans, engineering spe
 - [Dashboard architecture](dashboard/WORKFORCE_DASHBOARD.md)
 - [Testing strategy](testing/CROSS_LANGUAGE_TESTING.md)
 - [Acceptance traceability matrix](testing/ACCEPTANCE_TRACEABILITY_MATRIX.md) — planned verification requirements and expected evidence for every phase.
+- [Phases 6–7 Deterministic Test Specification](testing/PHASES_6_7_DETERMINISTIC_TEST_SPECIFICATION.md) — named model integration and Agent lifecycle tests.
+- [Phases 8–13 Deterministic Test Specification](testing/PHASES_8_13_DETERMINISTIC_TEST_SPECIFICATION.md) — named workforce, memory, investigation, interface, lab and PFE tests.
 - [Phases 8–13 Deterministic Test Specification](testing/PHASES_8_13_DETERMINISTIC_TEST_SPECIFICATION.md) — planned deterministic scenario tests, expected outcomes and acceptance mapping.
 - [Security traceability matrix](security/SECURITY_TRACEABILITY_MATRIX.md) — threat-to-control-to-test mapping.
 
