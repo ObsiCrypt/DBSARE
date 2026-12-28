@@ -73,6 +73,7 @@ The Phase 4–7 contract draft and lifecycle specification remain normative desi
 5. Every derived record carries all direct input evidence IDs, transformation ID/version, output-affecting parameter digest and execution time.
 6. Every Environment attribute and relationship resolves to supporting evidence. Unresolved references remain explicit; they are never silently dropped or fabricated.
 7. Entity resolution uses type-specific keys and source namespace. Display-name-only matches remain candidates.
+15. Phase 3 Telemetry Event v1 has no persistent host ID and no IP/MAC or endpoint-address fields; Phase 4 cannot claim durable cross-session host identity or derive NetworkEndpoint entities from those events.
 8. Entity merge/split is revisioned, reversible and lineage-preserving. Conflicts are represented as disputed claims, not overwrites.
 9. Correlation outputs pin the exact input snapshot and rule version. Confidence declares its semantics; an uncalibrated score is never labelled a probability.
 10. Correlation is not authorization and does not independently establish malicious intent.
@@ -97,6 +98,17 @@ The lifecycle catalogue `P4-SM-001`–`P4-SM-020` remains the detailed scenario 
 | P4-SM-017–018 | `tests/integration/evidence/test_retention_dependencies.py`, `test_retention_resume.py` | Incomplete dependency graph blocks deletion; failed store/index deletion remains incomplete and resumable. | Per-store deletion manifest and verification report. |
 | P4-SM-019 | `tests/integration/evidence/test_backup_restore.py` | Digest/reference/schema mismatch prevents restore promotion. | Restore verification report. |
 | P4-SM-020 | `tests/unit/evidence/test_time_quality.py` | Conflicting source times and clock uncertainty are preserved without fabricated ordering. | Time-quality fixture report. |
+
+### 5.1 Producer-to-entity compatibility boundary
+
+The current Telemetry Event v1 contract emits `host.snapshot`, `process.snapshot`, `network_interface.snapshot` and `service.snapshot`. It does not emit a persistent host identifier, IP/MAC addresses or NetworkEndpoint records. Consequently:
+
+- Host observations from this producer remain scoped to the collection/source context unless a separately approved identity source is introduced.
+- Process identity requires a host-observation scope and PID plus a valid start time; missing identity inputs leave an unresolved observation, not a fabricated stable entity.
+- Service identity uses host-observation scope, service manager and service name; display name alone is insufficient.
+- NetworkEndpoint is part of the proposed initial entity catalogue only for another explicitly supported source contract that permits endpoint address data; it is not populated from Phase 3 network-interface counters.
+
+This compatibility boundary must be represented in positive/negative fixtures and reviewed with P4-OD-03 before schema freeze.
 
 ### 5.1 Required fixture families
 
