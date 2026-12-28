@@ -1,8 +1,8 @@
 # Phases 3–13 — Technology and Dependency Selection Plan
 
-**Planning status:** Research and selection framework — documentation only  
+**Planning status:** Research and selection framework — documentation only; conservative Owner policy baselines ratified 2026-12-28  
 **Authority:** `plan.md`, `docs/MASTER_ARCHITECTURE.md`, accepted ADRs  
-**Rule:** Candidate technologies listed here are not automatically approved dependencies. Pin versions and add dependencies only during the relevant implementation phase after compatibility and license review.
+**Rule:** Candidate technologies listed here are not automatically approved dependencies. Owner-ratified policy defaults constrain selection, but technology adoption still requires an ADR, pinned versions, compatibility and license review. See [Phases 5–13 Owner Decision Baseline](PHASES_5_13_OWNER_DECISION_BASELINE.md).
 
 ## 1. Approved language allocation
 
@@ -34,7 +34,7 @@
 | 4 | Python standard library hashing/SQLite; JSON Schema; optional content-addressed blob store | Evidence volume, integrity, query and retention benchmarks |
 | 5 | Rust broker; OS ACL/identity APIs; bounded operation registry; cryptographic receipt mechanism | Threat model, peer authentication, key custody and bypass testing |
 | 6 | Existing OpenAI-compatible adapter; candidate local runtimes: llama.cpp, Ollama, LM Studio, Transformers, vLLM, ONNX Runtime; selected cloud APIs | Contract parity, actual capability tests, hardware, licensing, privacy and price semantics |
-| 7 | Python Agent/task runtime; Markdown role definitions plus validated structured config | Stable identity, context isolation, task lifecycle and governance tests |
+| 7 | Python Agent/task runtime; human-readable `AGENT.md` plus versioned structured JSON runtime definition | Stable identity, context isolation, task lifecycle and governance tests |
 | 8 | Python scheduler/queue; Rust resource telemetry | Deterministic routing, concurrency, memory/VRAM admission and budget tests |
 | 9 | SQLite initial persistence; optional graph engine only after benchmark | Traversal/query workload, memory footprint, backup and migration tests |
 | 10 | Python workflow/state machine; explicit intelligence provider adapters | Source attribution, authorization, rate limits and reproducible investigations |
@@ -66,9 +66,9 @@ The system must support a CPU-only and low-memory operating mode. Local model in
 - Evidence blob storage and long-term retention.
 - Graph storage/query engine, if SQLite abstractions become insufficient.
 - Approval receipt format, signing keys and key custody.
-- Supported initial local model runtime and first cloud provider.
-- Agent configuration schema and hot-reload policy.
-- Scheduler algorithm and resource reservation semantics.
+- Supported initial local model runtime and first cloud provider, selected after target-hardware, provider-policy and conformance evidence.
+- Structured Agent JSON Schema versioning, hot-reload/rollback mechanics and migration compatibility.
+- Detailed scheduler fairness/queue algorithm, measured resource reservations and numeric admission limits.
 - GUI framework, API transport and desktop packaging.
 - Lab virtualization/sandbox technology and network isolation.
 - Installer, upgrade, rollback and service account strategy.
