@@ -246,12 +246,7 @@ A correlation score is not a probability unless calibrated and documented as suc
 
 ### 9. Owner decisions still open
 
-1. Which imported file formats are supported in the first implementation and their strict size/record limits?
-2. Which evidence classes require immutable retention for PFE/audit versus configurable expiry?
-3. Whether raw payloads live in SQLite blobs or content-addressed external files at each size tier.
-4. Which entity types and identity keys are in the initial supported environment model?
-5. What exact retention periods and deletion exceptions apply?
-6. Which integrity threat level is required: digest-only tamper detection, keyed authentication, or externally anchored tamper evidence?
+The canonical decision IDs and conservative recommendations are maintained in [Phase 4 Owner Decision Proposal](../evidence/PHASE_4_OWNER_DECISION_PROPOSAL.md). That register contains eight decisions: integrity/canonicalization, import formats and limits, initial entity catalogue and identity, retention policy, blob-storage threshold, Audit ownership/durability, export/disclosure profiles, and initial correlation rules/confidence evaluation. This section is a topic summary only; it does not assign or redefine decision IDs.
 
 
 ## 13. Repository-aligned readiness and migration map
