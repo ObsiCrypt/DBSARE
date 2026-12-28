@@ -34,7 +34,9 @@ A requirement must not be called complete merely because it is specified or impl
 | P4-AC-05 | Persistence, migration, backup/restore, retention, deletion and export are safe | Storage lifecycle integration tests | Migration/restore/export/deletion reports |
 | P4-AC-06 | Integrity failures cannot enter trusted Brain/Investigation paths | Tamper injection and authorization tests | Negative integration test report |
 
-**Phase 4 deterministic lifecycle test mapping:** Planned cases `P4-SM-001` through `P4-SM-020` cover ingestion bounds/integrity/idempotency, normalization, entity merge/split, correlation, export and deletion recovery. Full preconditions and expected outcomes are defined in [Phase 4 Evidence and Environment Lifecycle Specification](../evidence/PHASE_4_EVIDENCE_STATE_TRANSITIONS.md). These are planned tests, not executed results. Repository-specific source gaps, proposed test locations, migration constraints and the post-gate execution order are mapped in [Phase 4 Repository Alignment and Implementation Readiness](../evidence/PHASE_4_REPOSITORY_ALIGNMENT_AND_READINESS.md). Existing happy-path tests are regression foundations only; they do not satisfy P4-AC-01–06.\n\n## 4. Phase 5 — Security authority and execution
+**Phase 4 deterministic lifecycle test mapping:** Planned cases `P4-SM-001` through `P4-SM-020` cover ingestion bounds/integrity/idempotency, normalization, entity merge/split, correlation, export and deletion recovery. Full preconditions and expected outcomes are defined in [Phase 4 Evidence and Environment Lifecycle Specification](../evidence/PHASE_4_EVIDENCE_STATE_TRANSITIONS.md). These are planned tests, not executed results. Repository-specific source gaps, proposed test locations, migration constraints and the post-gate execution order are mapped in [Phase 4 Repository Alignment and Implementation Readiness](../evidence/PHASE_4_REPOSITORY_ALIGNMENT_AND_READINESS.md). Existing happy-path tests are regression foundations only; they do not satisfy P4-AC-01–06.
+
+## 4. Phase 5 — Security authority and execution
 
 | Requirement ID | Acceptance requirement | Verification method | Evidence expected |
 |---|---|---|---|
@@ -45,7 +47,9 @@ A requirement must not be called complete merely because it is specified or impl
 | P5-AC-05 | Execution outcome is independently verified; unknown remains unknown | Fault injection at every execution boundary | Broker crash/recovery and postcondition report |
 | P5-AC-06 | Required audit evidence is durable and correlated with decisions/actions | Audit crash/tamper/restore tests | Audit integrity and recovery report |
 
-**Phase 5 deterministic lifecycle test mapping:** The detailed planned IDs `P5-SM-001` through `P5-SM-020`, expected outcomes and required evidence artifacts are defined in [Phase 5 Security Lifecycle and Transition Specification](../security/PHASE_5_SECURITY_STATE_TRANSITIONS.md). These IDs are planned verification cases only; none is marked executed or passed by this document.\n\n## 5. Phase 6 — Universal model integration
+**Phase 5 deterministic lifecycle test mapping:** The detailed planned IDs `P5-SM-001` through `P5-SM-020`, expected outcomes and required evidence artifacts are defined in [Phase 5 Security Lifecycle and Transition Specification](../security/PHASE_5_SECURITY_STATE_TRANSITIONS.md). These IDs are planned verification cases only; none is marked executed or passed by this document.
+
+## 5. Phase 6 — Universal model integration
 
 | Requirement ID | Acceptance requirement | Verification method | Evidence expected |
 |---|---|---|---|
