@@ -98,7 +98,7 @@ Unless a contract explicitly says otherwise:
 | Field | Type | Requirement | Constraints and semantics |
 |---|---|---|---|
 | `entity_id` | opaque ID | Required | Stable identity independent of display name. |
-| `entity_type` | controlled enum | Required | Host, process, service, user-principal, network-endpoint or another Owner-approved type. |
+| `entity_type` | controlled enum | Required | Proposed initial catalogue: `host`, `process`, `service`, `network_endpoint`. Additional types require an explicit Owner decision and versioned catalogue change. `user_principal` is excluded from the initial catalogue. |
 | `namespace` | bounded string | Required | Source/domain namespace for type-specific identity. |
 | `canonical_key` | bounded typed value | Required | Type-specific stable key; never display name alone. |
 | `aliases` | bounded list | Optional | Source-specific identifiers and observed names with provenance. |
@@ -113,6 +113,14 @@ Unless a contract explicitly says otherwise:
 | `merged_into` | entity ID | Optional | Reversible merge lineage; original entity identity and evidence remain preserved. |
 
 **Resolution rules:** Never merge on display name alone. Strong type-specific identifiers may produce a deterministic match; weak matches create candidate links. Conflicting attributes remain source/time-specific. Merge and split operations create revisions and preserve original IDs, aliases and evidence lineage.
+
+**Initial identity constraints (subject to P4-OD-03 ratification):**
+- `host`: Telemetry Event v1 has no persistent host identifier. A host observation may be scoped to its source/runtime collection context, but it must not be merged across collection sessions or sources as the same durable host without a separately approved identity source. Hostname/OS attributes are descriptive, not identity keys.
+- `process`: use a host-observation scope plus PID and a valid process start time where available. PID alone is never stable. If the host scope or start time is unavailable, retain the observation as evidence or an unresolved candidate rather than inventing a durable process identity.
+- `service`: use host-observation scope plus service-manager identity and service name. Display name alone is insufficient, and manager/name semantics must be normalized without changing source evidence.
+- `network_endpoint`: require a typed, normalized address family/address and applicable transport/port plus scope. Current Telemetry Event v1 does not emit endpoint addresses; this entity can only be created from a separately supported source whose contract and privacy policy permit those fields.
+
+**Architectural Observation — Phase 3 producer boundary:** Telemetry Event v1 currently emits host, process, network-interface counter and service snapshots. It does not emit a persistent host ID, IP/MAC address, or network endpoint record. Phase 4 must not synthesize these missing identifiers/attributes from names or hardware fingerprints. The initial entity catalogue and any durable cross-session identity rule remain subject to explicit Owner ratification.
 
 ### 2.4 Environment Relationship
 
