@@ -214,9 +214,11 @@ These are planned test identifiers, not claims of execution.
 
 No test result or artifact is claimed by this plan.
 
-## 10. Owner decisions and blockers
+## 10. Implementation-level decisions and blockers
 
-| Decision ID | Decision | Required before |
+The Owner-ratified Phase 5 policy baseline is recorded in [Phases 5–13 Owner Decision Baseline](../roadmap/PHASES_5_13_OWNER_DECISION_BASELINE.md), under P5-BL-01–04. The P5-OD items below are distinct, operation/platform-specific implementation decisions; policy ratification does not select cryptographic algorithms, platform identity adapters, operation-by-operation verification sources or numeric revocation freshness bounds.
+
+| Decision ID | Remaining implementation decision | Required before |
 |---|---|---|
 | P5-OD-01 | Approval signature/MAC algorithm, canonicalization and key custody/rotation/recovery | Approval implementation |
 | P5-OD-02 | Audit store owner, append-only/tamper-evidence mechanism, durability and retention | Any modifying operation |
@@ -226,7 +228,7 @@ No test result or artifact is claimed by this plan.
 | P5-OD-06 | Independent observer/postcondition source for each allowlisted operation | Operation eligibility |
 | P5-OD-07 | Revocation propagation/freshness bound and behavior during policy-service outage | Broker release gate |
 
-Until these decisions are approved and tests are executed, the broker may be designed and tested in non-production/read-only mode only. Modifying operations remain disabled.
+Until these implementation decisions are resolved through the relevant security ADRs, operation contracts and tests, the broker may be designed and tested in non-production/read-only mode only. Modifying operations remain disabled. The ratified baseline does not waive any of these prerequisites.
 
 ## 11. Handoff
 
