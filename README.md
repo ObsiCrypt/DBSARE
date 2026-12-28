@@ -2,6 +2,8 @@
 
 # DBSARE
 
+**Dynamic Behavioral Security & Adaptive Reasoning Engine**
+
 <div align="center">
 
 # DBSARE
@@ -32,6 +34,7 @@
 
 ## Project Identity
 
+**Official name:** DBSARE — Dynamic Behavioral Security & Adaptive Reasoning Engine  
 **Product identity:** ObsiCrypt · **GitHub:** [@ObsiCrypt](https://github.com/ObsiCrypt)
 
 DBSARE is a Linux-native AI cybersecurity system designed to operate as a defensive cyber-engineer platform inside **authorized and controlled environments**.
@@ -471,7 +474,7 @@ DBSARE/
 
 ## تعريف المشروع
 
-**DBSARE**
+**DBSARE — Dynamic Behavioral Security & Adaptive Reasoning Engine**
 
 هو نظام دفاع سيبراني يعتمد على الذكاء الاصطناعي ويستهدف العمل بشكل **Linux-native** داخل بيئات مصرح بها ومراقبة.
 
