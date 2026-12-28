@@ -108,7 +108,11 @@ Property/fuzz tests: malformed JSON, deeply nested objects, huge strings, invali
 - [ ] Retention, deletion, redaction, and access controls are tested.
 - [ ] Windows/Linux CI passes the phase's reproducible acceptance suite.
 
-## 11. Detailed lifecycle specification\n\nThe phase-owned lifecycle specification defines ingestion, normalization, entity/relationship resolution, merge/split, correlation, export, retention/deletion, recovery and planned deterministic test IDs P4-SM-001–020. See [Phase 4 Evidence and Environment Lifecycle Specification](../evidence/PHASE_4_EVIDENCE_STATE_TRANSITIONS.md). It is a design artifact only; no schema or runtime implementation is implied.\n\n## 12. Dependencies and handoff
+## 11. Detailed lifecycle specification
+
+The phase-owned lifecycle specification defines ingestion, normalization, entity/relationship resolution, merge/split, correlation, export, retention/deletion, recovery and planned deterministic test IDs P4-SM-001–020. See [Phase 4 Evidence and Environment Lifecycle Specification](../evidence/PHASE_4_EVIDENCE_STATE_TRANSITIONS.md). It is a design artifact only; no schema or runtime implementation is implied.
+
+## 12. Dependencies and handoff
 
 Depends on Phase 1 schemas/configuration and Phase 2 IPC; consumes Phase 3 telemetry contracts. Provides trusted evidence and environment queries to Phases 5, 9, 10, 11, and 12. Phase 4 does not grant action permissions.
 
