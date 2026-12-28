@@ -47,7 +47,9 @@
 
 ## 3. Critical transition constraints
 
-Phase 4's authoritative ingestion, derivation, entity/relationship, merge/split, correlation, export and retention/deletion transition tables plus planned tests P4-SM-001–020 are maintained in [Phase 4 Evidence and Environment Lifecycle Specification](../evidence/PHASE_4_EVIDENCE_STATE_TRANSITIONS.md).\n\nPhase 5's authoritative transition tables, actor/precondition rules, atomic effects, audit events, retry/recovery semantics and named deterministic test catalogue are maintained in [Phase 5 Security Lifecycle and Transition Specification](../security/PHASE_5_SECURITY_STATE_TRANSITIONS.md). The summaries below remain the cross-phase index.
+Phase 4's authoritative ingestion, derivation, entity/relationship, merge/split, correlation, export and retention/deletion transition tables plus planned tests P4-SM-001–020 are maintained in [Phase 4 Evidence and Environment Lifecycle Specification](../evidence/PHASE_4_EVIDENCE_STATE_TRANSITIONS.md).
+
+Phase 5's authoritative transition tables, actor/precondition rules, atomic effects, audit events, retry/recovery semantics and named deterministic test catalogue are maintained in [Phase 5 Security Lifecycle and Transition Specification](../security/PHASE_5_SECURITY_STATE_TRANSITIONS.md). The summaries below remain the cross-phase index.
 
 ### 3.1 Telemetry and Evidence (Phases 3–4)
 
