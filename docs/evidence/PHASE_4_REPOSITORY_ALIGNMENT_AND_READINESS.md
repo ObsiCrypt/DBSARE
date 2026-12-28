@@ -152,6 +152,8 @@ Do not reorder steps in a way that allows Environment or Correlation to consume 
 
 ## 8. Owner decisions that remain open
 
+Concrete conservative recommendations, consequences and closure evidence for all seven decisions are now recorded in [Phase 4 Owner Decision Proposal](PHASE_4_OWNER_DECISION_PROPOSAL.md). The proposal separates decisions that can be technically frozen from values that require measurement or explicit Owner policy. A general instruction to continue work does not invent numeric limits, retention periods or a physical Audit-store topology.
+
 The following decisions cannot be safely guessed by an implementation agent:
 
 | Decision ID | Owner decision | Recommendation to evaluate | Blocks |
