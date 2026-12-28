@@ -1,6 +1,6 @@
 # Phase 4 — Evidence and Environment Lifecycle Specification
 
-**Status:** Detailed design draft — documentation only  
+**Status:** Detailed design draft — documentation only; P4-OD-01–08 Owner-ratified 2026-12-28  
 **Authority:** Phase 4 plan, Canonical Contract Specifications P4–P7, State-Machine Register, Data Lifecycle and Classification Matrix  
 **Purpose:** Define deterministic lifecycle and recovery semantics for raw evidence, derived evidence, environment projections, correlation results and evidence exports.
 
@@ -15,7 +15,7 @@
 7. Correlation is an analytical relation, not a permission grant or proof of malicious intent.
 8. Evidence, Environment and Audit remain separate logical repositories even if an initial deployment uses one physical database.
 9. Retention/deletion applies to derived indexes, caches, exports and backup copies according to an explicit policy; no silent partial deletion.
-10. Retention periods, immutable-retention exceptions and integrity threat level remain Owner decisions.
+10. The conservative integrity, retention, storage, export and correlation policy baselines are Owner-ratified; numeric retention periods and implementation-specific thresholds remain unselected pending measurement/policy detail.
 
 ## 2. Authoritative state owners
 
@@ -181,9 +181,9 @@ Alternative states: `retained_exception`, `blocked`, `failed`, `verification_pen
 | verification_pending → deleted | Independent deletion verifier | All required stores, indexes, caches and eligible backup copies verified | Close job with evidence of completion | `retention.deletion_verified` | Any unresolved copy means job remains incomplete/blocked. |
 | any eligible/reviewed → blocked | Retention service | Legal hold, audit dependency or unknown copy location | Preserve data and record blocker | `retention.deletion_blocked` | Owner/policy resolution required. |
 
-Retention durations and exceptions are Owner decisions. A deletion request cannot erase immutable audit history required to prove that deletion occurred; the audit policy must define minimal retained metadata.
+Retention behavior is constrained by ratified P4-OD-04; numeric durations and class-specific exceptions must be supplied by the versioned retention policy before deletion can be enabled. A deletion request cannot erase immutable audit history required to prove that deletion occurred; the audit policy must define minimal retained metadata.
 
-The P4-OD-04 retention decision is distinct from P4-OD-05 storage tiering; these identifiers are fixed by the Owner decision register.
+P4-OD-04 (retention) is Owner-ratified and distinct from P4-OD-05 (storage tiering); numeric durations and measured blob thresholds remain engineering closure items.
 
 ## 10. Recovery and consistency rules
 
