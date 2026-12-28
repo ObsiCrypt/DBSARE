@@ -55,3 +55,9 @@ This directory contains the canonical architecture, phase plans, engineering spe
 - [Security traceability matrix](security/SECURITY_TRACEABILITY_MATRIX.md) — threat-to-control-to-test mapping.
 
 Planning documents describe intended work; they do not establish implementation or validation. Only repository code and reproducible evidence can change implementation status.
+
+
+## Phase 4 decision and readiness documents
+
+- [Phase 4 Repository Alignment and Implementation Readiness](evidence/PHASE_4_REPOSITORY_ALIGNMENT_AND_READINESS.md) — verified source gaps, ownership, migration constraints, test mapping and post-gate sequence.
+- [Phase 4 Owner Decision Proposal](evidence/PHASE_4_OWNER_DECISION_PROPOSAL.md) — conservative decision recommendations, consequences and explicit closure conditions for P4-OD-01–07.
