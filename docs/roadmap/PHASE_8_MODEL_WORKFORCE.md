@@ -174,11 +174,6 @@ Initial laptop constraints must be included in performance tests, but thresholds
 - CEO model is not silently replaced when models are added or group membership changes.
 - Provider fallback repeats all classification, allowlist, budget and capability checks.
 
-### 8. Owner decisions still open
+### 8. Owner-ratified baseline and remaining engineering evidence
 
-1. Which routing objective is the default: latency, quality, cost, local-first or explicit priority profile?
-2. Which task classes may be sent to cloud providers, and which must remain local?
-3. Whether budgets are warnings, hard limits or both at each scope.
-4. How much host RAM/VRAM/CPU reserve DBSARE must preserve.
-5. Whether the workforce may automatically load/unload local models or only use preloaded runtimes.
-6. Whether critical defensive tasks receive reserved scheduler capacity.
+The local-first constrained routing, typed unavailable result, explicit cloud allowlist, budget provenance, hard-stop behavior for configured hard budgets, and measured resource-admission baseline are ratified in [Phases 5–13 Owner Decision Baseline](PHASES_5_13_OWNER_DECISION_BASELINE.md). Remaining work is to define versioned routing profiles, configured budget scopes/reset semantics, target-hardware CPU/RAM/VRAM reserves, concurrency, model lifecycle bounds, and deterministic scheduler fixtures. Numeric values require measurement.
