@@ -62,6 +62,7 @@ A phase blueprint is considered prepared only when it defines:
 - [Data lifecycle and classification](../architecture/DATA_LIFECYCLE_AND_CLASSIFICATION.md) — cross-phase data handling baseline.
 - [Security traceability matrix](../security/SECURITY_TRACEABILITY_MATRIX.md) — threat/control/verification mapping.
 - [Acceptance traceability matrix](../testing/ACCEPTANCE_TRACEABILITY_MATRIX.md) — phase exit requirements and expected evidence.
+- [Phases 8–13 Deterministic Test Specification](../testing/PHASES_8_13_DETERMINISTIC_TEST_SPECIFICATION.md) — planned scenario-level tests and expected outcomes for the later phases.
 - [Cross-phase contracts](PHASES_3_13_CROSS_PHASE_CONTRACTS.md) — contract producers/consumers, Rust/Python ownership, trust boundaries, integration order and compatibility.
 - [Phases 5–13 Owner Decision Baseline](PHASES_5_13_OWNER_DECISION_BASELINE.md) — ratified conservative security, provider, organization, workforce, memory, investigation, interface, lab and PFE policy defaults.
 - [Technology and dependency plan](PHASES_3_13_TECHNOLOGY_AND_DEPENDENCY_PLAN.md) — approved language allocation, candidate technology matrix, dependency selection gates, hardware constraints and open ADRs.
