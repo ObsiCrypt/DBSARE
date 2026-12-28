@@ -66,3 +66,6 @@ Planning documents describe intended work; they do not establish implementation 
 ## Phase 3 lifecycle and hardening
 
 - [Phase 3 Collector Lifecycle, Scheduling and Hardening](roadmap/PHASE_3_LIFECYCLE_SCHEDULING_AND_HARDENING.md) — detailed lifecycle, cancellation, deadlines, capability semantics, backpressure, platform failure-injection strategy, P3-SM-001–020 and closure checklist.
+
+
+- [Phase 3 Owner Decision Proposal](roadmap/PHASE_3_OWNER_DECISION_PROPOSAL.md) — conservative recommendations and explicit closure conditions for scheduling, concurrency, lifecycle budgets, performance thresholds, host identity and SCM denial testing.
