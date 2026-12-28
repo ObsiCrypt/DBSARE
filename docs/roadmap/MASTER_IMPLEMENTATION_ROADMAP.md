@@ -23,9 +23,9 @@ Deliver: contract definitions, Linux UDS and Windows named-pipe transport, OS pe
 Exit evidence: Python, Rust, and Rust–Python IPC workflows pass on Windows/Linux. Unsupported schema versions and malformed/oversized frames are rejected. Future multi-version negotiation and cross-account Windows DACL denial testing remain hardening follow-ups.
 
 ## Phase 3 — Multi-platform telemetry
-**Status: Next — not started.**
+**Status: In progress — event contract accepted; collector implementation underway.**
 
-Deliver: minimal read-only host/process/service/network telemetry on Linux and Windows, capability discovery, collector health.
+Deliver: minimal read-only host/process/service/network telemetry on Linux and Windows, capability discovery, collector health. See `PHASE_3_MULTI_PLATFORM_TELEMETRY.md`.
 
 Exit: normalized events pass the same schema tests on both platforms with provenance and source identity.
 

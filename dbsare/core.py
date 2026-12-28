@@ -18,6 +18,7 @@ from .policy import PolicyEngine
 from .reasoning import ReasoningEngine
 from .service import DBSAREService
 from .storage import SQLiteStore
+from .telemetry import validate_telemetry_batch
 
 
 class DBSARECore:
@@ -108,6 +109,38 @@ class DBSARECore:
                 "accepted",
             )
             return response
+
+
+    def collect_telemetry(self) -> list[Evidence]:
+        """Collect a bounded read-only snapshot from the supervised Rust runtime."""
+        if self.runtime_supervisor is None or not self.runtime_supervisor.is_running:
+            raise RuntimeError("Rust runtime is not running")
+
+        correlation_id = current_correlation_id() or new_id()
+        with correlation_scope(correlation_id):
+            response = self.runtime_supervisor.telemetry_snapshot()
+            if response.get("message_type") != "telemetry_snapshot_response":
+                raise RuntimeError("Rust runtime did not return a telemetry snapshot")
+            events = validate_telemetry_batch(
+                response.get("payload"),
+                expected_correlation_id=correlation_id,
+            )
+            evidence_items = [
+                self.ingest_evidence(
+                    source=event["collector"]["name"],
+                    kind=event["event_type"],
+                    payload=event,
+                )
+                for event in events
+            ]
+            result = "partial" if response["payload"]["truncated"] else "accepted"
+            self.record_audit(
+                "core",
+                "telemetry_batch_collected",
+                str(len(evidence_items)),
+                result,
+            )
+            return evidence_items
 
     def start(self) -> None:
         """Start Core-managed lifecycle hooks; repeated starts are idempotent."""

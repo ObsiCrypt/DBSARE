@@ -62,6 +62,17 @@ def test_dbsare_core_manages_rust_runtime_lifecycle(tmp_path):
     assert response["payload"] == {"status": "ok"}
     assert response["correlation_id"] == core.audit[-1].correlation_id
 
+    runtime_log = tmp_path / "dbsare-data" / "logs" / "rust-runtime.log"
+    try:
+        telemetry = core.collect_telemetry()
+    except Exception as error:
+        diagnostics = runtime_log.read_text(encoding="utf-8", errors="replace") if runtime_log.exists() else "runtime log unavailable"
+        raise AssertionError(f"telemetry IPC failed: {diagnostics}") from error
+    assert telemetry
+    assert telemetry[0].kind == "host.snapshot"
+    assert telemetry[0].payload["schema"] == "dbsare.telemetry-event"
+    assert all(item.source == "dbsare.telemetry" for item in telemetry)
+
     core.stop()
     core.stop()
     assert core.service.state.lifecycle.value == "stopped"

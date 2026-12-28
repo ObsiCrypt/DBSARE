@@ -114,7 +114,7 @@ Model Groups وAssignments تدعم Manual وGroup-Based وAutomatic وHybrid. �
 
 ## 9. حالة التنفيذ
 
-Phases 0–2 مكتملة ومتحقق منها عبر CI ضمن نطاق كل مرحلة. المرحلة التالية هي Phase 3 — Multi-Platform Telemetry.
+Phases 0–2 مكتملة ومتحقق منها عبر CI ضمن نطاق كل مرحلة. Phase 3 — Multi-Platform Telemetry قيد التنفيذ، وتشمل الآن Windows SCM وLinux systemd D-Bus read-only service discovery.
 
 - Phase 1 Shared Foundation مكتملة: IDs وCorrelation وObserve-only Configuration وStructured Logging وError/Health/Audit Contracts وCore Lifecycle.
 - Phase 2 Rust/Python Boundary مكتملة ضمن نطاق Local Observe-only IPC.
@@ -123,13 +123,14 @@ Phases 0–2 مكتملة ومتحقق منها عبر CI ضمن نطاق كل �
 - توجد OS-level peer controls وVersioned JSON Envelope v1 وFrame Limit بحجم 1 MiB وTimeouts وBackpressure وIdempotency.
 - Core يدير Startup وHealth Checks وGraceful Shutdown للـRust Runtime.
 - CI تحقق من Python وRust وCross-language IPC على Windows وLinux.
-- لا توجد Native Telemetry Collectors مكتملة بعد؛ ستبدأ في Phase 3.
+- تم تنفيذ Rust collectors لقراءة Host وProcess وNetwork snapshots، إضافة إلى Windows SCM وLinux systemd D-Bus read-only service discovery وCapability Events. نجحت اختبارات Rust وPython وIPC على Windows وLinux. ما زالت Scheduling وLifecycle hardening وبعض اختبارات Timeout/Truncation/Permission Denial مفتوحة.
+- Rust MSRV الحالي هو 1.89.0، موثق في ADR-016 لدعم bounded systemd D-Bus method calls.
 - Rust Enforcement Broker غير منفذ؛ لا توجد عمليات OS تعديلية أو Privileged ضمن IPC الحالي.
 - Brain وMemory وEvidence وReasoning وInvestigation لديها أساسات Python تحتاج إلى تطوير واختبارات إضافية.
 - Universal Model Registry وModel Groups وOrganization Engine والـCEO والـEmployee Agents والـWorkforce Dashboard ما زالت ضمن المراحل اللاحقة.
 - Voice وControlled Lab غير مكتملين.
 
-التفاصيل والأدلة في [Phase Status](roadmap/PHASE_STATUS.md) و[Phase 2 Acceptance](roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md).
+التفاصيل والأدلة في [Phase Status](roadmap/PHASE_STATUS.md) و[Phase 2 Acceptance](roadmap/PHASE_2_RUST_PYTHON_BOUNDARY.md) و[Phase 3 Telemetry Plan](roadmap/PHASE_3_MULTI_PLATFORM_TELEMETRY.md) و[ADR-015](architecture/ADR-015-TELEMETRY-EVENT-CONTRACT.md).
 
 ## 10. قواعد التطوير
 

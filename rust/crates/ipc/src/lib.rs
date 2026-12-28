@@ -12,6 +12,7 @@ pub mod transport;
 pub const ENVELOPE_SCHEMA: &str = "dbsare.ipc-envelope";
 pub const SCHEMA_VERSION: u32 = 1;
 pub const MAX_FRAME_BYTES: usize = 1024 * 1024;
+pub const MAX_IDEMPOTENCY_CACHE_BYTES: usize = 4 * 1024 * 1024;
 const FRAME_HEADER_BYTES: usize = 4;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -22,6 +23,9 @@ pub enum MessageType {
     Error,
     ShutdownRequest,
     ShutdownResponse,
+    TelemetrySnapshotRequest,
+    TelemetrySnapshotResponse,
+    ResponseAck,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -73,6 +77,7 @@ pub enum IpcError {
     PayloadMustBeObject,
     IdempotencyConflict,
     IdempotencyCacheDisabled,
+    IdempotencyEntryTooLarge,
 }
 
 impl std::fmt::Display for IpcError {
@@ -103,6 +108,10 @@ impl std::fmt::Display for IpcError {
                 formatter,
                 "idempotency cache capacity must be greater than zero"
             ),
+            Self::IdempotencyEntryTooLarge => write!(
+                formatter,
+                "idempotency request/response entry exceeds the bounded cache byte budget"
+            ),
         }
     }
 }
@@ -127,6 +136,7 @@ struct CacheEntry {
     request_fingerprint: Vec<u8>,
     response: IpcEnvelope,
     inserted_at: Instant,
+    entry_size: usize,
 }
 
 /// Bounded, process-local idempotency cache for request/response operations.
@@ -135,6 +145,7 @@ pub struct IdempotencyCache {
     ttl: Duration,
     entries: HashMap<String, CacheEntry>,
     insertion_order: VecDeque<String>,
+    current_bytes: usize,
 }
 
 impl IdempotencyCache {
@@ -144,6 +155,7 @@ impl IdempotencyCache {
             ttl,
             entries: HashMap::new(),
             insertion_order: VecDeque::new(),
+            current_bytes: 0,
         }
     }
 
@@ -174,6 +186,13 @@ impl IdempotencyCache {
 
         self.purge_expired();
         let fingerprint = serde_json::to_vec(request).map_err(IpcError::InvalidJson)?;
+        let response_size = serde_json::to_vec(response)
+            .map_err(IpcError::InvalidJson)?
+            .len();
+        let entry_size = fingerprint.len().saturating_add(response_size);
+        if entry_size > MAX_IDEMPOTENCY_CACHE_BYTES {
+            return Err(IpcError::IdempotencyEntryTooLarge);
+        }
         if let Some(existing) = self.entries.get(&request.message_id) {
             return if existing.request_fingerprint == fingerprint {
                 Ok(())
@@ -182,21 +201,27 @@ impl IdempotencyCache {
             };
         }
 
-        while self.entries.len() >= self.capacity {
+        while self.entries.len() >= self.capacity
+            || self.current_bytes + entry_size > MAX_IDEMPOTENCY_CACHE_BYTES
+        {
             if let Some(oldest) = self.insertion_order.pop_front() {
-                self.entries.remove(&oldest);
+                if let Some(removed) = self.entries.remove(&oldest) {
+                    self.current_bytes = self.current_bytes.saturating_sub(removed.entry_size);
+                }
             } else {
                 break;
             }
         }
 
         self.insertion_order.push_back(request.message_id.clone());
+        self.current_bytes += entry_size;
         self.entries.insert(
             request.message_id.clone(),
             CacheEntry {
                 request_fingerprint: fingerprint,
                 response: response.clone(),
                 inserted_at: Instant::now(),
+                entry_size,
             },
         );
         Ok(())
@@ -223,7 +248,9 @@ impl IdempotencyCache {
                 break;
             }
             if let Some(key) = self.insertion_order.pop_front() {
-                self.entries.remove(&key);
+                if let Some(removed) = self.entries.remove(&key) {
+                    self.current_bytes = self.current_bytes.saturating_sub(removed.entry_size);
+                }
             }
         }
     }
@@ -298,6 +325,33 @@ pub fn read_envelope_timeout<R: Read>(
     Ok(envelope)
 }
 
+/// Read a response-drain acknowledgement from a nonblocking local IPC stream.
+/// Some Windows named-pipe implementations report a temporary empty read as
+/// `Ok(0)`; unlike normal frame reads, this control read retries until timeout.
+pub fn read_envelope_retry_empty_timeout<R: Read>(
+    reader: &mut R,
+    timeout: Duration,
+) -> Result<IpcEnvelope, IpcError> {
+    let deadline = Instant::now() + timeout;
+    let mut header = [0_u8; FRAME_HEADER_BYTES];
+    read_exact_until_mode(reader, &mut header, deadline, true)?;
+    let length = u32::from_be_bytes(header) as usize;
+    validate_frame_length(length)?;
+    let mut payload = vec![0_u8; length];
+    read_exact_until_mode(reader, &mut payload, deadline, true)?;
+    let envelope: IpcEnvelope = serde_json::from_slice(&payload).map_err(IpcError::InvalidJson)?;
+    envelope.validate()?;
+    Ok(envelope)
+}
+
+/// Read an acknowledgement while tolerating transient empty reads from local IPC.
+pub fn read_envelope_ack_timeout<R: Read>(
+    reader: &mut R,
+    timeout: Duration,
+) -> Result<IpcEnvelope, IpcError> {
+    read_envelope_retry_empty_timeout(reader, timeout)
+}
+
 pub fn write_envelope_timeout<W: Write>(
     writer: &mut W,
     envelope: &IpcEnvelope,
@@ -313,9 +367,27 @@ fn read_exact_until<R: Read>(
     buffer: &mut [u8],
     deadline: Instant,
 ) -> Result<(), IpcError> {
+    read_exact_until_mode(reader, buffer, deadline, false)
+}
+
+fn read_exact_until_mode<R: Read>(
+    reader: &mut R,
+    buffer: &mut [u8],
+    deadline: Instant,
+    retry_empty_reads: bool,
+) -> Result<(), IpcError> {
     let mut offset = 0;
     while offset < buffer.len() {
         match reader.read(&mut buffer[offset..]) {
+            Ok(0) if retry_empty_reads => {
+                if Instant::now() >= deadline {
+                    return Err(IpcError::Io(io::Error::new(
+                        io::ErrorKind::TimedOut,
+                        "IPC acknowledgement read timed out",
+                    )));
+                }
+                std::thread::sleep(Duration::from_millis(2));
+            }
             Ok(0) => {
                 return Err(IpcError::Io(io::Error::new(
                     io::ErrorKind::UnexpectedEof,
@@ -352,10 +424,13 @@ fn write_all_until<W: Write>(
     while offset < buffer.len() {
         match writer.write(&buffer[offset..]) {
             Ok(0) => {
-                return Err(IpcError::Io(io::Error::new(
-                    io::ErrorKind::WriteZero,
-                    "IPC peer stopped accepting frame bytes",
-                )));
+                if Instant::now() >= deadline {
+                    return Err(IpcError::Io(io::Error::new(
+                        io::ErrorKind::TimedOut,
+                        "IPC frame write timed out under backpressure",
+                    )));
+                }
+                std::thread::sleep(Duration::from_millis(2));
             }
             Ok(written) => offset += written,
             Err(error)
@@ -398,6 +473,128 @@ mod tests {
             "../../../../tests/fixtures/contracts/ipc_health_request_v1.json"
         ))
         .unwrap()
+    }
+
+    struct ZeroThenWriter {
+        remaining_zero_writes: usize,
+        output: Vec<u8>,
+    }
+
+    impl Write for ZeroThenWriter {
+        fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
+            if self.remaining_zero_writes > 0 {
+                self.remaining_zero_writes -= 1;
+                return Ok(0);
+            }
+            self.output.extend_from_slice(buffer);
+            Ok(buffer.len())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    struct EmptyThenReader {
+        remaining_empty_reads: usize,
+        inner: std::io::Cursor<Vec<u8>>,
+    }
+
+    impl Read for EmptyThenReader {
+        fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+            if self.remaining_empty_reads > 0 {
+                self.remaining_empty_reads -= 1;
+                return Ok(0);
+            }
+            self.inner.read(buffer)
+        }
+    }
+
+    #[test]
+    fn acknowledgement_reader_retries_transient_empty_reads() {
+        let acknowledgement = IpcEnvelope {
+            schema: ENVELOPE_SCHEMA.to_owned(),
+            schema_version: SCHEMA_VERSION,
+            message_id: "123e4567-e89b-42d3-a456-426614174000".to_owned(),
+            correlation_id: None,
+            message_type: MessageType::ResponseAck,
+            payload: serde_json::json!({}),
+        };
+        let mut frame = Vec::new();
+        write_envelope_timeout(&mut frame, &acknowledgement, Duration::from_secs(1)).unwrap();
+        let mut reader = EmptyThenReader {
+            remaining_empty_reads: 3,
+            inner: std::io::Cursor::new(frame),
+        };
+
+        let decoded = read_envelope_ack_timeout(&mut reader, Duration::from_secs(1)).unwrap();
+        assert_eq!(decoded, acknowledgement);
+    }
+
+    #[test]
+    fn acknowledgement_reader_times_out_if_stream_stays_empty() {
+        struct EmptyReader;
+        impl Read for EmptyReader {
+            fn read(&mut self, _buffer: &mut [u8]) -> io::Result<usize> {
+                Ok(0)
+            }
+        }
+
+        let error =
+            read_envelope_ack_timeout(&mut EmptyReader, Duration::from_millis(5)).unwrap_err();
+        assert!(matches!(
+            error,
+            IpcError::Io(ref io_error) if io_error.kind() == io::ErrorKind::TimedOut
+        ));
+    }
+
+    #[test]
+    fn frame_writer_retries_zero_byte_backpressure_until_deadline() {
+        let mut writer = ZeroThenWriter {
+            remaining_zero_writes: 3,
+            output: Vec::new(),
+        };
+        write_all_until(
+            &mut writer,
+            b"telemetry-frame",
+            Instant::now() + Duration::from_secs(1),
+        )
+        .unwrap();
+        assert_eq!(writer.output, b"telemetry-frame");
+    }
+
+    #[test]
+    fn frame_writer_times_out_when_zero_byte_backpressure_never_clears() {
+        let mut writer = ZeroThenWriter {
+            remaining_zero_writes: usize::MAX,
+            output: Vec::new(),
+        };
+        let error = write_all_until(
+            &mut writer,
+            b"telemetry-frame",
+            Instant::now() + Duration::from_millis(5),
+        )
+        .unwrap_err();
+        assert!(matches!(
+            error,
+            IpcError::Io(ref io_error) if io_error.kind() == io::ErrorKind::TimedOut
+        ));
+    }
+
+    #[test]
+    fn telemetry_message_types_use_stable_snake_case_names() {
+        assert_eq!(
+            serde_json::to_string(&MessageType::TelemetrySnapshotRequest).unwrap(),
+            "\"telemetry_snapshot_request\""
+        );
+        assert_eq!(
+            serde_json::to_string(&MessageType::TelemetrySnapshotResponse).unwrap(),
+            "\"telemetry_snapshot_response\""
+        );
+        assert_eq!(
+            serde_json::to_string(&MessageType::ResponseAck).unwrap(),
+            "\"response_ack\""
+        );
     }
 
     #[test]
@@ -574,5 +771,24 @@ mod tests {
 
         std::thread::sleep(Duration::from_millis(15));
         assert_eq!(cache.len(), 0);
+    }
+
+    #[test]
+    fn idempotency_cache_enforces_total_response_byte_budget() {
+        let request = fixture();
+        let response = IpcEnvelope {
+            schema: ENVELOPE_SCHEMA.to_owned(),
+            schema_version: SCHEMA_VERSION,
+            message_id: request.message_id.clone(),
+            correlation_id: request.correlation_id.clone(),
+            message_type: MessageType::HealthResponse,
+            payload: serde_json::json!({"data": "x".repeat(MAX_IDEMPOTENCY_CACHE_BYTES)}),
+        };
+        let mut cache = IdempotencyCache::new(10, Duration::from_secs(60));
+        assert!(matches!(
+            cache.store(&request, &response),
+            Err(IpcError::IdempotencyEntryTooLarge)
+        ));
+        assert!(cache.is_empty());
     }
 }

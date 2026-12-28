@@ -2,7 +2,7 @@
 name = "dbsare-ipc"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.85"
+rust-version = "1.89"
 license = "MIT"
 description = "DBSARE bounded Rust/Python local IPC protocol"
 
@@ -11,6 +11,9 @@ dbsare-foundation = { path = "../foundation" }
 interprocess = "=2.4.11"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+
+[dev-dependencies]
+dbsare-telemetry = { path = "../telemetry" }
 
 [target.'cfg(windows)'.dependencies]
 widestring = "=1.2.1"

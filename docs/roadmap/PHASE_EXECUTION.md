@@ -35,9 +35,9 @@ Implemented: reproducible Python/Rust build/test conventions, observe-only confi
 Implemented a Rust-owned Linux UDS / Windows named-pipe listener, Python clients, OS peer controls, versioned JSON framing, bounded I/O and in-flight requests, idempotency, and Core-managed Rust runtime startup/health/shutdown. The boundary is observe-only. See [Phase 2 Implementation and Acceptance](PHASE_2_RUST_PYTHON_BOUNDARY.md).
 
 ## Phase 3 — Multi-Platform Telemetry
-**Status:** Next — implementation not started.
+**Status:** In progress — host/process/network collectors, Windows SCM and Linux systemd D-Bus service discovery, capability events, and Evidence ingestion are implemented and Windows/Linux CI-validated; remaining hardening and full Phase 3 acceptance remain open.
 
-First define the telemetry event contract, platform capability model, collector lifecycle, privilege boundaries, and test fixtures. Then implement minimal read-only Windows and Linux host/process/service/network telemetry.
+Implemented: bounded host/process/network snapshots; read-only Windows SCM and Linux systemd D-Bus service discovery; explicit capability events; typed telemetry IPC request/response; strict Python event/batch validation; and Evidence ingestion with correlation/provenance preserved. Next: deterministic timeout/truncation/permission-denial tests, bounded scheduling/lifecycle, and full cross-platform acceptance. See [Phase 3 plan](PHASE_3_MULTI_PLATFORM_TELEMETRY.md).
 
 ## Phase 4 — Evidence and Environment
 Strengthen raw evidence references, provenance, integrity, normalization, evidence storage interfaces, environment entities, and deterministic correlation.

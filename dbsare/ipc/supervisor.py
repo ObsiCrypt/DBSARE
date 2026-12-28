@@ -125,7 +125,12 @@ class RustRuntimeSupervisor:
         self.address = address
         return process.pid
 
-    def request(self, message_type: str, payload: dict | None = None) -> dict:
+    def request(
+        self,
+        message_type: str,
+        payload: dict | None = None,
+        timeout: float | None = None,
+    ) -> dict:
         process = self.process
         if process is None or process.poll() is not None or self.address is None:
             raise RuntimeError("Rust runtime is not running")
@@ -135,7 +140,7 @@ class RustRuntimeSupervisor:
             envelope = create_envelope(message_type, payload or {})
             with LocalIpcClient(
                 self.address,
-                timeout=self.request_timeout,
+                timeout=self.request_timeout if timeout is None else timeout,
                 expected_peer_pid=process.pid,
             ) as client:
                 return client.request(envelope)
@@ -144,6 +149,9 @@ class RustRuntimeSupervisor:
 
     def health(self) -> dict:
         return self.request("health_request", {"request": "status"})
+
+    def telemetry_snapshot(self) -> dict:
+        return self.request("telemetry_snapshot_request", {}, timeout=max(self.request_timeout, 15.0))
 
     def stop(self) -> int | None:
         process = self.process
