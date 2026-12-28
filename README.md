@@ -1,3 +1,5 @@
+> **[Copyright © 2025 ObsiCrypt (Montassar Ben Moussa Ben Mouhamed Marzouki). All rights reserved.](COPYRIGHT.md)**
+
 # DBSARE
 
 <div align="center">
