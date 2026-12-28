@@ -32,7 +32,10 @@ The GitHub repository is the canonical source of truth for DBSARE project state.
 
 ## Branding
 
-Use **DBSARE** as the project's sole official name. Do not expand the name or use the former DeepBlackStone wording. Use **ObsiCrypt** for the owner, author, and maintainer identity. Do not introduce alternative owner names or assistant branding.
+- Official name: **DBSARE — Dynamic Behavioral Security & Adaptive Reasoning Engine**.
+- Short name and primary brand: **DBSARE**.
+- Do not restore the superseded project expansion in current project materials.
+- Use **ObsiCrypt** for the owner, author, and maintainer identity. Do not introduce alternative owner names or assistant branding.
 
 ## Proprietary rights and publication
 
