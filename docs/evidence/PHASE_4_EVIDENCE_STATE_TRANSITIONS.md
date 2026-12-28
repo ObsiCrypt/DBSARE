@@ -183,6 +183,8 @@ Alternative states: `retained_exception`, `blocked`, `failed`, `verification_pen
 
 Retention durations and exceptions are Owner decisions. A deletion request cannot erase immutable audit history required to prove that deletion occurred; the audit policy must define minimal retained metadata.
 
+The P4-OD-04 retention decision is distinct from P4-OD-05 storage tiering; these identifiers are fixed by the Owner decision register.
+
 ## 10. Recovery and consistency rules
 
 - Evidence and provenance writes use one logical transaction.
@@ -223,15 +225,18 @@ These IDs define planned tests only; no execution is claimed.
 
 ## 12. Owner decisions and blockers
 
+The canonical decision IDs are owned by [Phase 4 Owner Decision Proposal](PHASE_4_OWNER_DECISION_PROPOSAL.md). This lifecycle document must not redefine or reuse those identifiers. The register is:
+
 | Decision ID | Decision | Required before |
 |---|---|---|
-| P4-OD-01 | Canonicalization and digest profile; required integrity threat level | Evidence contract implementation |
+| P4-OD-01 | Integrity threat level and canonicalization/digest profile | Evidence contract implementation |
 | P4-OD-02 | Supported import formats and per-format parser/size/count limits | Import implementation |
-| P4-OD-03 | Raw payload storage tiering: SQLite inline/blob versus content-addressed external files | Storage implementation |
-| P4-OD-04 | Initial entity types, canonical identity keys and relationship predicate catalogue | Environment implementation |
-| P4-OD-05 | Retention periods, deletion exceptions and backup deletion policy | Retention implementation |
+| P4-OD-03 | Initial entity types, canonical identity keys and scope boundaries | Environment implementation |
+| P4-OD-04 | Retention periods, deletion exceptions and backup deletion policy | Retention implementation |
+| P4-OD-05 | Raw payload storage threshold and blob-store policy | Storage implementation |
 | P4-OD-06 | Audit store ownership and transaction/durability boundary with Phases 1 and 5 | Trusted evidence export/deletion |
-| P4-OD-07 | Initial correlation rules, evaluation dataset and confidence calibration policy | Correlation release gate |
+| P4-OD-07 | Export redaction profiles and external disclosure policy | Export acceptance |
+| P4-OD-08 | Initial correlation rules, evaluation dataset and confidence calibration policy | Correlation release gate |
 
 No exact retention duration, payload limit or performance threshold is invented here. Values must be selected from Owner policy and measured baseline evidence before implementation.
 
