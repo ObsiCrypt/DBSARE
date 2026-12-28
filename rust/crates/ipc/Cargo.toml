@@ -3,7 +3,7 @@ name = "dbsare-ipc"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.89"
-license = "MIT"
+license = "LicenseRef-DBSARE-Proprietary"
 description = "DBSARE bounded Rust/Python local IPC protocol"
 
 [dependencies]
