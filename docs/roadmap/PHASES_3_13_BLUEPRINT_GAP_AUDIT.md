@@ -41,16 +41,16 @@ No source-code implementation is authorized or performed as part of this audit.
 
 ### Phase 4 — Evidence and environment
 
-**Existing coverage:** The plan now includes a field-level Evidence Record inventory, integrity/canonicalization semantics, entity/relationship fields and reversible resolution, correlation-rule requirements, transaction boundaries, retention/export/deletion semantics and failure recovery.
+**Existing coverage:** The plan includes field-level Evidence/Provenance/Entity/Relationship/Correlation drafts, lifecycle transitions, failure/recovery semantics and P4-SM-001–020 planned scenarios. The [Phase 4 Repository Alignment and Implementation Readiness](../evidence/PHASE_4_REPOSITORY_ALIGNMENT_AND_READINESS.md) now reconciles these designs against the actual branch source and tests, maps each scenario to target test areas, records migration constraints and defines the recommended post-gate implementation sequence.
 
 **Remaining work:**
-- The Phase 4–7 field-level Markdown draft now defines Evidence, Provenance, Entity, Relationship and Correlation fields. Remaining: settle exact payload bounds, canonicalization/digest ADR, fixture IDs, evidence-reference edge cases and audit-store ownership.
-- Specify immutable raw evidence versus derived-artifact versioning, supersession, duplicate handling and idempotency.
-- Define entity identity keys, merge/split policy, relationship cardinality and temporal validity.
-- Specify correlation rule format, deterministic ordering, confidence semantics and explanation payload.
-- Detail retention, legal/operational deletion, redaction, export, backup/restore and migration behavior.
-- Define audit persistence ownership with Phase 5 and Phase 1 contracts; do not silently assume the Evidence repository is also the audit store.
-- Map the logical tree to the existing Python package and storage implementation.
+- Resolve Owner decisions P4-OD-01–07: integrity/canonicalization profile, import formats and exact bounds, initial entity catalogue/scope, retention/legal holds, blob threshold, Audit physical ownership/failure policy, and export redaction/disclosure profiles.
+- Convert the Markdown field drafts into canonical versioned Evidence, Provenance, Environment Entity/Relationship and Correlation Result schemas with compatibility rules and positive/negative/boundary fixtures.
+- Implement immutable raw evidence, bounded ingestion, provenance/integrity atomic persistence, source-scoped idempotency and quarantine only after the global preparation gate closes.
+- Implement versioned normalization, evidence-backed entity/relationship revisions, reversible merge/split and deterministic persisted correlation.
+- Implement migration, backup/restore, export/redaction, retention/deletion dependency tracking and independent verification.
+- Add and execute the P4-SM-001–020 suite plus Windows/Linux failure-injection and regression evidence.
+- Coordinate durable Audit ownership with Phases 1 and 5; the Evidence repository must not silently become the Audit store.
 
 ### Phase 5 — Security authority and execution
 
