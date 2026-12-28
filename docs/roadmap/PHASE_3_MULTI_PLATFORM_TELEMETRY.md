@@ -2,7 +2,8 @@
 
 **Status:** In progress — host/process/network collectors, Windows SCM and Linux systemd D-Bus service discovery, capability events, and Python Evidence ingestion implemented; Windows/Linux CI passed. Scheduling/lifecycle and remaining hardening criteria are open.  
 **Implementation history:** The original Phase 3 work was associated with `phase-3/multi-platform-telemetry`. The current documentation review is being performed on `phase-4/evidence-environment`; branch labels are historical references, not a claim about the current checked-out branch.  
-**Authority:** `plan.md` and ADR-015.
+**Authority:** `plan.md`, ADR-014, ADR-015 and ADR-016.  
+**Lifecycle/hardening specification:** [Phase 3 Collector Lifecycle, Scheduling and Hardening](PHASE_3_LIFECYCLE_SCHEDULING_AND_HARDENING.md).
 
 ## Goal
 
@@ -61,6 +62,8 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 
 **Status: Partially implemented.**
 
+The detailed lifecycle, concurrency, cancellation, shutdown, timestamp, capability, backpressure and failure-injection contract is specified in [Phase 3 Collector Lifecycle, Scheduling and Hardening](PHASE_3_LIFECYCLE_SCHEDULING_AND_HARDENING.md). Until a cadence is approved, the safe scheduling baseline is on-demand only. The specification defines planned tests P3-SM-001–020 and distinguishes existing deterministic tests from still-unexecuted integration acceptance.
+
 - Platform capability metadata is emitted for Windows SCM and Linux systemd.
 - Service enumeration is bounded by event count, buffer size, and D-Bus timeout; the serialized telemetry batch remains capped at 40 KiB.
 - Rust unit tests exercise platform capability reporting and Windows service-state normalization; cross-platform CI passes.
@@ -87,7 +90,7 @@ Produce bounded, read-only Windows and Linux observations through native/platfor
 - [x] Telemetry request/response messages pass Rust/Python contract tests.
 - [x] Python Core ingests telemetry into Evidence with correlation and provenance preserved.
 - [x] Deterministic service-record limits/truncation, capability mapping, configured D-Bus timeout, and Windows state normalization are unit-tested.
-- [ ] Live D-Bus timeout and SCM permission-denial behavior, resource-load, and collector lifecycle/restart are integration-tested.
+- [ ] P3-SM-001–020 are implemented and executed, including isolated D-Bus timeout, deterministic SCM access-denied, resource-load, scheduling/cancellation, lifecycle/restart and shutdown scenarios; see the lifecycle/hardening specification.
 - [x] CI validates host/process/network and Windows SCM/Linux systemd service collectors, Python contracts, and Rust–Python IPC on Windows and Linux.
 - [x] No modifying or privileged operation is available in the Phase 3 collector/runtime surface.
 
