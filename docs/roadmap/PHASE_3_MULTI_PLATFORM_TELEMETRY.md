@@ -3,7 +3,8 @@
 **Status:** In progress — host/process/network collectors, Windows SCM and Linux systemd D-Bus service discovery, capability events, and Python Evidence ingestion implemented; Windows/Linux CI passed. Scheduling/lifecycle and remaining hardening criteria are open.  
 **Implementation history:** The original Phase 3 work was associated with `phase-3/multi-platform-telemetry`. The current documentation review is being performed on `phase-4/evidence-environment`; branch labels are historical references, not a claim about the current checked-out branch.  
 **Authority:** `plan.md`, ADR-014, ADR-015 and ADR-016.  
-**Lifecycle/hardening specification:** [Phase 3 Collector Lifecycle, Scheduling and Hardening](PHASE_3_LIFECYCLE_SCHEDULING_AND_HARDENING.md).
+**Lifecycle/hardening specification:** [Phase 3 Collector Lifecycle, Scheduling and Hardening](PHASE_3_LIFECYCLE_SCHEDULING_AND_HARDENING.md).  
+**Owner decision proposal:** [Phase 3 Owner Decision Proposal](PHASE_3_OWNER_DECISION_PROPOSAL.md).
 
 ## Goal
 
